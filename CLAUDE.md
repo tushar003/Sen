@@ -15,7 +15,7 @@ Sen is a household expense tracker for Indian families. As of 2026-12-18 this fo
 - Installable as a PWA: a web manifest and icons only. Ask before adding a service worker or offline mode.
 - Tests: Jest (with ts-jest), React Testing Library, and Playwright (dev only) for screenshots and end-to-end checks.
 - Routing: react-router.
-- Hosting: Netlify, on the user's account. Never deploy without asking.
+- Hosting: Netlify, on the user's account, deployed from the Mac with netlify-cli. Deploy only when the user says "deploy": that is their go-ahead, and the `deploy` skill (`.claude/skills/deploy/`) has the steps. Never deploy on your own initiative.
 - Storage: Supabase is ON HOLD. Keep data in browser storage behind a storage interface, so a Supabase implementation can replace it later without touching the UI. The Supabase client package is not yet approved.
 - Charts are plain HTML/CSS bars; no chart library.
 - Ask before adding any package not listed here.
@@ -30,6 +30,8 @@ Sen is a household expense tracker for Indian families. As of 2026-12-18 this fo
 - `npm run lint`: lints with oxlint, the Vite template's linter.
 - `npm run build`: runs `tsc -b` and then builds with Vite.
 - `npm run test:e2e`: Playwright.
+- `npm run check`: runs typecheck, lint, tests and build. Every deploy runs it first.
+- `npm run deploy`: runs the check, then publishes `dist/` to Netlify production. `npm run deploy:preview` publishes to a draft URL instead.
 
 TypeScript is pinned to 6.x because ts-jest doesn't support TypeScript 7 yet. Don't upgrade it until ts-jest does.
 

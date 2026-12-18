@@ -1,0 +1,14 @@
+# Netlify settings for Sen. Deploys are done from the Mac with the Netlify CLI
+# (npm run deploy), which uploads the locally built dist/ folder.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: let the React router handle every path.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
