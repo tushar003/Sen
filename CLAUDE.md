@@ -42,7 +42,13 @@ TypeScript is pinned to 6.x because ts-jest doesn't support TypeScript 7 yet. Do
   - `dates.ts`: IST dates and months.
   - `ledger.ts`: totals and cash wallets.
   - `household.ts`: members and categories.
+  - `entryDraft.ts`: turns the add/edit form into an entry, and validates it.
 - `src/storage/`: the `Store` interface and its implementations, `localStore` and `memoryStore`.
+- `src/state/`: `AppProvider` holds the app state and saves it through the `Store`. Screens read it with `useApp()` or `useHousehold()`.
+- `src/screens/`: one file per screen. Routes are in `src/App.tsx`. Which routes exist depends on whether this device has a household, and `/create` forwards to `/ready` once one exists.
+- `src/test/renderApp.tsx`: renders the whole app for React Testing Library, with an in-memory store and a fixed "today".
+- `scripts/make-icons.mjs`: regenerates the PNG app icons in `public/` with Playwright. Keep its design in step with `public/favicon.svg`.
+- Join with a code is a placeholder until sync exists. Leaving a household deletes its data from the device, and the confirmation says so.
 - `src/domain/__fixtures__/testMonth.ts` and `docs/test-month.md`: the acceptance test month. Keep the two in step.
 
 ## Architecture rules

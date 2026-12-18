@@ -6,14 +6,15 @@ Sen is a phone-first web app. It can be installed to the home screen like an app
 
 ## Status
 
-Sen is in early development, and most of the screens aren't built yet. Opening the app today shows a placeholder page.
+Sen works on one phone. One person creates the household and records everyone's spending, picking who paid each time. Family members can't join from their own phones until sync is added.
 
 | Part | Status |
 |------|--------|
 | Money, date, ledger and household logic, with tests | Done |
 | Storage in the browser | Done |
-| Screens: start, home, add expense, report, household | Next |
-| Installable app (PWA) and end-to-end tests | Planned |
+| Screens: start, home, add expense, report, household | Done |
+| Installable to the home screen (PWA) | Done |
+| End-to-end tests in a real browser | Next |
 | Sync between family members' phones | Later |
 
 ## What Sen does

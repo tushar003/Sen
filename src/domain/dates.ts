@@ -39,3 +39,19 @@ export function isISODate(value: string): boolean {
   const d = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
+
+/** Move a date by n days. */
+export function addDays(date: ISODate, n: number): ISODate {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** How a date is shown in lists: "Today", "Yesterday", "5 Nov", or "5 Nov 2025" in another year. */
+export function dateLabel(date: ISODate, today: ISODate): string {
+  if (date === today) return 'Today';
+  if (date === addDays(today, -1)) return 'Yesterday';
+  const day = Number(date.slice(8, 10));
+  const mon = MONTH_NAMES[Number(date.slice(5, 7)) - 1].slice(0, 3);
+  return date.slice(0, 4) === today.slice(0, 4) ? `${day} ${mon}` : `${day} ${mon} ${date.slice(0, 4)}`;
+}

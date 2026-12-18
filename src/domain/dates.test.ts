@@ -1,4 +1,4 @@
-import { addMonths, isISODate, monthKey, monthLabel, todayIST } from './dates';
+import { addDays, addMonths, dateLabel, isISODate, monthKey, monthLabel, todayIST } from './dates';
 
 describe('todayIST', () => {
   test('31 Dec 23:59 IST is still December', () => {
@@ -40,4 +40,18 @@ test('isISODate', () => {
   expect(isISODate('2026-02-29')).toBe(false);
   expect(isISODate('2026-13-01')).toBe(false);
   expect(isISODate('26-1-1')).toBe(false);
+});
+
+test('addDays crosses months and years', () => {
+  expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+});
+
+test('dateLabel', () => {
+  const today = '2026-12-18';
+  expect(dateLabel('2026-12-18', today)).toBe('Today');
+  expect(dateLabel('2026-12-17', today)).toBe('Yesterday');
+  expect(dateLabel('2026-11-05', today)).toBe('5 Nov');
+  expect(dateLabel('2025-11-05', today)).toBe('5 Nov 2025');
+  expect(dateLabel('2026-12-31', '2027-01-01')).toBe('Yesterday');
 });

@@ -1,10 +1,18 @@
 /**
  * Acceptance check from CLAUDE.md: totals must match the hand-calculated test month.
  * Expected values come from docs/test-month.md.
- * STATUS: drafted by Claude, awaiting the user's check of docs/test-month.md.
+ * STATUS: confirmed by the user on 2026-12-18. Change these numbers only with the user's agreement.
  */
 import { entries, members, MONTH } from './__fixtures__/testMonth';
-import { cashWallets, expensesInMonth, monthTotal, totalsByCategory, totalsByPerson } from './ledger';
+import {
+  cashActivity,
+  cashWallets,
+  expensesInMonth,
+  monthTotal,
+  nonSpendingTotals,
+  totalsByCategory,
+  totalsByPerson,
+} from './ledger';
 import { formatINR } from './money';
 
 test('the fixture has 30 expenses, 2 ATM withdrawals and 1 card bill in November', () => {
@@ -50,6 +58,14 @@ test('cash wallets at the end of November', () => {
     { id: 'a', balance: 4014_50 },
     { id: 'p', balance: -670_00 },
   ]);
+});
+
+test('not-spending totals and cash activity (derived from the confirmed table)', () => {
+  expect(nonSpendingTotals(entries, MONTH)).toEqual({ atm: 15000_00, cardBills: 24310_00, memberTransfers: 2000_00 });
+  expect(nonSpendingTotals(entries, MONTH, 'a')).toEqual({ atm: 10000_00, cardBills: 0, memberTransfers: 0 });
+  expect(cashActivity(entries, 't', MONTH)).toEqual({ withdrawn: 5000_00, cashSpent: 1860_00 });
+  expect(cashActivity(entries, 'a', MONTH)).toEqual({ withdrawn: 10000_00, cashSpent: 7985_50 });
+  expect(cashActivity(entries, 'p', MONTH)).toEqual({ withdrawn: 0, cashSpent: 670_00 });
 });
 
 test('October is unaffected by November', () => {

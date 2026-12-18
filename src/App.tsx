@@ -1,12 +1,53 @@
-import { formatINR } from './domain/money';
+import { Navigate, Route, Routes } from 'react-router';
+import { EntryForm } from './screens/EntryForm';
+import { Home } from './screens/Home';
+import { Household } from './screens/Household';
+import { Layout } from './screens/Layout';
+import { Create, Join, Ready, Start } from './screens/Onboarding';
+import { Report } from './screens/Report';
+import { useApp } from './state/appContext';
 
-/** Placeholder until the screens are built (Milestone 2). */
 export default function App() {
+  const { state, loading, toast } = useApp();
+
+  if (loading) {
+    return (
+      <div className="app">
+        <p className="flow muted">Loading Sen…</p>
+      </div>
+    );
+  }
+
   return (
-    <main className="placeholder">
-      <h1>Sen</h1>
-      <p>Household expenses, in rupees. Screens are coming next; the ledger logic is ready.</p>
-      <p>{formatINR(10000000)}</p>
-    </main>
+    <div className="app">
+      <Routes>
+        {state ? (
+          <>
+            <Route element={<Layout />}>
+              <Route index element={<Home />} />
+              <Route path="report" element={<Report />} />
+              <Route path="household" element={<Household />} />
+            </Route>
+            <Route path="add" element={<EntryForm />} />
+            <Route path="entry/:id" element={<EntryForm />} />
+            <Route path="ready" element={<Ready />} />
+            {/* Creating the household re-renders on /create with a household now present:
+                show the code screen next. (Navigating from the Create screen can lose a race.) */}
+            <Route path="create" element={<Navigate to="/ready" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </>
+        ) : (
+          <>
+            <Route path="start" element={<Start />} />
+            <Route path="create" element={<Create />} />
+            <Route path="join" element={<Join />} />
+            <Route path="*" element={<Navigate to="/start" replace />} />
+          </>
+        )}
+      </Routes>
+      <div className="toast-region" role="status" aria-live="polite">
+        {toast && <div className="toast">{toast}</div>}
+      </div>
+    </div>
   );
 }

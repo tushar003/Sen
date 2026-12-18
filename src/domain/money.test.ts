@@ -1,4 +1,4 @@
-import { formatINR, MAX_PAISE, parsePaise, sumPaise } from './money';
+import { formatINR, MAX_PAISE, paiseToInput, parsePaise, sanitizeAmountInput, sumPaise } from './money';
 
 describe('parsePaise', () => {
   test.each([
@@ -64,4 +64,26 @@ describe('formatINR', () => {
 test('sumPaise adds amounts', () => {
   expect(sumPaise([])).toBe(0);
   expect(sumPaise([{ amount: 10 }, { amount: 20 }, { amount: -5 }])).toBe(25);
+});
+
+describe('sanitizeAmountInput', () => {
+  test.each([
+    ['1250', '1250'],
+    ['12.505', '12.50'],
+    ['1.2.3', '1.23'],
+    ['₹ 1,250', '1250'],
+    ['abc', ''],
+    ['.', '.'],
+    ['123456789', '12345678'],
+    ['123456789.99', '12345678.99'],
+  ])('%p → %p', (raw, expected) => {
+    expect(sanitizeAmountInput(raw)).toBe(expected);
+  });
+});
+
+test('paiseToInput', () => {
+  expect(paiseToInput(284050)).toBe('2840.50');
+  expect(paiseToInput(125000)).toBe('1250');
+  expect(paiseToInput(5)).toBe('0.05');
+  for (const p of [1, 50, 99, 100, 284050, 999999999]) expect(parsePaise(paiseToInput(p))).toBe(p);
 });

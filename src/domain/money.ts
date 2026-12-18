@@ -43,3 +43,22 @@ export function formatINR(paise: Paise): string {
 export function sumPaise(items: readonly { amount: Paise }[]): Paise {
   return items.reduce((total, item) => total + item.amount, 0);
 }
+
+/**
+ * Clean up what is being typed into an amount box: keep digits and one decimal
+ * point, at most 2 decimals and 8 digits of rupees (₹9,99,99,999.99).
+ */
+export function sanitizeAmountInput(raw: string): string {
+  let v = raw.replace(/[^0-9.]/g, '');
+  const dot = v.indexOf('.');
+  if (dot >= 0) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '').slice(0, 2);
+  const [whole, frac] = v.split('.');
+  return whole.slice(0, 8) + (frac !== undefined ? `.${frac}` : '');
+}
+
+/** Paise as the text an amount box shows when editing: 284050 → "2840.50", 125000 → "1250". */
+export function paiseToInput(paise: Paise): string {
+  const rupees = Math.floor(paise / 100);
+  const frac = paise % 100;
+  return frac === 0 ? String(rupees) : `${rupees}.${String(frac).padStart(2, '0')}`;
+}

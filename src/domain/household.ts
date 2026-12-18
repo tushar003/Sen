@@ -27,7 +27,7 @@ export function newHouseholdCode(random: () => number = Math.random): string {
 
 function cleanName(raw: string, what: string): string {
   const name = raw.trim().replace(/\s+/g, ' ');
-  if (!name) throw new HouseholdError(`${what} can't be empty.`);
+  if (!name) throw new HouseholdError(`${what} can’t be empty.`);
   if (name.length > 40) throw new HouseholdError(`${what} is too long (40 characters at most).`);
   return name;
 }

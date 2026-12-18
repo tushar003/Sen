@@ -2,7 +2,7 @@
 
 This is the acceptance check from CLAUDE.md. Sen's totals must match the totals on this page, which were worked out by hand.
 
-**Status: drafted by Claude, waiting for your check.** The figures become the official expected answers once you confirm them.
+**Status: confirmed by the user on 18 December 2026.** These are the official expected answers. Change them only with the user's agreement.
 
 The household is Agarwal Family. Its members are Tushar, Asha, and Maa, who has not joined yet. The same data is in `src/domain/__fixtures__/testMonth.ts`, and `src/domain/acceptance.test.ts` asserts the totals below.
 

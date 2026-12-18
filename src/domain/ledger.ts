@@ -95,6 +95,43 @@ export function cashWallets(
   return members.map((m) => ({ id: m.id, balance: cashWallet(entries, m.id, upTo) }));
 }
 
+/** A member's cash movements in one month: ATM withdrawals and cash spent. */
+export function cashActivity(
+  entries: readonly Entry[],
+  memberId: string,
+  month: MonthKey,
+): { withdrawn: Paise; cashSpent: Paise } {
+  let withdrawn = 0;
+  let cashSpent = 0;
+  for (const e of entries) {
+    if (e.by !== memberId || monthKey(e.date) !== month) continue;
+    if (e.kind === 'atm') withdrawn += e.amount;
+    else if (e.kind === 'expense' && e.mode === 'cash') cashSpent += e.amount;
+  }
+  return { withdrawn, cashSpent };
+}
+
+/**
+ * Money that moved in a month but is not spending, so the report can show it
+ * separately. With `memberId`, only entries that member made (withdrew or sent).
+ */
+export function nonSpendingTotals(
+  entries: readonly Entry[],
+  month: MonthKey,
+  memberId?: string,
+): { atm: Paise; cardBills: Paise; memberTransfers: Paise } {
+  const t = { atm: 0, cardBills: 0, memberTransfers: 0 };
+  for (const e of entries) {
+    if (monthKey(e.date) !== month || (memberId !== undefined && e.by !== memberId)) continue;
+    if (e.kind === 'atm') t.atm += e.amount;
+    else if (e.kind === 'transfer') {
+      if (e.tkind === 'card') t.cardBills += e.amount;
+      else t.memberTransfers += e.amount;
+    }
+  }
+  return t;
+}
+
 /** Newest entries first (by date, then by when they were added), at most `limit`. */
 export function recentEntries(entries: readonly Entry[], limit = 10): Entry[] {
   return [...entries]
