@@ -5,19 +5,32 @@ import App from '../App';
 import type { AppState, ISODate } from '../domain/types';
 import { AppProvider } from '../state/AppProvider';
 import { createMemoryStore } from '../storage/memoryStore';
+import type { Store } from '../storage/store';
 
-/** Render the whole app at a path, with an in-memory store and a fixed "today". */
+/**
+ * Render the whole app at a path, with an in-memory store and a fixed "today".
+ * `joinable` is a household another phone made, which this one can join by code.
+ */
 export async function renderApp({
   state = null,
+  joinable = null,
   path = '/',
   today = '2026-11-30',
-}: { state?: AppState | null; path?: string; today?: ISODate } = {}) {
-  const store = createMemoryStore(state);
+  wrapStore = (s) => s,
+}: {
+  state?: AppState | null;
+  joinable?: AppState | null;
+  path?: string;
+  today?: ISODate;
+  /** e.g. to make one call fail like a dropped connection. */
+  wrapStore?: (s: Store) => Store;
+} = {}) {
+  const store = wrapStore(createMemoryStore(state, joinable));
   const user = userEvent.setup();
   const fixedToday = () => today;
   render(
     <MemoryRouter initialEntries={[path]}>
-      <AppProvider store={store} today={fixedToday}>
+      <AppProvider store={store} today={fixedToday} refreshMs={0}>
         <App />
       </AppProvider>
     </MemoryRouter>,

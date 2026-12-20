@@ -4,9 +4,9 @@ import { BrowserRouter } from 'react-router';
 import './index.css';
 import App from './App.tsx';
 import { AppProvider } from './state/AppProvider.tsx';
-import { createLocalStore } from './storage/localStore.ts';
+import { createApiStore } from './storage/apiStore.ts';
 
-const store = createLocalStore();
+const store = createApiStore();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

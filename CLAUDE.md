@@ -16,20 +16,23 @@ Sen is a household expense tracker for Indian families. As of 2026-12-18 this fo
 - Tests: Jest (with ts-jest), React Testing Library, and Playwright (dev only) for screenshots and end-to-end checks.
 - Routing: react-router.
 - Hosting: Netlify, on the user's account, deployed from the Mac with netlify-cli. Deploy only when the user says "deploy": that is their go-ahead, and the `deploy` skill (`.claude/skills/deploy/`) has the steps. Never deploy on your own initiative.
-- Storage: Supabase is ON HOLD. Keep data in browser storage behind a storage interface, so a Supabase implementation can replace it later without touching the UI. The Supabase client package is not yet approved.
+- Storage (decided 2026-12-19, replacing the on-hold Supabase plan): Postgres on Netlify Database. The browser never talks to the database; it calls Sen's API, a single Netlify Function. Approved packages: `@netlify/database` (runtime) and `@electric-sql/pglite` (dev only, real Postgres inside Jest). The Supabase client is not approved.
+- Joining is by the 6-digit household code alone. A wrong code counts against the caller's IP, and the 11th wrong code within an hour gets a 429. A joined phone keeps a random token; the server stores only its sha256. Refresh happens on open, on focus, and every 30 s. There is no realtime or offline mode (ask first).
 - Charts are plain HTML/CSS bars; no chart library.
 - Ask before adding any package not listed here.
 
 ## Commands
 
 - `npm run dev`: dev server. Add `-- --host` to open it on a phone over the LAN.
-- `npm test`: Jest, which runs the unit tests and the acceptance test.
-  - Run one file with `npx jest src/domain/ledger.test.ts`.
-  - Run one test by name with `npx jest -t "cash wallet"`.
-- `npm run typecheck`: type-checks both the app and the tests. ts-jest only transpiles and does not type-check, so run this as well as `npm test`.
+- `npm run dev:full`: `netlify dev` on :8888, which runs Vite, the API function and a local Postgres together. On a fresh machine, run `npm run db:migrate` once while it runs.
+- `npm test`: Jest, which runs the unit, DB and acceptance tests.
+  - Run one file with `npm test -- server/db/repo.test.ts`.
+  - Run one test by name with `npm test -- -t "cash wallet"`.
+  - Use `npm test`, not bare `npx jest`: PGlite needs `NODE_OPTIONS=--experimental-vm-modules`, which the script sets.
+- `npm run typecheck`: type-checks the app, the tests and the server (`tsconfig.server.json`). ts-jest only transpiles and does not type-check, so run this as well as `npm test`.
 - `npm run lint`: lints with oxlint, the Vite template's linter.
 - `npm run build`: runs `tsc -b` and then builds with Vite.
-- `npm run test:e2e`: Playwright.
+- `npm run test:e2e`: Playwright. It runs two phones against `netlify dev`, which it starts or reuses. Set `SEN_URL=https://…` to run it against a deployed site.
 - `npm run check`: runs typecheck, lint, tests and build. Every deploy runs it first.
 - `npm run deploy`: runs the check, then publishes `dist/` to Netlify production. `npm run deploy:preview` publishes to a draft URL instead.
 
@@ -43,12 +46,24 @@ TypeScript is pinned to 6.x because ts-jest doesn't support TypeScript 7 yet. Do
   - `ledger.ts`: totals and cash wallets.
   - `household.ts`: members and categories.
   - `entryDraft.ts`: turns the add/edit form into an entry, and validates it.
-- `src/storage/`: the `Store` interface and its implementations, `localStore` and `memoryStore`.
-- `src/state/`: `AppProvider` holds the app state and saves it through the `Store`. Screens read it with `useApp()` or `useHousehold()`.
+  - `validate.ts`: `validateEntry`, which the server runs on every write. It reuses the form's rules, so the phone and the server never disagree.
+- `server/`: the API. It has no UI and runs in Node.
+  - `api.ts`: a router over web `Request`/`Response`.
+  - `db/repo.ts`: the DB layer. Every query is scoped to the household of the device token.
+  - `db/sql.ts`: one `Sql` interface with two adapters, a pool (Netlify) and PGlite (tests).
+  - `test/testDb.ts`: a fresh PGlite with the real migrations.
+  - Tests use `@jest-environment node`.
+- `netlify/functions/api.ts`: wires `server/api.ts` to `@netlify/database`, mounted at `/api/*`.
+- `netlify/database/migrations/NNNN_name/migration.sql`: the schema. Netlify applies new migrations on deploy.
+  - Never edit an applied migration; add a new one.
+  - The `CHECK` constraints mirror `src/domain/types.ts`, so keep the two in step.
+- `src/storage/`: the `Store` interface (one method per action), `apiStore` (fetches `/api`; keeps only the token and last mode in localStorage) and `memoryStore` (for tests).
+- `src/state/`: `AppProvider` holds the app state. Actions wait for the server and then update the screen. A failure either throws a `HouseholdError`, which the screen shows with `formMessage()`, or shows the "Couldn’t save" toast.
 - `src/screens/`: one file per screen. Routes are in `src/App.tsx`. Which routes exist depends on whether this device has a household, and `/create` forwards to `/ready` once one exists.
 - `src/test/renderApp.tsx`: renders the whole app for React Testing Library, with an in-memory store and a fixed "today".
 - `scripts/make-icons.mjs`: regenerates the PNG app icons in `public/` with Playwright. Keep its design in step with `public/favicon.svg`.
-- Join with a code is a placeholder until sync exists. Leaving a household deletes its data from the device, and the confirmation says so.
+- Leaving signs this phone out (it revokes the token). The household stays for the other members, who can rejoin with the code.
+- Gotcha: Netlify retries a function's 404 as `…/index.html`, `….html` and `….htm`, and the retry lands on the auth check (401). So the API returns 400 for a wrong code and 204 for deleting an entry that is already gone. It never returns 404 for an expected outcome.
 - `src/domain/__fixtures__/testMonth.ts` and `docs/test-month.md`: the acceptance test month. Keep the two in step.
 
 ## Architecture rules

@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { HouseholdError, MAX_MEMBERS } from '../domain/household';
+import { MAX_MEMBERS } from '../domain/household';
 import { cashWallets } from '../domain/ledger';
 import { formatINR } from '../domain/money';
-import { useHousehold } from '../state/appContext';
+import { formMessage, useHousehold } from '../state/appContext';
 import { copyText, formatCode, memberColor } from '../ui/helpers';
 
 export function Household() {
@@ -16,17 +16,15 @@ export function Household() {
   const [confirmLeave, setConfirmLeave] = useState(false);
   const wallets = new Map(cashWallets(entries, h.members).map((w) => [w.id, w.balance]));
 
-  const attempt = (f: () => void) => {
+  /** Run a server action. Resolves true if it worked; otherwise shows why. */
+  const attempt = async (f: () => Promise<unknown>) => {
     try {
-      f();
+      await f();
       setError('');
       return true;
     } catch (e) {
-      if (e instanceof HouseholdError) {
-        setError(e.message);
-        return false;
-      }
-      throw e;
+      setError(formMessage(e) ?? '');
+      return false;
     }
   };
 
@@ -36,15 +34,16 @@ export function Household() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const submitRename = (ev: FormEvent) => {
+  const submitRename = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (renaming && attempt(() => actions.renameCategory(renaming, renameText))) setRenaming(null);
+    if (renaming && (await attempt(() => actions.renameCategory(renaming, renameText)))) setRenaming(null);
   };
 
-  const submitNewCat = (ev: FormEvent) => {
+  const submitNewCat = async (ev: FormEvent) => {
     ev.preventDefault();
-    if (newCat.trim() && attempt(() => actions.addCategory(newCat))) {
-      actions.showToast(`Added ${newCat.trim()}`);
+    const name = newCat.trim();
+    if (name && (await attempt(() => actions.addCategory(name)))) {
+      actions.showToast(`Added ${name}`);
       setNewCat('');
     }
   };
@@ -63,15 +62,17 @@ export function Household() {
           <button
             type="button"
             className="btn sm alt grow"
-            onClick={() => {
-              actions.newCode();
-              setCopied(false);
+            onClick={async () => {
+              if (await attempt(() => actions.newCode())) setCopied(false);
             }}
           >
             New code
           </button>
         </div>
-        <p className="muted small">Joining with the code arrives with sync. Until then, Sen keeps your household on this phone.</p>
+        <p className="muted small">
+          Family members join with this code on their own phones. A new code stops new joins with the old one; phones that
+          already joined stay in.
+        </p>
       </section>
 
       <h2>
@@ -139,7 +140,7 @@ export function Household() {
                 className="link"
                 style={{ width: 60 }}
                 aria-label={`${c.hidden ? 'Show' : 'Hide'} ${c.name}`}
-                onClick={() => actions.setCategoryHidden(c.id, !c.hidden)}
+                onClick={() => void attempt(() => actions.setCategoryHidden(c.id, !c.hidden))}
               >
                 {c.hidden ? 'Show' : 'Hide'}
               </button>
@@ -167,15 +168,15 @@ export function Household() {
         <div className="confirm" role="alertdialog" aria-label={`Leave ${h.name}?`}>
           <b>Leave {h.name}?</b>
           <p className="muted small">
-            This removes the household and all {entries.length} {entries.length === 1 ? 'entry' : 'entries'} from this phone. Sen
-            doesn’t back up or sync yet, so they can’t be brought back.
+            This signs this phone out. {h.name} and its {entries.length} {entries.length === 1 ? 'entry' : 'entries'} stay for
+            the other members. To come back, join again with the code {formatCode(h.code)}.
           </p>
           <div className="row">
             <button type="button" className="btn sm alt grow" onClick={() => setConfirmLeave(false)}>
               Stay
             </button>
-            <button type="button" className="btn sm danger grow" onClick={() => actions.leaveHousehold()}>
-              Leave and delete
+            <button type="button" className="btn sm danger grow" onClick={() => void attempt(() => actions.leaveHousehold())}>
+              Leave
             </button>
           </div>
         </div>

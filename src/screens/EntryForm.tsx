@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { draftFromEntry, draftToEntry, newDraft, type EntryDraft, type EntryKind } from '../domain/entryDraft';
-import { HouseholdError, newId, visibleCategories } from '../domain/household';
+import { newId, visibleCategories } from '../domain/household';
 import { formatINR, parsePaise, sanitizeAmountInput } from '../domain/money';
 import type { AppState, PaymentMode } from '../domain/types';
-import { useHousehold } from '../state/appContext';
+import { MAX_NOTE_LENGTH } from '../domain/validate';
+import { formMessage, useHousehold } from '../state/appContext';
 import { MODE_LABEL, memberName } from '../ui/helpers';
 import { Segmented } from '../ui/Segmented';
 
@@ -60,6 +61,8 @@ function EntryFormInner({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [addingCat, setAddingCat] = useState(false);
   const [newCat, setNewCat] = useState('');
+  // While a save or delete is on its way to the server.
+  const [busy, setBusy] = useState(false);
   // When the form opened, for the "Saved in X s" message. Captured once.
   const [openedAt] = useState(() => Date.now());
   const h = state.household;
@@ -79,6 +82,19 @@ function EntryFormInner({
 
   const close = () => navigate('/', { replace: true });
 
+  /** Run a server action; on failure stay on the form and say why (or let the toast say it). */
+  const run = async (f: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await f();
+    } catch (e) {
+      const message = formMessage(e);
+      if (message) setError(message);
+      setBusy(false);
+    }
+  };
+
   const save = (ev: FormEvent) => {
     ev.preventDefault();
     const result = draftToEntry(d, state, today, editing ?? { id: newId(), createdAt: Date.now() });
@@ -86,22 +102,28 @@ function EntryFormInner({
       setError(result.error);
       return;
     }
-    actions.saveEntry(result.entry);
-    actions.showToast(editing ? 'Entry updated' : `Saved in ${((Date.now() - openedAt) / 1000).toFixed(1)} s`);
-    close();
+    void run(async () => {
+      await actions.saveEntry(result.entry);
+      actions.showToast(editing ? 'Entry updated' : `Saved in ${((Date.now() - openedAt) / 1000).toFixed(1)} s`);
+      close();
+    });
   };
 
-  const addCategory = () => {
-    try {
-      const catId = actions.addCategory(newCat);
+  const remove = (id: string) =>
+    void run(async () => {
+      await actions.deleteEntry(id);
+      actions.showToast('Entry deleted');
+      close();
+    });
+
+  const addCategory = () =>
+    void run(async () => {
+      const catId = await actions.addCategory(newCat);
       set({ cat: catId });
       setAddingCat(false);
       setNewCat('');
-    } catch (e) {
-      if (e instanceof HouseholdError) setError(e.message);
-      else throw e;
-    }
-  };
+      setBusy(false);
+    });
 
   const categories = visibleCategories(h);
   const current = d.cat ? h.categories.find((c) => c.id === d.cat) : undefined;
@@ -136,11 +158,8 @@ function EntryFormInner({
             <button
               type="button"
               className="btn sm danger grow"
-              onClick={() => {
-                actions.deleteEntry(editing.id);
-                actions.showToast('Entry deleted');
-                close();
-              }}
+              disabled={busy}
+              onClick={() => remove(editing.id)}
             >
               Delete
             </button>
@@ -246,7 +265,7 @@ function EntryFormInner({
           aria-label="Date"
           style={{ width: 'auto', flex: 'none' }}
         />
-        <input className="in compact" value={d.note} onChange={(e) => set({ note: e.target.value })} placeholder="Note (optional)" aria-label="Note (optional)" />
+        <input className="in compact" value={d.note} onChange={(e) => set({ note: e.target.value })} placeholder="Note (optional)" aria-label="Note (optional)" maxLength={MAX_NOTE_LENGTH} />
       </div>
 
       {error && (
@@ -255,8 +274,8 @@ function EntryFormInner({
         </p>
       )}
       <div className="grow" />
-      <button className="btn" type="submit" style={{ fontWeight: 700 }}>
-        {saveLabel}
+      <button className="btn" type="submit" style={{ fontWeight: 700 }} disabled={busy}>
+        {busy ? 'Saving…' : saveLabel}
       </button>
     </form>
   );

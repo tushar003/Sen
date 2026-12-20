@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:full": "netlify dev --port 8888",
+    "db:migrate": "netlify db migrations apply",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "typecheck": "tsc -b && tsc -p tsconfig.jest.json",
+    "test": "NODE_OPTIONS='--experimental-vm-modules --no-warnings=ExperimentalWarning' jest",
+    "test:watch": "NODE_OPTIONS='--experimental-vm-modules --no-warnings=ExperimentalWarning' jest --watch",
+    "typecheck": "tsc -b && tsc -p tsconfig.jest.json && tsc -p tsconfig.server.json",
     "test:e2e": "playwright test",
     "preview": "vite preview",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
@@ -17,11 +19,13 @@
     "deploy:preview": "npm run check && netlify deploy --no-build --dir=dist --message \"preview $(git rev-parse --short HEAD)\""
   },
   "dependencies": {
+    "@netlify/database": "^2.0.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^7.18.8"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

@@ -8,12 +8,27 @@ import { Report } from './screens/Report';
 import { useApp } from './state/appContext';
 
 export default function App() {
-  const { state, loading, toast } = useApp();
+  const { state, loading, loadError, toast } = useApp();
 
   if (loading) {
     return (
       <div className="app">
         <p className="flow muted">Loading Sen…</p>
+      </div>
+    );
+  }
+
+  if (loadError && !state) {
+    return (
+      <div className="app">
+        <main className="flow">
+          <h1>Can’t reach Sen</h1>
+          <p className="muted">{loadError} Your household is safe on the server.</p>
+          <div className="grow" />
+          <button type="button" className="btn" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+        </main>
       </div>
     );
   }

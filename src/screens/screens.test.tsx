@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { entries as monthEntries, household as fixtureHousehold } from '../domain/__fixtures__/testMonth';
 import type { AppState, Entry } from '../domain/types';
+import { ConnectionError } from '../storage/store';
 import { renderApp } from '../test/renderApp';
 
 const household = { ...fixtureHousehold, members: fixtureHousehold.members.map((m) => ({ ...m })) };
@@ -49,9 +50,70 @@ describe('Create a household', () => {
     expect(await store.load()).toBeNull();
   });
 
-  test('Join explains that it needs sync', async () => {
-    await renderApp({ path: '/join' });
-    expect(screen.getByText(/needs sync between phones/)).toBeInTheDocument();
+});
+
+describe('Join with a code', () => {
+  const othersPhone = (): AppState => ({ ...baseState(monthEntries), me: 't' });
+
+  test('a wrong code says so; the right code lets you pick who you are and opens the shared household', async () => {
+    const { user, store } = await renderApp({ path: '/join', joinable: othersPhone() });
+    await user.type(screen.getByLabelText('Household code'), '111111');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('No household has that code.');
+
+    await user.clear(screen.getByLabelText('Household code'));
+    await user.type(screen.getByLabelText('Household code'), '482913');
+    expect(screen.getByLabelText('Household code')).toHaveValue('482 913');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByRole('heading', { name: 'Who are you in Agarwal Family?' })).toBeInTheDocument();
+    // Maa hasn't joined yet, so she is picked first.
+    expect(screen.getByRole('radio', { name: 'Maa' })).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Join Agarwal Family' }));
+
+    expect(await screen.findByText('Agarwal Family · Maa')).toBeInTheDocument();
+    expect((await store.load())!.entries).toHaveLength(35);
+    expect((await store.load())!.household.members.find((m) => m.id === 'p')!.joined).toBe(true);
+  });
+
+  test('can join as someone new', async () => {
+    const { user, store } = await renderApp({ path: '/join', joinable: othersPhone() });
+    await user.type(screen.getByLabelText('Household code'), '482913');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('radio', { name: 'Someone new' }));
+    await user.type(screen.getByLabelText('Your name'), 'Asha');
+    await user.click(screen.getByRole('button', { name: 'Join Agarwal Family' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('There is already a member called “Asha”.');
+    await user.clear(screen.getByLabelText('Your name'));
+    await user.type(screen.getByLabelText('Your name'), 'Ravi');
+    await user.click(screen.getByRole('button', { name: 'Join Agarwal Family' }));
+    expect(await screen.findByText('Agarwal Family · Ravi')).toBeInTheDocument();
+    expect((await store.load())!.household.members.map((m) => m.name)).toEqual(['Tushar', 'Asha', 'Maa', 'Ravi']);
+  });
+
+  test('asks for all 6 digits before checking', async () => {
+    const { user } = await renderApp({ path: '/join' });
+    await user.type(screen.getByLabelText('Household code'), '48a29');
+    expect(screen.getByLabelText('Household code')).toHaveValue('482 9');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Type the 6-digit code.');
+  });
+});
+
+describe('When the connection drops', () => {
+  test('a save that fails stays on the form, says so, and saves nothing', async () => {
+    const { user, store } = await renderApp({
+      state: baseState(),
+      path: '/add',
+      wrapStore: (s) => ({ ...s, saveEntry: () => Promise.reject(new ConnectionError()) }),
+    });
+    await user.type(screen.getByLabelText('Amount in rupees'), '80');
+    await user.click(screen.getByRole('button', { name: 'Groceries' }));
+    await user.click(screen.getByRole('button', { name: 'Save expense' }));
+    expect(await screen.findByText('Couldn’t save — check your connection.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Amount in rupees')).toHaveValue('80');
+    expect(screen.getByRole('button', { name: 'Save expense' })).toBeEnabled();
+    expect((await store.load())!.entries).toEqual([]);
   });
 });
 
@@ -230,11 +292,12 @@ describe('Household', () => {
     });
   });
 
-  test('leaving asks first, then clears this phone', async () => {
+  test('leaving asks first, then signs this phone out', async () => {
     const { user, store } = await renderApp({ state: baseState(monthEntries), path: '/household' });
     await user.click(screen.getByRole('button', { name: 'Leave household' }));
-    expect(screen.getByText(/all 35 entries from this phone/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Leave and delete' }));
+    expect(screen.getByText(/its 35 entries stay for the other members/)).toBeInTheDocument();
+    expect(screen.getByText(/join again with the code 482 913/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Leave' }));
     expect(await screen.findByRole('link', { name: 'Create a household' })).toBeInTheDocument();
     expect(await store.load()).toBeNull();
   });

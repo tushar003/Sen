@@ -1,26 +1,45 @@
 import { createContext, useContext } from 'react';
-import type { CreateHouseholdInput } from '../domain/household';
+import { HouseholdError, type CreateHouseholdInput } from '../domain/household';
 import type { AppState, Entry, ISODate } from '../domain/types';
+import type { JoinAs, JoinInfo } from '../storage/store';
 
+/**
+ * Every action waits for the server, then updates the screen. On failure it
+ * rejects: with a HouseholdError whose message the screen shows next to the
+ * form, or with an ActionFailed after a toast has already told the user.
+ */
 export interface AppActions {
-  /** Create the household on this device. Throws HouseholdError for bad input. */
-  createHousehold(input: CreateHouseholdInput): void;
-  saveEntry(entry: Entry): void;
-  deleteEntry(id: string): void;
-  /** Returns the new category's id. Throws HouseholdError for bad input. */
-  addCategory(name: string): string;
-  renameCategory(id: string, name: string): void;
-  setCategoryHidden(id: string, hidden: boolean): void;
-  newCode(): void;
-  /** Remove the household and all its entries from this device. */
-  leaveHousehold(): void;
+  createHousehold(input: CreateHouseholdInput): Promise<void>;
+  lookupCode(code: string): Promise<JoinInfo>;
+  join(code: string, as: JoinAs): Promise<void>;
+  saveEntry(entry: Entry): Promise<void>;
+  deleteEntry(id: string): Promise<void>;
+  /** Resolves to the new (or re-shown) category's id. */
+  addCategory(name: string): Promise<string>;
+  renameCategory(id: string, name: string): Promise<void>;
+  setCategoryHidden(id: string, hidden: boolean): Promise<void>;
+  newCode(): Promise<void>;
+  /** Sign this phone out. The household stays for the other members. */
+  leaveHousehold(): Promise<void>;
+  /** Fetch the latest from the server, e.g. other members' new entries. */
+  refresh(): Promise<void>;
   showToast(message: string): void;
+}
+
+/** An action failed and the user has already been told (by a toast). */
+export class ActionFailed extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ActionFailed';
+  }
 }
 
 export interface AppContextValue {
   /** Null until loaded, and when this device has no household. */
   state: AppState | null;
   loading: boolean;
+  /** Set when the first load failed, e.g. offline. */
+  loadError: string;
   /** Today in IST. A function so tests can fix the date. */
   today: () => ISODate;
   toast: string;
@@ -40,4 +59,14 @@ export function useHousehold(): AppContextValue & { state: AppState } {
   const v = useApp();
   if (!v.state) throw new Error('useHousehold needs a household');
   return v as AppContextValue & { state: AppState };
+}
+
+/**
+ * For a failed action in a screen: the message to show next to the form, or
+ * null when a toast has already told the user. Rethrows anything unexpected.
+ */
+export function formMessage(e: unknown): string | null {
+  if (e instanceof HouseholdError) return e.message;
+  if (e instanceof ActionFailed) return null;
+  throw e;
 }

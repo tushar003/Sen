@@ -1,28 +1,52 @@
-import type { AppState } from '../domain/types';
+import type { CreateHouseholdInput } from '../domain/household';
+import type { AppState, Entry, Household, Member, PaymentMode } from '../domain/types';
 
-/**
- * Where the app keeps its data. v1 uses the browser (localStore); a Supabase
- * implementation can replace it later without touching the UI. Methods are async
- * so that swap needs no changes in callers.
- */
-export interface Store {
-  /** The saved state, or null if there is none or it can't be read. */
-  load(): Promise<AppState | null>;
-  save(state: AppState): Promise<void>;
-  clear(): Promise<void>;
+/** What a join code shows before joining: the household and who is in it. */
+export interface JoinInfo {
+  householdName: string;
+  members: Member[];
 }
 
-/** Accept only data this version understands. */
-export function isAppState(value: unknown): value is AppState {
-  if (typeof value !== 'object' || value === null) return false;
-  const v = value as Partial<AppState>;
-  return (
-    v.v === 1 &&
-    typeof v.me === 'string' &&
-    typeof v.household === 'object' &&
-    v.household !== null &&
-    Array.isArray(v.household.members) &&
-    Array.isArray(v.household.categories) &&
-    Array.isArray(v.entries)
-  );
+/** Join as someone already in the household, or as a new member. */
+export type JoinAs = { memberId: string } | { name: string };
+
+/**
+ * Where the app keeps its data. The live app uses `apiStore` (Sen's server and
+ * database); tests use `memoryStore`. One method per action, so a phone only
+ * sends what changed and other phones' changes are never overwritten.
+ *
+ * Failures: a `HouseholdError` carries a message to show the user (bad input,
+ * wrong code); `SignedOutError` means this phone no longer has access;
+ * `ConnectionError` means the server couldn't be reached.
+ */
+export interface Store {
+  /** The household as it is now, or null if this phone hasn't joined one. */
+  load(): Promise<AppState | null>;
+  createHousehold(input: CreateHouseholdInput): Promise<AppState>;
+  lookupCode(code: string): Promise<JoinInfo>;
+  join(code: string, as: JoinAs): Promise<AppState>;
+  saveEntry(entry: Entry): Promise<void>;
+  deleteEntry(id: string): Promise<void>;
+  addCategory(name: string): Promise<Household>;
+  renameCategory(id: string, name: string): Promise<Household>;
+  setCategoryHidden(id: string, hidden: boolean): Promise<Household>;
+  newCode(): Promise<Household>;
+  /** Remembered on this phone only: the default mode for the next expense. */
+  setLastMode(mode: PaymentMode): Promise<void>;
+  /** Sign this phone out. The household stays for the other members. */
+  leave(): Promise<void>;
+}
+
+export class SignedOutError extends Error {
+  constructor() {
+    super('This phone is signed out of the household.');
+    this.name = 'SignedOutError';
+  }
+}
+
+export class ConnectionError extends Error {
+  constructor(message = 'Couldn’t reach Sen. Check your connection.') {
+    super(message);
+    this.name = 'ConnectionError';
+  }
 }

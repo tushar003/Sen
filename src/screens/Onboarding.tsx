@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { HouseholdError, MAX_MEMBERS } from '../domain/household';
-import { useApp, useHousehold } from '../state/appContext';
+import { MAX_MEMBERS } from '../domain/household';
+import { formMessage, useApp, useHousehold } from '../state/appContext';
+import type { JoinInfo } from '../storage/store';
 import { copyText, formatCode, joinNames } from '../ui/helpers';
 import { BackIcon, CloseIcon } from '../ui/icons';
 
@@ -24,7 +25,7 @@ export function Start() {
         <Link to="/join" className="btn alt" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>
           Join with a 6-digit code
         </Link>
-        <p className="muted small center">No sign-up. Your data stays on this phone.</p>
+        <p className="muted small center">No sign-up. Everyone at home sees the same spending.</p>
       </div>
     </main>
   );
@@ -44,15 +45,18 @@ export function Create() {
   const [myName, setMyName] = useState('');
   const [others, setOthers] = useState<string[]>(['']);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const submit = (ev: FormEvent) => {
+  const submit = async (ev: FormEvent) => {
     ev.preventDefault();
+    if (busy) return;
+    setBusy(true);
     try {
       // The router then moves /create → /ready (see App.tsx).
-      actions.createHousehold({ householdName, myName, otherNames: others });
+      await actions.createHousehold({ householdName, myName, otherNames: others });
     } catch (e) {
-      if (e instanceof HouseholdError) setError(e.message);
-      else throw e;
+      setError(formMessage(e) ?? '');
+      setBusy(false);
     }
   };
 
@@ -98,8 +102,8 @@ export function Create() {
         </p>
       )}
       <div className="grow" />
-      <button className="btn" type="submit">
-        Create household
+      <button className="btn" type="submit" disabled={busy}>
+        {busy ? 'Creating…' : 'Create household'}
       </button>
     </form>
   );
@@ -120,7 +124,7 @@ export function Ready() {
         {others.length
           ? `Add spending for ${joinNames(others)} from this phone and pick who paid. `
           : 'Add your spending from this phone. '}
-        When sync arrives, family members will join with this code on their own phones.
+        Family members join with this code on their own phones, and everyone sees the same spending.
       </p>
       <div className="card code-card">
         <div className="lbl">Household code</div>
@@ -145,20 +149,121 @@ export function Ready() {
 }
 
 export function Join() {
+  const { actions } = useApp();
+  const [code, setCode] = useState('');
+  const [info, setInfo] = useState<JoinInfo | null>(null);
+  // A member's id, or 'new' to join as someone new.
+  const [who, setWho] = useState('');
+  const [newName, setNewName] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const run = async (f: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      await f();
+    } catch (e) {
+      setError(formMessage(e) ?? '');
+    }
+    setBusy(false);
+  };
+
+  const findHousehold = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (!/^\d{6}$/.test(code)) {
+      setError('Type the 6-digit code.');
+      return;
+    }
+    void run(async () => {
+      const found = await actions.lookupCode(code);
+      setInfo(found);
+      setWho(found.members.find((m) => !m.joined)?.id ?? '');
+    });
+  };
+
+  const join = (ev: FormEvent) => {
+    ev.preventDefault();
+    if (!who) {
+      setError('Pick who you are.');
+      return;
+    }
+    // On success the router switches to the household's screens.
+    void run(() => actions.join(code, who === 'new' ? { name: newName } : { memberId: who }));
+  };
+
+  if (!info) {
+    return (
+      <form className="flow" onSubmit={findHousehold} noValidate>
+        <BackLink />
+        <h1>Join a household</h1>
+        <p className="muted">Ask someone in the household for its code. They’ll find it on the Household tab.</p>
+        <div className="field">
+          <label htmlFor="join-code">Household code</label>
+          <input
+            id="join-code"
+            className="in code-input num"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            placeholder="482 913"
+            value={formatCode(code)}
+            onChange={(e) => {
+              setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
+              setError('');
+            }}
+          />
+        </div>
+        {error && (
+          <p className="err" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="grow" />
+        <button className="btn" type="submit" disabled={busy}>
+          {busy ? 'Checking…' : 'Continue'}
+        </button>
+      </form>
+    );
+  }
+
+  const full = info.members.length >= MAX_MEMBERS;
   return (
-    <main className="flow">
-      <BackLink />
-      <h1>Join a household</h1>
-      <div className="note grey">
-        Joining with a code needs sync between phones, which is coming soon. For now, Sen keeps a household on one phone.
+    <form className="flow" onSubmit={join} noValidate>
+      <button type="button" className="icon" aria-label="Back" style={{ marginLeft: -10 }} onClick={() => setInfo(null)}>
+        <BackIcon />
+      </button>
+      <h1>Who are you in {info.householdName}?</h1>
+      <div className="list" role="radiogroup" aria-label="Who are you">
+        {info.members.map((m) => (
+          <label className="lrow" key={m.id}>
+            <input type="radio" name="who" value={m.id} checked={who === m.id} onChange={() => setWho(m.id)} />
+            <span className="grow">{m.name}</span>
+            {m.joined && <span className="muted small">On another phone</span>}
+          </label>
+        ))}
+        {!full && (
+          <label className="lrow">
+            <input type="radio" name="who" value="new" checked={who === 'new'} onChange={() => setWho('new')} />
+            <span className="grow">Someone new</span>
+          </label>
+        )}
       </div>
-      <p className="muted">
-        Until then, one person can create the household and add everyone’s spending, picking who paid each time.
-      </p>
+      {who === 'new' && (
+        <div className="field">
+          <label htmlFor="new-name">Your name</label>
+          <input id="new-name" className="in" value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="given-name" autoFocus />
+        </div>
+      )}
+      {error && (
+        <p className="err" role="alert">
+          {error}
+        </p>
+      )}
       <div className="grow" />
-      <Link to="/create" className="btn" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>
-        Create a household instead
-      </Link>
-    </main>
+      <button className="btn" type="submit" disabled={busy}>
+        {busy ? 'Joining…' : `Join ${info.householdName}`}
+      </button>
+    </form>
   );
 }

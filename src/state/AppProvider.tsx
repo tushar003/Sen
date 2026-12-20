@@ -1,112 +1,160 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { todayIST } from '../domain/dates';
-import * as hh from '../domain/household';
-import type { AppState, Entry, ISODate } from '../domain/types';
-import type { Store } from '../storage/store';
-import { AppContext, type AppActions, type AppContextValue } from './appContext';
+import { HouseholdError } from '../domain/household';
+import type { AppState, Household, ISODate } from '../domain/types';
+import { SignedOutError, type Store } from '../storage/store';
+import { ActionFailed, AppContext, type AppActions, type AppContextValue } from './appContext';
 
 interface Props {
   store: Store;
   today?: () => ISODate;
+  /** How often to fetch other members' changes while the app is visible. 0 turns it off. */
+  refreshMs?: number;
   children: ReactNode;
 }
 
-export function AppProvider({ store, today = todayIST, children }: Props) {
+export const SAVE_FAILED = 'Couldn’t save — check your connection.';
+
+export function AppProvider({ store, today = todayIST, refreshMs = 30_000, children }: Props) {
   const [state, setState] = useState<AppState | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState('');
-  // The latest state, so actions can read it synchronously (e.g. addCategory returns an id).
+  // The latest state, so actions can read it synchronously.
   const ref = useRef<AppState | null>(null);
+  // Bumped by every change this phone makes, so a refresh that started earlier can't undo it.
+  const changeCount = useRef(0);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
+  const commit = useCallback((next: AppState | null) => {
+    changeCount.current++;
+    ref.current = next;
+    setState(next);
+  }, []);
+
+  const showToast = useCallback((message: string) => {
+    clearTimeout(toastTimer.current);
+    setToast(message);
+    toastTimer.current = setTimeout(() => setToast(''), 3500);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    const started = changeCount.current;
+    const next = await store.load();
+    if (changeCount.current !== started) return; // a change landed meanwhile; the next refresh will catch up
+    ref.current = next;
+    setState(next);
+  }, [store]);
+
+  // First load.
   useEffect(() => {
     let alive = true;
-    store.load().then((s) => {
-      if (!alive) return;
-      ref.current = s;
-      setState(s);
-      setLoading(false);
-    });
+    refresh()
+      .catch((e: unknown) => alive && setLoadError(e instanceof Error ? e.message : String(e)))
+      .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
-  }, [store]);
+  }, [refresh]);
+
+  // Keep up with other phones: when the app comes back to the front, and every so often while visible.
+  useEffect(() => {
+    const quietly = () => {
+      if (document.visibilityState === 'visible' && ref.current) refresh().catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', quietly);
+    window.addEventListener('focus', quietly);
+    const timer = refreshMs > 0 ? setInterval(quietly, refreshMs) : undefined;
+    return () => {
+      document.removeEventListener('visibilitychange', quietly);
+      window.removeEventListener('focus', quietly);
+      clearInterval(timer);
+    };
+  }, [refresh, refreshMs]);
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  const commit = useCallback(
-    (next: AppState | null) => {
-      ref.current = next;
-      setState(next);
-      void (next ? store.save(next) : store.clear());
-    },
-    [store],
-  );
-
   const actions = useMemo<AppActions>(() => {
     const current = (): AppState => {
-      if (!ref.current) throw new Error('No household on this device');
+      if (!ref.current) throw new HouseholdError('No household on this phone.');
       return ref.current;
     };
-    const withHousehold = (f: (h: AppState['household']) => AppState['household']) => {
+
+    /** Run a server call; turn failures into either a form message or a toast. */
+    async function guard<T>(f: () => Promise<T>): Promise<T> {
+      try {
+        return await f();
+      } catch (e) {
+        if (e instanceof HouseholdError) throw e;
+        if (e instanceof SignedOutError) {
+          commit(null);
+          showToast('This phone was signed out. Join again with the household code.');
+          throw new ActionFailed(e.message);
+        }
+        showToast(SAVE_FAILED);
+        throw new ActionFailed(e instanceof Error ? e.message : String(e));
+      }
+    }
+
+    const setHousehold = (household: Household) => {
       const s = current();
-      commit({ ...s, household: f(s.household) });
+      commit({ ...s, household });
     };
+
     return {
-      createHousehold(input) {
-        const { household, me } = hh.createHousehold(input);
-        commit({ v: 1, household, me, lastMode: 'upi', entries: [] });
+      async createHousehold(input) {
+        commit(await guard(() => store.createHousehold(input)));
       },
-      saveEntry(entry: Entry) {
+      lookupCode: (code) => guard(() => store.lookupCode(code)),
+      async join(code, as) {
+        commit(await guard(() => store.join(code, as)));
+      },
+      async saveEntry(entry) {
+        await guard(() => store.saveEntry(entry));
         const s = current();
         const exists = s.entries.some((e) => e.id === entry.id);
+        const lastMode = entry.kind === 'expense' ? entry.mode : s.lastMode;
+        if (lastMode !== s.lastMode) await store.setLastMode(lastMode);
         commit({
           ...s,
           entries: exists ? s.entries.map((e) => (e.id === entry.id ? entry : e)) : [...s.entries, entry],
-          lastMode: entry.kind === 'expense' ? entry.mode : s.lastMode,
+          lastMode,
         });
       },
-      deleteEntry(id) {
+      async deleteEntry(id) {
+        await guard(() => store.deleteEntry(id));
         const s = current();
         commit({ ...s, entries: s.entries.filter((e) => e.id !== id) });
       },
-      addCategory(name) {
-        const s = current();
-        const existing = s.household.categories.find(
-          (c) => c.name.toLocaleLowerCase() === name.trim().toLocaleLowerCase(),
-        );
-        // Re-adding a hidden category's name shows it again instead of failing.
-        if (existing?.hidden) {
-          withHousehold((h) => hh.setCategoryHidden(h, existing.id, false));
-          return existing.id;
-        }
-        const household = hh.addCategory(s.household, name);
-        commit({ ...s, household });
-        return household.categories[household.categories.length - 1].id;
+      async addCategory(name) {
+        const household = await guard(() => store.addCategory(name));
+        setHousehold(household);
+        const key = name.trim().toLocaleLowerCase();
+        const cat = household.categories.find((c) => c.name.toLocaleLowerCase() === key);
+        if (!cat) throw new ActionFailed('Category missing after adding it');
+        return cat.id;
       },
-      renameCategory(id, name) {
-        withHousehold((h) => hh.renameCategory(h, id, name));
+      async renameCategory(id, name) {
+        setHousehold(await guard(() => store.renameCategory(id, name)));
       },
-      setCategoryHidden(id, hidden) {
-        withHousehold((h) => hh.setCategoryHidden(h, id, hidden));
+      async setCategoryHidden(id, hidden) {
+        setHousehold(await guard(() => store.setCategoryHidden(id, hidden)));
       },
-      newCode() {
-        withHousehold((h) => hh.regenerateCode(h));
+      async newCode() {
+        setHousehold(await guard(() => store.newCode()));
       },
-      leaveHousehold() {
+      async leaveHousehold() {
+        await guard(() => store.leave());
         commit(null);
       },
-      showToast(message) {
-        clearTimeout(toastTimer.current);
-        setToast(message);
-        toastTimer.current = setTimeout(() => setToast(''), 3500);
-      },
+      refresh,
+      showToast,
     };
-  }, [commit]);
+  }, [commit, refresh, showToast, store]);
 
   const value = useMemo<AppContextValue>(
-    () => ({ state, loading, today, toast, actions }),
-    [state, loading, today, toast, actions],
+    () => ({ state, loading, loadError, today, toast, actions }),
+    [state, loading, loadError, today, toast, actions],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
