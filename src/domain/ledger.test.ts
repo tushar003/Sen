@@ -10,6 +10,7 @@ import {
   recentEntries,
   remainingLevel,
   spent,
+  topWithOther,
   totalsByCategory,
   walletBalance,
   walletMonth,
@@ -221,4 +222,12 @@ describe('history filters', () => {
       ['2026-11-01', 1, 0],
     ]);
   });
+});
+
+test('topWithOther folds the tail into Other, but never a lone item', () => {
+  const t = (id: string, total: number) => ({ id, total, count: 1 });
+  const five = [t('a', 50), t('b', 40), t('c', 30), t('d', 20), t('e', 10)];
+  expect(topWithOther(five, 4)).toEqual(five); // a single "other" would just be e
+  expect(topWithOther([...five, t('f', 5)], 4)).toEqual([...five.slice(0, 4), { id: 'other', total: 15, count: 2 }]);
+  expect(topWithOther([], 4)).toEqual([]);
 });

@@ -24,6 +24,15 @@
   --negsoft: #fde4e1;
   /* Action text on the toast, which is dark in light mode and light in dark mode. */
   --toastacc: #6fdbb9;
+  /* Charts (validated with the dataviz palette checks): pie slices 1–4 and Other; bars everyday and reserved. */
+  --c1: #257de0;
+  --c2: #f47230;
+  --c3: #00b894;
+  --c4: #f2a600;
+  --cother: #8a8f98;
+  --bar-everyday: #11705a;
+  --bar-reserved: #7cc4ac;
+  --grid: #e7e7e7;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,6 +57,13 @@
     --ambersoft: #3a2a0c;
     --negsoft: #3d1612;
     --toastacc: #0d5e4b;
+    --c1: #338ced;
+    --c2: #e76624;
+    --c3: #00a888;
+    --c4: #d28e05;
+    --bar-everyday: #4cc9a3;
+    --bar-reserved: #1f6b55;
+    --grid: #303030;
   }
 }
 
@@ -200,3 +216,33 @@ nav.tabs a[aria-current='page'] { color: var(--acctext); }
 .day-head { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 4px 6px; }
 .filters { display: flex; gap: 8px; }
 .filters select { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surf); color: var(--ink); padding: 0 8px; font: inherit; font-size: 15px; }
+
+/* Report bar chart: one button per bar, everyday solid, reserved lighter on top. */
+.chart { display: flex; flex-direction: column; gap: 6px; }
+.chart-plot { position: relative; height: 170px; border-bottom: 1px solid var(--line); padding-top: 18px; }
+.chart-max { position: absolute; top: 0; right: 0; font-size: 12px; color: var(--muted); }
+.chart-bars { position: absolute; inset: 18px 0 0 0; display: flex; align-items: stretch; gap: 3px; }
+.chart-col { flex: 1; min-width: 0; border: 0; padding: 0; background: none; display: flex; flex-direction: column; justify-content: flex-end; border-radius: 4px 4px 0 0; }
+.chart-col:hover { background: var(--surf2); }
+.chart-col.dim .seg { opacity: 0.35; }
+.chart-col[aria-pressed='true'] { background: var(--surf2); }
+.seg { display: block; width: 100%; }
+.seg.everyday { background: var(--bar-everyday); }
+.seg.reserved { background: var(--bar-reserved); margin-bottom: 2px; }
+.chart-col > .seg:first-child { border-radius: 4px 4px 0 0; }
+.chart-avg { position: absolute; left: 0; right: 0; border-top: 2px dashed var(--muted); z-index: 1; pointer-events: none; margin-bottom: -1px; }
+.chart-avg span { position: absolute; right: 0; bottom: 3px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--surf); padding: 1px 0 1px 6px; border-radius: 4px; }
+.chart-x { display: flex; gap: 3px; font-size: 11px; color: var(--muted); }
+.chart-x span { flex: 1; min-width: 0; text-align: center; white-space: nowrap; overflow: visible; }
+.chart-x span.on { color: var(--ink); font-weight: 700; }
+.legend { display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.pie path, .pie circle { stroke: var(--surf); stroke-width: 2px; stroke-linejoin: round; }
+.pie-row { display: flex; align-items: center; gap: 16px; }
+.cat-row { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 30px; }
+.cat-row i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.statement { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; font-size: 14px; }
+.statement .label { padding-right: 12px; }
+.statement .sub { color: var(--muted); padding-left: 12px; }
+.statement .total { font-weight: 700; border-top: 1px solid var(--line); padding-top: 6px; margin-top: 2px; }
+.statement .num { text-align: right; font-variant-numeric: tabular-nums; }

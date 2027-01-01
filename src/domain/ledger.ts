@@ -332,3 +332,19 @@ export function groupByDay(entries: readonly Entry[]): Day[] {
   }
   return [...days.values()];
 }
+
+/** The id `topWithOther` gives the folded tail. */
+export const OTHER = 'other';
+
+/**
+ * The largest `n` totals, then everything else folded into one `OTHER`
+ * total (left out when there is nothing to fold). For the pie chart.
+ */
+export function topWithOther(totals: readonly Total[], n: number): Total[] {
+  if (totals.length <= n + 1) return [...totals];
+  const rest = totals.slice(n);
+  return [
+    ...totals.slice(0, n),
+    { id: OTHER, total: rest.reduce((t, x) => t + x.total, 0), count: rest.reduce((t, x) => t + x.count, 0) },
+  ];
+}

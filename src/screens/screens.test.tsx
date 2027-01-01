@@ -409,31 +409,65 @@ describe('Edit and delete', () => {
 });
 
 describe('Report with the confirmed test month', () => {
-  test('shows the hand-checked totals by category and by person', async () => {
+  test('Months: 12 bars, this month picked, with its pie, category list and closing statement', async () => {
+    await renderApp({ state: baseState(monthEntries), path: '/report' });
+    const bars = within(screen.getByRole('group', { name: 'Spending per month' })).getAllByRole('button');
+    expect(bars).toHaveLength(12);
+    const nov = screen.getByRole('button', { name: 'November 2026: ₹92,551.00 everyday, ₹6,500.00 from set-aside wallets' });
+    expect(nov).toHaveAttribute('aria-pressed', 'true');
+
+    const detail = screen.getByRole('region', { name: 'Spending in November 2026' });
+    expect(within(detail).getByText('₹99,051.00')).toBeInTheDocument();
+    expect(within(detail).getByText('₹92,551.00 everyday · ₹6,500.00 from set-aside wallets')).toBeInTheDocument();
+    // Rent, School fees, Transport (with the train tickets), Groceries, then everything else as Other.
+    expect(within(detail).getByRole('img').getAttribute('aria-label')).toBe(
+      'Spending by category: Rent 35%, School fees 18%, Transport 9%, Groceries 9%, Other 29%',
+    );
+    const list = within(detail).getByRole('list', { name: 'By category' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(11);
+    expect(within(list).getAllByRole('listitem')[2]).toHaveTextContent('Transport · 5₹8,950.00 9%');
+
+    const statement = screen.getByRole('region', { name: 'November closing statement' });
+    expect(within(statement).getByText('November so far')).toBeInTheDocument();
+    const household = within(statement).getByLabelText('Household');
+    expect(household).toHaveTextContent('Opened with₹49,001.00');
+    expect(household).toHaveTextContent('Contributed+₹1,00,000.00Tushar₹70,000.00Asha₹30,000.00');
+    expect(household).toHaveTextContent('Now₹35,965.50');
+    expect(within(statement).getByLabelText('Cash')).toHaveTextContent('Now₹3,484.50');
+    expect(within(statement).getByLabelText('Travel')).toHaveTextContent('Now₹10,500.00');
+  });
+
+  test('tapping October shows its closing, which November opened with', async () => {
     const { user } = await renderApp({ state: baseState(monthEntries), path: '/report' });
-    expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument();
-    // Until the report is rebuilt (M5) it shows all spending, Travel included.
-    expect(screen.getByText('₹99,051.00')).toBeInTheDocument();
-    expect(screen.getByText('31 expenses')).toBeInTheDocument();
-    const bars = screen.getByRole('region', { name: 'Spending by category' });
-    expect(within(bars).getByText('₹8,607.00')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^October 2026:/ }));
+    expect(screen.getByRole('region', { name: 'Spending in October 2026' })).toHaveTextContent('₹999.00');
+    const statement = screen.getByRole('region', { name: 'October closing statement' });
+    expect(within(statement).getByText('October closing')).toBeInTheDocument();
+    expect(within(statement).getByLabelText('Household')).toHaveTextContent('Closed with₹49,001.00');
+    // Travel had nothing in October, so it isn't listed.
+    expect(within(statement).queryByLabelText('Travel')).not.toBeInTheDocument();
+  });
 
-    await user.click(screen.getByRole('button', { name: 'By person' }));
-    const people = screen.getByRole('region', { name: 'Spending by person' });
-    expect(within(people).getByText('₹56,669.00')).toBeInTheDocument();
-    expect(within(people).getByText('₹41,313.00')).toBeInTheDocument();
-    expect(within(people).getByText('₹1,069.00')).toBeInTheDocument();
+  test('Days: one bar per day; tapping a day shows that day, tapping it again the whole month', async () => {
+    const { user } = await renderApp({ state: baseState(monthEntries), path: '/report' });
+    await user.click(screen.getByRole('button', { name: 'Days' }));
+    expect(within(screen.getByRole('group', { name: 'Spending per day in November 2026' })).getAllByRole('button')).toHaveLength(30);
+    const day = screen.getByRole('button', { name: '18 November 2026: ₹450.00 everyday, ₹6,500.00 from set-aside wallets' });
+    await user.click(day);
+    const detail = screen.getByRole('region', { name: 'Spending in 18 November 2026' });
+    expect(within(detail).getByText('₹6,950.00', { selector: '.big' })).toBeInTheDocument();
+    expect(within(detail).getByRole('img').getAttribute('aria-label')).toBe('Spending by category: Transport 100%');
+    expect(screen.queryByRole('region', { name: 'November closing statement' })).not.toBeInTheDocument();
 
-    await user.click(within(screen.getByRole('group', { name: 'Whose spending' })).getByRole('button', { name: 'Maa' }));
-    expect(screen.getByText('3 expenses')).toBeInTheDocument();
-
+    await user.click(day);
+    expect(screen.getByRole('region', { name: 'Spending in November 2026' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Previous month' }));
-    expect(screen.getByRole('heading', { name: 'October 2026' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Next month' })).toBeEnabled();
+    expect(screen.getByText('October 2026')).toBeInTheDocument();
+    expect(within(screen.getByRole('group', { name: 'Spending per day in October 2026' })).getAllByRole('button')).toHaveLength(31);
   });
 
   test('cannot go past the current month', async () => {
-    await renderApp({ state: baseState(monthEntries), path: '/report' });
+    await renderApp({ state: baseState(monthEntries), path: '/report?view=days' });
     expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
   });
 });
