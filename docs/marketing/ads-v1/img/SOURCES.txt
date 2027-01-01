@@ -1,0 +1,10 @@
+Real Sen app screenshots, cropped only (no edits).
+shot-home-remaining.jpg  <-  ux-review/compare/shots/08-toast-before.jpg  crop (0, 160, 780, 750)  (HEAD build)
+shot-home-chips.jpg  <-  ux-review/compare/shots/08-toast-before.jpg  crop (0, 984, 780, 1080)  (HEAD build)
+shot-history.jpg  <-  ux-review/compare/shots/05-history-before.jpg  crop (0, 0, 780, 1370)  (HEAD build)
+shot-add-form-after.jpg  <-  ux-review/buyers/screens/04-add-expense-450-groceries.jpg  crop (0, 0, 780, 1240)  (scratch (polished) build)
+shot-set-aside.jpg  <-  ux-review/buyers/screens/07-set-aside-goa-trip.jpg  crop (0, 230, 780, 790)  (scratch build; screen matches HEAD styling)
+shot-code.jpg  <-  ux-review/compare/shots/09-ready-before.jpg  crop (0, 0, 780, 830)  (HEAD build)
+shot-join.jpg  <-  ux-review/buyers/screens/03-join-pick-your-name.jpg  crop (0, 0, 780, 800)  (scratch build; join screen unchanged from HEAD)
+shot-add-paidby.jpg  <-  ux-review/compare/shots/01-add-form-before.jpg  crop (0, 740, 780, 1050)  (HEAD build)
+shot-report-pie-tall.jpg  <-  ux-review/compare/shots/06-report-light-before.jpg  crop (0, 640, 780, 1376)  (HEAD build; bleeds off the ad edge)

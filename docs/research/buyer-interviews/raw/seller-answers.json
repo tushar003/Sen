@@ -1,0 +1,2376 @@
+[
+ {
+  "id": "B01",
+  "answers": [
+   {
+    "who": "Priya",
+    "q": "Can it read my card and UPI SMS so we don't have to type every Zepto order?",
+    "answer": "No, and I won't pretend otherwise. Sen doesn't read SMS, UPI or card statements; every spend is typed. It takes about ten seconds each, but with 60+ Zepto orders a month that's real work. What some families do is add the small delivery orders once a day, together, with the right date.",
+    "status": "no"
+   },
+   {
+    "who": "Arjun",
+    "q": "If I forget to add something for a week, does the whole thing become useless?",
+    "answer": "No. Nothing breaks. You can add last week's spends later with the right dates. The totals are only as complete as what's entered, though, so a missed week means that week looks cheaper than it was.",
+    "status": "workaround"
+   },
+   {
+    "who": "Priya",
+    "q": "Can I set a limit for eating out and get warned?",
+    "answer": "Not per category. There are no category limits or warnings today. The only warning is the Remaining bar on Home turning amber at 40% left and red at 20%. A workaround: put the eating-out money in its own wallet, say 'Eating out', and pay those orders from it, so you can see it run down. Category budgets are on our roadmap list, with no date.",
+    "status": "workaround"
+   },
+   {
+    "who": "Priya",
+    "q": "Why are there four different money numbers on the home screen — Remaining, Available, Household and 'Left now'? Which one do I trust?",
+    "answer": "Fair question, and that screen does show too many numbers. Trust the big one: 'Remaining this month' is what is actually left in Household plus Cash right now. 'Available this month' is what you had to spend this month (last month's leftover plus what everyone contributed), so Remaining is measured against it. The Household and Cash rows are those two wallets on their own; they add up to Remaining. 'Left now' on the Report is the same Remaining figure, plus anything set aside.",
+    "status": "yes"
+   },
+   {
+    "who": "Arjun",
+    "q": "Can I export to Excel or Google Sheets?",
+    "answer": "No, there's no Excel or Google Sheets export today. You can see everything in History and Report inside the app, but you can't download it. I know that matters to you; it's a gap.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Manual entry only; we do 60+ small UPI/card transactions a month",
+    "response": "True. Sen is manual. It's built to be fast (amount, category, save), but it won't auto-capture. If you want zero typing, Sen isn't that app."
+   },
+   {
+    "objection": "No category budgets",
+    "response": "Correct, not today. The overall Remaining bar warns when the month is running low; a separate wallet can ring-fence one category."
+   },
+   {
+    "objection": "Arjun won't keep it up",
+    "response": "He doesn't have to. Priya can add his spends and tap Arjun as 'Paid by'. That's how it's designed."
+   },
+   {
+    "objection": "Home screen numbers are confusing",
+    "response": "Agreed, that's feedback we've heard. Look at the big Remaining number; the rest is detail."
+   }
+  ]
+ },
+ {
+  "id": "B02",
+  "answers": [
+   {
+    "who": "Ramesh",
+    "q": "Is this available in Tamil?",
+    "answer": "Not yet, sir. It's English only today. The screens use short English words, but I understand Lakshmi-amma would want Tamil. Other languages aren't decided yet, so I can't promise when.",
+    "status": "undecided"
+   },
+   {
+    "who": "Lakshmi",
+    "q": "I write in the book in the kitchen, no internet needed. This needs internet always?",
+    "answer": "Yes, amma, it needs internet to save each entry. It doesn't work offline like your kitchen book does. If the signal drops, it tells you it couldn't save and you try again.",
+    "status": "no"
+   },
+   {
+    "who": "Ramesh",
+    "q": "Who are you? Which company? If you close down, where does our data go?",
+    "answer": "Honest answer: Sen is a small, new, independently built product, not a big company. Your entries sit on a secure cloud database so both your phones see the same numbers. If it ever shut down, today there's no download button to take your data with you. That's a real gap, and I'd rather you know it.",
+    "status": "undecided"
+   },
+   {
+    "who": "Ramesh",
+    "q": "Someone who gets our six-digit code can see all our spending?",
+    "answer": "Someone with your code can join your household and see everything, yes. So treat it like a house key: share it only with family. If you think it has leaked, one tap on 'New code' stops new people joining with the old one. Wrong guesses are blocked after 10 tries an hour.",
+    "status": "yes"
+   },
+   {
+    "who": "Lakshmi",
+    "q": "Can I see medical expenses separately for the year, for tax?",
+    "answer": "Partly. Make a 'Medical' category (you can add your own) and every medical spend goes there. The Report shows it month by month. But there's no single yearly total and no printout for tax; you'd add up the twelve months yourself.",
+    "status": "workaround"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "English only",
+    "response": "True today. No date for Tamil."
+   },
+   {
+    "objection": "Needs internet",
+    "response": "True. Sen needs a connection to save."
+   },
+   {
+    "objection": "Distrust of unknown company and server",
+    "response": "Fair. We're small and new; no data download yet. Only start if you're comfortable."
+   },
+   {
+    "objection": "Notebook already works",
+    "response": "If the book works for you, keep it. Sen helps most when several people spend and want one shared picture."
+   },
+   {
+    "objection": "Not on Play Store — looks like a fake app",
+    "response": "I understand. It's a web app you open in Chrome and add to the home screen. It isn't on the Play Store yet. It never asks for bank details, OTP or passwords."
+   }
+  ]
+ },
+ {
+  "id": "B03",
+  "answers": [
+   {
+    "who": "Neha",
+    "q": "Does it tell me Simran owes me ₹1,240? That's all I care about.",
+    "answer": "No. Sen doesn't work out who owes whom. It shows what each person paid, but not a settle-up amount like Splitwise. For flatmates, Splitwise is honestly the better tool.",
+    "status": "no"
+   },
+   {
+    "who": "Simran",
+    "q": "What happens when one of us moves out — can she take her history?",
+    "answer": "No. If she leaves, the household's history stays with the household, and there's no export to take her part with her.",
+    "status": "no"
+   },
+   {
+    "who": "Aditi",
+    "q": "Can I keep my personal spending private from the flat?",
+    "answer": "No. Everyone in a household sees every entry. There's no private spending. Aditi would keep personal spends out of Sen altogether.",
+    "status": "no"
+   },
+   {
+    "who": "Neha",
+    "q": "Why would we 'contribute' money to a pot? We each just pay and settle later.",
+    "answer": "You wouldn't have to. You can skip Contribute and just record spends; Home then shows 'Spent this month'. But you're right that the pot idea is built for families sharing one kitty, not flatmates settling later.",
+    "status": "workaround"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No settle-up / who-owes-whom",
+    "response": "Correct, Sen doesn't do settle-up."
+   },
+   {
+    "objection": "Contribution-pool model doesn't match flatmates",
+    "response": "Agreed. Sen is built for a family kitty."
+   },
+   {
+    "objection": "No personal vs shared split",
+    "response": "Correct: everything in the household is shared."
+   },
+   {
+    "objection": "Splitwise is free and everyone has it",
+    "response": "For your flat, keep Splitwise. I won't sell you the wrong tool."
+   }
+  ]
+ },
+ {
+  "id": "B04",
+  "answers": [
+   {
+    "who": "Manisha",
+    "q": "Sunil gives me ₹5,000 cash from the shop — I write that as ATM? As contribute?",
+    "answer": "Good question. Enter it as Contribute, with Sunil as the one putting money in; that adds ₹5,000 to Household. Then tap 'ATM withdrawal' for ₹5,000, which moves it into Cash. The label says ATM, but it just means 'money moved to cash'. Two taps instead of one; I know the word is odd for shop cash.",
+    "status": "workaround"
+   },
+   {
+    "who": "Sunil",
+    "q": "Will this mix up my shop UPI with home spending?",
+    "answer": "No. Sen doesn't connect to any bank or UPI account, so only what you type goes in. Shop money stays out unless you enter it.",
+    "status": "yes"
+   },
+   {
+    "who": "Om",
+    "q": "Can it be in Marathi so Aaji can see?",
+    "answer": "Not yet. English only today; Marathi isn't decided. Om can help Aaji read the numbers, which stay the same in any language.",
+    "status": "undecided"
+   },
+   {
+    "who": "Kusum",
+    "q": "I don't have a smartphone. How will I put my temple money?",
+    "answer": "Kusum-ji doesn't need a phone. She can be a member of the household without joining, and anyone can add her temple money and tap her name as 'Paid by'.",
+    "status": "yes"
+   },
+   {
+    "who": "Manisha",
+    "q": "Why does cash show minus ₹22,700 in red on your screen? That scared me.",
+    "answer": "That was demo data, and I should have explained it. Cash goes below zero when cash spends are entered but the money that came into Cash (an ATM withdrawal) wasn't. Real cash can't be negative; minus ₹22,700 means 'about ₹22,700 of cash came in from somewhere Sen wasn't told about'. Enter your ATM withdrawals, or the cash you were handed, and it comes back to normal. Red is only a nudge.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Cash comes from shop, not ATM",
+    "response": "It works: Contribute, then move it to Cash. The 'ATM' label is the wrong word for you, I agree."
+   },
+   {
+    "objection": "English only",
+    "response": "True today."
+   },
+   {
+    "objection": "Negative red cash balance looks alarming",
+    "response": "It only goes red when cash came in that wasn't entered. Enter the shop cash and it stays normal."
+   },
+   {
+    "objection": "Typing every sabzi purchase is too much",
+    "response": "You can enter one total for the day's sabzi instead of each stall. Many families do."
+   }
+  ]
+ },
+ {
+  "id": "B05",
+  "answers": [
+   {
+    "who": "Anjali",
+    "q": "Will it tell me if I'm spending more than I earn before the month ends?",
+    "answer": "Sort of. If you enter your salary as a Contribute at the start of the month, the Remaining bar turns amber at 40% left and red at 20%, with days to go next to it. It won't send you an alert; you see it when you open the app.",
+    "status": "workaround"
+   },
+   {
+    "who": "Vihaan",
+    "q": "Can I add my own spends? Will Mummy see everything I buy?",
+    "answer": "Yes, Vihaan can join on his own phone and add his spends. And yes, Mummy will see all of them; there are no private entries.",
+    "status": "yes"
+   },
+   {
+    "who": "Anjali",
+    "q": "What will it cost after three months? 'Less than a family dinner' — our family dinner is ₹400.",
+    "answer": "Honestly, the price isn't decided. You've told me ₹400 matters, and I'll take that back. The first three months would be free, and if the price doesn't work for you, you just stop. No card details are asked.",
+    "status": "undecided"
+   },
+   {
+    "who": "Anjali",
+    "q": "Can it remind me when school fees are due?",
+    "answer": "No, there are no reminders today. Reminders are on our roadmap list, with no date.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Unknown price",
+    "response": "True. Free for three months; the price after that isn't set."
+   },
+   {
+    "objection": "No reminders for fees",
+    "response": "Correct, no reminders."
+   },
+   {
+    "objection": "Privacy for teenager",
+    "response": "Everyone sees everything. If that's a problem for Vihaan, he can skip adding his own spends."
+   },
+   {
+    "objection": "Extra work for a tired parent",
+    "response": "About ten seconds an entry, or one daily total. If that's too much, it isn't worth it."
+   }
+  ]
+ },
+ {
+  "id": "B06",
+  "answers": [
+   {
+    "who": "Vikram",
+    "q": "Can I see everything from the US in real time?",
+    "answer": "Yes, from anywhere with internet. Your phone refreshes when you open it and every 30 seconds while it's open. No Indian SIM needed. It's near-live, not instant push.",
+    "status": "yes"
+   },
+   {
+    "who": "Vikram",
+    "q": "Can I pay in dollars, and is there a way to log the monthly remittance as contribution automatically?",
+    "answer": "No to both. Sen is rupees only and there's no automatic entry. Once a month you'd enter the ₹60,000 as a Contribute; it takes ten seconds.",
+    "status": "workaround"
+   },
+   {
+    "who": "Mahendra",
+    "q": "I can't type on this small screen. Can I just send a voice note?",
+    "answer": "No voice notes. Uncle-ji can use the phone keyboard's microphone to type the note, but amount and category are taps. More realistically, someone who's there, or Raju, adds it and taps his name as 'Paid by'.",
+    "status": "workaround"
+   },
+   {
+    "who": "Kamla",
+    "q": "Will my son think I'm wasting money? I don't want to be questioned on every ₹50.",
+    "answer": "Aunty-ji, that's a family conversation more than an app question. Sen shows every entry to everyone in the household, including your son. If you'd rather not be seen line by line, you could enter one total a day.",
+    "status": "no"
+   },
+   {
+    "who": "Vikram",
+    "q": "Can Raju (caretaker) add cash spends without seeing the whole picture?",
+    "answer": "No. There are no roles. If Raju joins, he sees everything, same as everyone, and he'd use one of the 6 member places. If that's not OK, someone else enters his cash spends.",
+    "status": "no"
+   },
+   {
+    "who": "Pooja",
+    "q": "Is it secure? Six digits is not much of a password.",
+    "answer": "Fair point. The code is for joining, not a password for your data after that. Wrong guesses are blocked after 10 tries in an hour, and 'New code' stops the old one working for new joins. But anyone who gets the code can join, so share it only inside the family.",
+    "status": "workaround"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Parents can't/won't type",
+    "response": "Then someone on the spot enters and picks who paid. Sen can't fix not-typing."
+   },
+   {
+    "objection": "Voice entry missing",
+    "response": "Correct, no voice entry."
+   },
+   {
+    "objection": "Feels like surveillance to parents",
+    "response": "That's real. Sen shows every entry to everyone; talk about it as a family before starting."
+   },
+   {
+    "objection": "No role/permission limits",
+    "response": "Correct, there are no roles."
+   },
+   {
+    "objection": "6-digit code security",
+    "response": "It's rate-limited and replaceable, but it isn't a password. Treat it like a house key."
+   }
+  ]
+ },
+ {
+  "id": "B07",
+  "answers": [
+   {
+    "who": "Kavita",
+    "q": "Can Rajesh see it without me showing him? He should see the pie himself.",
+    "answer": "Yes. Rajesh joins on his own phone with the code and sees the same Home, History and Report pie without you showing him anything.",
+    "status": "yes"
+   },
+   {
+    "who": "Rajesh",
+    "q": "Can I see category-wise compared to last month?",
+    "answer": "Partly. He can tap last month's bar and this month's bar in the Report and see each month's pie, but there's no side-by-side comparison screen.",
+    "status": "workaround"
+   },
+   {
+    "who": "Kavita",
+    "q": "How do I record the maid's salary once and have it repeat every month?",
+    "answer": "You can't today; there are no repeating entries. You'd add the maid's salary each month. It takes ten seconds, but I know it's a nuisance. Recurring entries are on our roadmap list, with no date.",
+    "status": "no"
+   },
+   {
+    "who": "Aarav",
+    "q": "Can I add my school canteen money?",
+    "answer": "Yes, Aarav can join with the code and add his canteen money, or you add it and pick his name.",
+    "status": "yes"
+   },
+   {
+    "who": "Kavita",
+    "q": "If I delete something by mistake, can Rajesh see I deleted it?",
+    "answer": "No. Sen doesn't keep a record of who deleted or edited what. Whoever deletes gets a few seconds to Undo, and then it's gone. Rajesh wouldn't see that it was deleted; he'd just not see the entry.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No recurring entries (rent, maid, fees)",
+    "response": "Correct, not today."
+   },
+   {
+    "objection": "Worries edits/deletes aren't visible — trust issue",
+    "response": "Correct, there's no change history. Sen assumes the family trusts each other."
+   },
+   {
+    "objection": "Time to enter every sabzi spend",
+    "response": "One sabzi total a day is fine."
+   }
+  ]
+ },
+ {
+  "id": "B08",
+  "answers": [
+   {
+    "who": "Gurpreet",
+    "q": "Why only 6 members? We are 11.",
+    "answer": "Six is the limit today, and I can't change that for you. With 11 people, you'd pick the 6 who actually spend; the others don't need to be members.",
+    "status": "no"
+   },
+   {
+    "who": "Harjit",
+    "q": "Can each brother's family have its own section and also a common kitchen?",
+    "answer": "Not as separate sections with their own totals. You can make wallets such as 'Bhaiya family' and 'Common kitchen' and pay from them, but everyone sees everything, and it's one household. It doesn't fit a joint family of three units well.",
+    "status": "workaround"
+   },
+   {
+    "who": "Bakshish",
+    "q": "Punjabi mein hai?",
+    "answer": "Nahin ji, abhi sirf English mein hai. Punjabi isn't decided.",
+    "status": "undecided"
+   },
+   {
+    "who": "Jaspal",
+    "q": "Our munim does this on paper — can he use it on a computer?",
+    "answer": "Yes. It opens in any browser on a computer, as a phone-sized column in the middle of the screen. He'd type with a real keyboard. It still counts as one of the 6 members.",
+    "status": "yes"
+   },
+   {
+    "who": "Manpreet",
+    "q": "Who settles at the end — does it say who put in less?",
+    "answer": "No. It shows what each person contributed and what each person paid, month by month, but it doesn't calculate who owes whom.",
+    "status": "workaround"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "6-member limit",
+    "response": "True."
+   },
+   {
+    "objection": "No sub-households/split common vs own",
+    "response": "True. Wallets help a little, but it's one shared household."
+   },
+   {
+    "objection": "English only",
+    "response": "True."
+   },
+   {
+    "objection": "No settle-up",
+    "response": "True. It shows who contributed and who paid, but no settlement."
+   }
+  ]
+ },
+ {
+  "id": "B09",
+  "answers": [
+   {
+    "who": "Sneha",
+    "q": "Can we set a goal amount for the Car fund and see progress?",
+    "answer": "You can make a 'Car fund' wallet and move money into it, and the balance grows. There's no target amount or progress bar, though. You could name it 'Car fund (₹3L)' as a reminder.",
+    "status": "workaround"
+   },
+   {
+    "who": "Rohan",
+    "q": "Is there an iPhone app? I don't like websites on the home screen.",
+    "answer": "No App Store app. On iPhone, you open it in Safari and 'Add to Home Screen'; it opens full-screen with its own icon. I understand if that's a deal-breaker.",
+    "status": "no"
+   },
+   {
+    "who": "Sneha",
+    "q": "Can we see who contributed more this month? Fairness matters.",
+    "answer": "Yes. The month's statement in Report shows how much each of you contributed, and the Report shows who paid how much.",
+    "status": "yes"
+   },
+   {
+    "who": "Rohan",
+    "q": "What's 'Listo'? Why Spanish?",
+    "answer": "It's Spanish for 'done!'. We thought 'Saved' sounded dull. It only appears for a second under the green tick.",
+    "status": "yes"
+   },
+   {
+    "who": "Rohan",
+    "q": "Dark mode?",
+    "answer": "No. Light mode only right now.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Not a real app-store app",
+    "response": "True. Web app you add to the home screen."
+   },
+   {
+    "objection": "No goal targets on wallets",
+    "response": "True. Set-aside wallets show the balance but no target."
+   },
+   {
+    "objection": "Price unknown",
+    "response": "True. Three months free; price not set."
+   }
+  ]
+ },
+ {
+  "id": "B10",
+  "answers": [
+   {
+    "who": "Shanti",
+    "q": "Hindi mein kab aayega?",
+    "answer": "Maa-ji, abhi Hindi mein nahin hai. It's English only, and I can't tell you when Hindi will come; it isn't decided.",
+    "status": "undecided"
+   },
+   {
+    "who": "Amit",
+    "q": "Can Maa just tell me and I add it for her? Then what's the point of her phone?",
+    "answer": "Yes, that works fine: Amit adds it and taps Maa-ji as 'Paid by'. Her phone isn't needed at all; she doesn't have to join. If she ever wants to look at the totals, she can.",
+    "status": "yes"
+   },
+   {
+    "who": "Rekha",
+    "q": "Will Amma-ji see what I spend on my clothes?",
+    "answer": "Yes. Everyone in the household sees every entry, including yours. There's no private wallet. If that's uncomfortable, keep personal shopping out of Sen.",
+    "status": "no"
+   },
+   {
+    "who": "Amit",
+    "q": "Does it connect to my bank account?",
+    "answer": "No. No bank connection. You type what you spend.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "English only",
+    "response": "True."
+   },
+   {
+    "objection": "No bank connection",
+    "response": "True; manual only."
+   },
+   {
+    "objection": "Family privacy tensions (in-law sees spending)",
+    "response": "Real. Sen shows everything to everyone; it's best for families that are OK with that."
+   },
+   {
+    "objection": "No clear pain",
+    "response": "Then you may not need it, and that's fine."
+   }
+  ]
+ },
+ {
+  "id": "B11",
+  "answers": [
+   {
+    "who": "Sanjay",
+    "q": "Can I see it from Dubai? Does it work with a UAE number?",
+    "answer": "Yes. It works anywhere with internet. No phone number is needed at all, Indian or UAE. You join with the household code.",
+    "status": "yes"
+   },
+   {
+    "who": "Meera",
+    "q": "Can I import my Excel history so the 12-month chart isn't empty?",
+    "answer": "No. There's no import. The charts start from when you begin. You could back-date a few big past entries by hand, but not a whole Excel sheet.",
+    "status": "no"
+   },
+   {
+    "who": "Meera",
+    "q": "Can I track my in-laws' house as a separate household and switch?",
+    "answer": "Not on one phone. One phone belongs to one household. A workaround is to open the in-laws' household in a second browser on the phone, but switching isn't built in.",
+    "status": "workaround"
+   },
+   {
+    "who": "Sanjay",
+    "q": "Can I add in AED and it converts?",
+    "answer": "No. Rupees only. Sanjay would convert and enter the rupee amount.",
+    "status": "no"
+   },
+   {
+    "who": "Meera",
+    "q": "Export to PDF for the CA at tax time?",
+    "answer": "No export or PDF today. For the CA, you'd have to read the numbers off the Report. It's a real gap.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No import",
+    "response": "True."
+   },
+   {
+    "objection": "One household per phone?",
+    "response": "Yes, one per phone (per browser)."
+   },
+   {
+    "objection": "No export",
+    "response": "True."
+   },
+   {
+    "objection": "No multi-currency",
+    "response": "True. INR only."
+   }
+  ]
+ },
+ {
+  "id": "B12",
+  "answers": [
+   {
+    "who": "Arvind",
+    "q": "My income comes weekly — can it count weekly instead of monthly?",
+    "answer": "Home counts by month, not week. But the Report has a Days view, so you can see spending day by day. No weekly totals.",
+    "status": "workaround"
+   },
+   {
+    "who": "Salma",
+    "q": "Urdu or Telugu?",
+    "answer": "Not yet. English only today; other languages aren't decided.",
+    "status": "undecided"
+   },
+   {
+    "who": "Arvind",
+    "q": "How much data does it use? My pack finishes by the 20th.",
+    "answer": "It's light. The app is about the size of one or two WhatsApp photos to load, and after that it only sends small bits of text. It checks for updates every 30 seconds only while it's open. I haven't measured exact MB per month, so I won't give you a number.",
+    "status": "yes"
+   },
+   {
+    "who": "Salma",
+    "q": "Can I write the tin-box money as cash without ATM?",
+    "answer": "Yes. Contribute the tin-box money into Household, then use 'ATM withdrawal' to move it to Cash. The word ATM is odd, but it just means 'to Cash'. Or simply record cash spends; Cash will go negative, which is fine.",
+    "status": "workaround"
+   },
+   {
+    "who": "Arvind",
+    "q": "Will you charge later? I can't pay for apps.",
+    "answer": "The price isn't decided. I heard you: any price is too much. I won't promise free forever, because I don't know, but you'd never be charged without choosing to pay. No card is taken.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Monthly model doesn't fit weekly income",
+    "response": "Fair. Home is monthly; the Days view helps, but weekly isn't built."
+   },
+   {
+    "objection": "Language",
+    "response": "English only today."
+   },
+   {
+    "objection": "Data/internet needed",
+    "response": "True. It needs data, but uses little."
+   },
+   {
+    "objection": "Any price is too much",
+    "response": "Price not set; three months free."
+   },
+   {
+    "objection": "Low-end phone",
+    "response": "It runs in Chrome and is light, but I haven't tested it on low-end phones specifically."
+   }
+  ]
+ },
+ {
+  "id": "B13",
+  "answers": [
+   {
+    "who": "Nikhil",
+    "q": "Why no SMS or Account Aggregator? Everyone does auto-capture.",
+    "answer": "Deliberate for v1: we built manual entry first to keep it simple and avoid asking for SMS or bank permissions. Auto-capture isn't built, and I won't pretend it is.",
+    "status": "no"
+   },
+   {
+    "who": "Nikhil",
+    "q": "Is there an API or CSV export?",
+    "answer": "No public API, no CSV export. The app talks to its own API internally, but it isn't open for you.",
+    "status": "no"
+   },
+   {
+    "who": "Nikhil",
+    "q": "Where is the data hosted and is it encrypted?",
+    "answer": "Postgres on Netlify's database service; everything goes over HTTPS. Phone tokens are stored only as a hash. I can't confirm the data centre region or encryption-at-rest details right now, so I won't claim them.",
+    "status": "undecided"
+   },
+   {
+    "who": "Nikhil",
+    "q": "What's the moat? Google Pay could add this tomorrow.",
+    "answer": "Honestly, no strong moat. What Sen has is a family focus: several people, cash as a first-class wallet, money set aside. If GPay did that well, it'd be tough for us.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Manual entry",
+    "response": "True."
+   },
+   {
+    "objection": "Not for singles",
+    "response": "Agreed. It's built for households with several spenders."
+   },
+   {
+    "objection": "Competitors auto-categorise",
+    "response": "True. Sen doesn't."
+   },
+   {
+    "objection": "Data hosting unclear",
+    "response": "Netlify Postgres; region and policies still to be written up."
+   }
+  ]
+ },
+ {
+  "id": "B14",
+  "answers": [
+   {
+    "who": "Usha",
+    "q": "Can I keep my diary and my bahu types it in?",
+    "answer": "Yes. You keep your diary, and your bahu enters it and taps your name as 'Paid by'. You don't need to join at all.",
+    "status": "yes"
+   },
+   {
+    "who": "Manish",
+    "q": "Can I see how much Papa's medicines cost in a year?",
+    "answer": "Make a 'Medicines' category. The Report shows it each month; for the year, you'd add up the 12 months yourself. There's no yearly total.",
+    "status": "workaround"
+   },
+   {
+    "who": "Pooja",
+    "q": "Is there a way to show EMIs and insurance, not just daily spends?",
+    "answer": "Only as regular expenses. You can add categories like 'EMI' and 'Insurance' and enter them each month, but there's no loan or policy tracking.",
+    "status": "workaround"
+   },
+   {
+    "who": "Suresh",
+    "q": "Large letters? I can't read small fonts.",
+    "answer": "There's no large-text setting. The buttons and the main numbers are big, and you can pinch to zoom, but the small grey labels are small. That's fair feedback.",
+    "status": "workaround"
+   },
+   {
+    "who": "Riya",
+    "q": "Can I add a category 'Stationery'?",
+    "answer": "Yes. Anyone can add a category from the Household tab or right on the Add screen with '+ New'.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Senior readability",
+    "response": "Fair. There's no large-text mode yet."
+   },
+   {
+    "objection": "No EMI/recurring support",
+    "response": "True. Enter as expenses each month."
+   },
+   {
+    "objection": "Duplicate work with diary",
+    "response": "Keep the diary; one person copies it in. It's double work, yes."
+   }
+  ]
+ },
+ {
+  "id": "B15",
+  "answers": [
+   {
+    "who": "Fatima",
+    "q": "Bengali language?",
+    "answer": "Not yet. English only; Bengali isn't decided.",
+    "status": "undecided"
+   },
+   {
+    "who": "Imran",
+    "q": "We are 7. Six maximum?",
+    "answer": "Yes, six maximum. With 7, one person would need to be left out as a member, probably the youngest.",
+    "status": "no"
+   },
+   {
+    "who": "Sameer (19)",
+    "q": "I'll set it up for Ammi — can I add entries for her from my phone?",
+    "answer": "Yes. Sameer adds the entry and taps Ammi as 'Paid by'. She can even be a member without ever joining.",
+    "status": "yes"
+   },
+   {
+    "who": "Fatima",
+    "q": "Can each child have a pocket-money wallet?",
+    "answer": "Sort of. Make a wallet per child, move their pocket money in, and record their spends from that wallet. But the children must be among the 6 members to add spends themselves.",
+    "status": "workaround"
+   },
+   {
+    "who": "Imran",
+    "q": "Why does it say 'Contribute'? I'm the only one giving money.",
+    "answer": "Fair. 'Contribute' just means 'money put into the house kitty'. With one earner, Imran contributes the month's house money once, and Home counts down from it. The word fits two-earner homes better.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "6-member cap",
+    "response": "True."
+   },
+   {
+    "objection": "Cash comes from business",
+    "response": "Contribute it, then move it to Cash. It works, with an odd label."
+   },
+   {
+    "objection": "Language",
+    "response": "English only today."
+   },
+   {
+    "objection": "Contribute wording odd for single earner",
+    "response": "Agreed; it's just 'money in'."
+   }
+  ]
+ },
+ {
+  "id": "B16",
+  "answers": [
+   {
+    "who": "Kunal",
+    "q": "When I pay the credit card bill, what do I enter? Will it double count?",
+    "answer": "Don't enter the bill. Each card spend is counted on the day you swipe it, so the bill payment is just paying for things already counted. Entering it would double count.",
+    "status": "yes"
+   },
+   {
+    "who": "Sameera",
+    "q": "Can we budget for the baby — hospital, nursery — as a wallet?",
+    "answer": "Yes. Make a 'Baby' wallet, move money in each month, and pay the hospital and nursery from it. It's kept out of daily spending.",
+    "status": "yes"
+   },
+   {
+    "who": "Kunal",
+    "q": "Can I tag which card, so I know the HDFC vs ICICI bill?",
+    "answer": "No card-level tagging. You can write 'HDFC' in the note, but there's no per-card total.",
+    "status": "workaround"
+   },
+   {
+    "who": "Sameera",
+    "q": "Is there a monthly budget limit per category?",
+    "answer": "No category budgets today. Only the overall Remaining bar goes amber and red.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Card bill handling unclear",
+    "response": "Simple: don't enter the bill; the spends are already counted."
+   },
+   {
+    "objection": "No per-card tracking",
+    "response": "True. Notes only."
+   },
+   {
+    "objection": "No category budgets",
+    "response": "True."
+   }
+  ]
+ },
+ {
+  "id": "B17",
+  "answers": [
+   {
+    "who": "Rajinder",
+    "q": "Can I import my Excel?",
+    "answer": "No, Colonel sahib, there's no import.",
+    "status": "no"
+   },
+   {
+    "who": "Rajinder",
+    "q": "Can I use it on my desktop computer with a proper keyboard?",
+    "answer": "Yes. It opens in any browser on your desktop and works with the keyboard, but as a phone-width column in the middle of the screen, not a big spreadsheet view.",
+    "status": "yes"
+   },
+   {
+    "who": "Nirmala",
+    "q": "I only give Bahadur cash for vegetables. Can he record it?",
+    "answer": "Yes. Bahadur doesn't need a phone; you add his spends as a member who hasn't joined. If he joins himself, he'd see everything and use a member place.",
+    "status": "yes"
+   },
+   {
+    "who": "Rajinder",
+    "q": "What happens to my data if your company shuts?",
+    "answer": "Honestly, there's no data download today, so if we shut, you couldn't take it with you. That's a real gap.",
+    "status": "no"
+   },
+   {
+    "who": "Rajinder",
+    "q": "Why should I pay for something Excel does free?",
+    "answer": "If your Excel works and you're the only one entering, you probably shouldn't. Sen is for when several people spend and all want the same picture on their phones.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No import",
+    "response": "True."
+   },
+   {
+    "objection": "Company longevity",
+    "response": "Fair; small and new, no export yet."
+   },
+   {
+    "objection": "Excel free and works",
+    "response": "Agreed for a disciplined single-entry household."
+   },
+   {
+    "objection": "Phone-first",
+    "response": "True; desktop works but looks like a phone."
+   }
+  ]
+ },
+ {
+  "id": "B18",
+  "answers": [
+   {
+    "who": "Prakash",
+    "q": "Will it work on a Singapore SIM and network?",
+    "answer": "Yes, any internet, any SIM. No phone number is involved.",
+    "status": "yes"
+   },
+   {
+    "who": "Divya",
+    "q": "Can I get a notification when Prakash adds something?",
+    "answer": "No notifications. You'll see Prakash's entries next time you open the app.",
+    "status": "no"
+   },
+   {
+    "who": "Prakash",
+    "q": "Can I see just a weekly summary? I won't open the app daily.",
+    "answer": "No weekly summary is sent. He can open the Report, tap Days, and see the week at a glance, but he has to open it.",
+    "status": "workaround"
+   },
+   {
+    "who": "Divya",
+    "q": "Is there a monthly budget per category?",
+    "answer": "No category budgets today.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No notifications or summaries",
+    "response": "True."
+   },
+   {
+    "objection": "No budgets",
+    "response": "True."
+   },
+   {
+    "objection": "Manual entry",
+    "response": "True."
+   }
+  ]
+ },
+ {
+  "id": "B19",
+  "answers": [
+   {
+    "who": "Murugan",
+    "q": "Tamil la irukka?",
+    "answer": "Illa, ippo English mattum thaan. Tamil isn't decided yet.",
+    "status": "undecided"
+   },
+   {
+    "who": "Ravi",
+    "q": "Can I record chit fund payments and loan EMI?",
+    "answer": "As expenses only: make 'Chit fund' and 'Loan EMI' categories and enter them each month. It won't track what's left on the loan or the chit payout.",
+    "status": "workaround"
+   },
+   {
+    "who": "Selvi",
+    "q": "I don't have this phone. Murugan can add for me?",
+    "answer": "Yes. Murugan adds it and taps Selvi as 'Paid by'. She doesn't need a phone.",
+    "status": "yes"
+   },
+   {
+    "who": "Ravi",
+    "q": "Free forever? We cannot pay.",
+    "answer": "The price isn't decided. I can't promise free forever. You'd never be charged without choosing to pay.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "No smartphone for key spender",
+    "response": "Someone else enters for her; that's supported."
+   },
+   {
+    "objection": "Price",
+    "response": "Not decided."
+   },
+   {
+    "objection": "Loans/chits not modelled",
+    "response": "True. Expense categories only."
+   }
+  ]
+ },
+ {
+  "id": "B20",
+  "answers": [
+   {
+    "who": "Riya",
+    "q": "Can it split 60-40 automatically?",
+    "answer": "No, there are no splits.",
+    "status": "no"
+   },
+   {
+    "who": "Ankit",
+    "q": "Do we have to merge money into a 'Household' pot? We don't want that.",
+    "answer": "You don't have to contribute; Home then shows 'Spent this month'. But Sen is designed around one shared pot, so it may not fit how you two run money.",
+    "status": "workaround"
+   },
+   {
+    "who": "Riya",
+    "q": "If we break up, can I delete my data?",
+    "answer": "There's no delete-my-data button. Leaving signs your phone out but the entries stay with the household. To delete it all, you'd have to ask us to do it by hand.",
+    "status": "no"
+   },
+   {
+    "who": "Ankit",
+    "q": "What's the benefit over Splitwise?",
+    "answer": "For a couple who splits 60/40 and settles, Splitwise is better. Sen is for pooled family money and cash tracking.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No splits/settlement",
+    "response": "True."
+   },
+   {
+    "objection": "Pooled-pot model",
+    "response": "True; that's the design."
+   },
+   {
+    "objection": "Data deletion",
+    "response": "No in-app deletion; a real gap."
+   }
+  ]
+ },
+ {
+  "id": "B21",
+  "answers": [
+   {
+    "who": "Dilip",
+    "q": "Can I see the 12-month average to plan retirement income?",
+    "answer": "Yes. The Report's Months view shows the last 12 months with an average line. It starts from when you begin using Sen.",
+    "status": "yes"
+   },
+   {
+    "who": "Sushma",
+    "q": "Will it have big buttons? My eyes are weak.",
+    "answer": "The main buttons are big, and you can pinch to zoom. There's no large-text mode for the smaller labels.",
+    "status": "workaround"
+   },
+   {
+    "who": "Rahul",
+    "q": "Can I, from Hyderabad, see if Mummy-Papa are spending too little on themselves?",
+    "answer": "Yes. If Rahul joins from Hyderabad he sees everything, so he'd see if spending is low. That also means Mummy-Papa are visible to him, so agree on it first.",
+    "status": "yes"
+   },
+   {
+    "who": "Dilip",
+    "q": "Can I put yearly things — insurance, property tax — and spread them monthly?",
+    "answer": "Yes, with a wallet. Make an 'Insurance & tax' wallet, move one-twelfth in each month, and pay the yearly bills from it. It isn't automatic.",
+    "status": "workaround"
+   },
+   {
+    "who": "Sushma",
+    "q": "Hindi?",
+    "answer": "Not yet. English only.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Annual expenses not spread",
+    "response": "A set-aside wallet does it by hand."
+   },
+   {
+    "objection": "Readability",
+    "response": "Fair. No large-text mode."
+   },
+   {
+    "objection": "Language",
+    "response": "English only."
+   }
+  ]
+ },
+ {
+  "id": "B22",
+  "answers": [
+   {
+    "who": "Tenzin",
+    "q": "Works offline?",
+    "answer": "No. It needs internet to save.",
+    "status": "no"
+   },
+   {
+    "who": "Dolma",
+    "q": "Can I separate stall money and home money?",
+    "answer": "Only roughly: you could make a 'Stall' wallet and pay stall costs from it, but Sen doesn't track income or profit. It's for the home.",
+    "status": "workaround"
+   },
+   {
+    "who": "Tenzin",
+    "q": "Can I see off-season months vs peak months?",
+    "answer": "Yes. The Report shows the last 12 months as bars, so peak and off-season stand out. After you've used it a year.",
+    "status": "yes"
+   },
+   {
+    "who": "Dolma",
+    "q": "Is it free?",
+    "answer": "Free for the first three months; after that the price isn't decided.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Needs internet",
+    "response": "True."
+   },
+   {
+    "objection": "Business vs home separation",
+    "response": "Not designed for business."
+   },
+   {
+    "objection": "Price",
+    "response": "Not decided."
+   }
+  ]
+ },
+ {
+  "id": "B23",
+  "answers": [
+   {
+    "who": "Harsh",
+    "q": "How can cash be negative? Cash in hand can't go below zero.",
+    "answer": "You're right, it can't. In Sen, Cash goes negative when cash spends are recorded but the cash coming in wasn't. It's a signal that entries are missing, not a real balance. Enter the withdrawals and it corrects itself.",
+    "status": "yes"
+   },
+   {
+    "who": "Harsh",
+    "q": "Can I reconcile cash with what's actually in the drawer?",
+    "answer": "Partly. Sen shows what Cash should hold. You count the drawer and compare by eye. There's no 'reconcile' button; you'd enter a correcting expense or move for the difference.",
+    "status": "workaround"
+   },
+   {
+    "who": "Bhavna",
+    "q": "Gujarati ma chhe?",
+    "answer": "Na, hamnaa English ma j chhe. Gujarati isn't decided.",
+    "status": "undecided"
+   },
+   {
+    "who": "Jayaben",
+    "q": "Temple donations — separate category?",
+    "answer": "Yes, add a 'Temple / donations' category.",
+    "status": "yes"
+   },
+   {
+    "who": "Harsh",
+    "q": "Who is your company, where registered, and what's your privacy policy?",
+    "answer": "Straight answer: it's an early, independent product. There's no registered company page or published privacy policy for me to show you today. Until that exists, you have every right to wait.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Negative cash makes no sense",
+    "response": "It means missing cash-in entries, not real negative cash."
+   },
+   {
+    "objection": "No reconciliation",
+    "response": "True; compare by eye."
+   },
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Company credibility",
+    "response": "Fair. No company page or privacy policy yet."
+   }
+  ]
+ },
+ {
+  "id": "B24",
+  "answers": [
+   {
+    "who": "Lata",
+    "q": "Can I see if someone deleted an entry?",
+    "answer": "No. Sen doesn't keep a record of deletes or edits. I have to be straight with you about that.",
+    "status": "no"
+   },
+   {
+    "who": "Lata",
+    "q": "Can I keep a private wallet he can't see?",
+    "answer": "No. There's no private wallet; everyone in the household sees every wallet and entry.",
+    "status": "no"
+   },
+   {
+    "who": "Neha",
+    "q": "Can I add my bus fare?",
+    "answer": "Yes, Neha can add her bus fare.",
+    "status": "yes"
+   },
+   {
+    "who": "Lata",
+    "q": "If I leave the household, does he keep my data?",
+    "answer": "Yes. If you leave, the household and all its entries stay with the others. There's no way to take your data out or delete it yourself. Given what you've told me, please think carefully before putting anything sensitive in a shared household.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Relies on honest entry",
+    "response": "True. Sen only knows what's typed."
+   },
+   {
+    "objection": "No private wallet",
+    "response": "True."
+   },
+   {
+    "objection": "Anyone can edit/delete — dangerous in conflict",
+    "response": "True, and there's no history of changes. It may not be right for your situation."
+   },
+   {
+    "objection": "Safety",
+    "response": "I'd rather lose the sale than have you rely on Sen for this."
+   }
+  ]
+ },
+ {
+  "id": "B25",
+  "answers": [
+   {
+    "who": "Smita",
+    "q": "Can the driver and cook log their cash spends?",
+    "answer": "Only as members: they'd join, see everything, and use member places (6 max). Otherwise, you add their spends and pick who paid.",
+    "status": "workaround"
+   },
+   {
+    "who": "Aditya",
+    "q": "Does it track subscriptions like Netflix, Hotstar?",
+    "answer": "No subscription tracking. You'd enter them as expenses, say in a 'Subscriptions' category, each month.",
+    "status": "workaround"
+   },
+   {
+    "who": "Aryan",
+    "q": "Will you see all my spends? Not cool.",
+    "answer": "Yes, if you're in the household, everyone sees what you enter. So don't enter what you don't want seen.",
+    "status": "no"
+   },
+   {
+    "who": "Smita",
+    "q": "Who will type 200 transactions a month?",
+    "answer": "Honestly, at 200 a month Sen may be too much work for you. It's built for typing, not automation.",
+    "status": "no"
+   },
+   {
+    "who": "Aditya",
+    "q": "Will it integrate with my bank statement?",
+    "answer": "No, there's no bank statement import.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Too busy for manual entry",
+    "response": "Fair. Sen is manual."
+   },
+   {
+    "objection": "No auto import",
+    "response": "True."
+   },
+   {
+    "objection": "Teen privacy",
+    "response": "Everyone sees everything."
+   },
+   {
+    "objection": "Staff not members",
+    "response": "Staff can be members, but they'd see everything."
+   }
+  ]
+ },
+ {
+  "id": "B26",
+  "answers": [
+   {
+    "who": "Naveen",
+    "q": "Can I export to my Google Sheet?",
+    "answer": "No export to Google Sheets today.",
+    "status": "no"
+   },
+   {
+    "who": "Deepa",
+    "q": "Can we make a 'House down payment' wallet with a target?",
+    "answer": "You can make a 'House down payment' wallet and move money in each month. There's no target or progress bar; the balance just grows.",
+    "status": "workaround"
+   },
+   {
+    "who": "Gowramma",
+    "q": "Kannada?",
+    "answer": "Illa, English maatra. Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Naveen",
+    "q": "If I enter the ATM withdrawal, and Amma spends the cash, who enters it?",
+    "answer": "Whoever is handy. Amma can join and add her own cash spends, or you add them and tap Amma as 'Paid by'. The Cash wallet goes down either way.",
+    "status": "yes"
+   },
+   {
+    "who": "Deepa",
+    "q": "Can I see spending per person?",
+    "answer": "Yes. The Report shows spending per person for any month or day, and History can filter by person.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No export",
+    "response": "True."
+   },
+   {
+    "objection": "No targets",
+    "response": "True; balance only."
+   },
+   {
+    "objection": "Who enters cash",
+    "response": "Anyone, picking who paid."
+   },
+   {
+    "objection": "Language for elder",
+    "response": "English only."
+   }
+  ]
+ },
+ {
+  "id": "B27",
+  "answers": [
+   {
+    "who": "Mohan",
+    "q": "Can I choose what the children see?",
+    "answer": "No. Anyone who joins sees everything. If the children join, they see every entry.",
+    "status": "no"
+   },
+   {
+    "who": "Saroj",
+    "q": "Can I just tap big icons, no typing?",
+    "answer": "Mostly taps: category, payment mode and who paid are all buttons. The only typing is the amount, on a number keypad.",
+    "status": "yes"
+   },
+   {
+    "who": "Neeti",
+    "q": "Can I get a monthly email summary instead of installing it?",
+    "answer": "No email summaries. She'd need to open the app (it's a website, no install needed) to see it.",
+    "status": "no"
+   },
+   {
+    "who": "Mohan",
+    "q": "Is there a helpline if I get stuck?",
+    "answer": "There's no helpline today. I'm happy to help you set it up now, but I can't promise a support line.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Surveillance feeling",
+    "response": "Real. Sen is all-or-nothing visibility."
+   },
+   {
+    "objection": "No view-only roles",
+    "response": "True."
+   },
+   {
+    "objection": "No support line",
+    "response": "True today."
+   },
+   {
+    "objection": "Typing burden",
+    "response": "Just the amount; the rest is taps."
+   }
+  ]
+ },
+ {
+  "id": "B28",
+  "answers": [
+   {
+    "who": "Sana",
+    "q": "Can I use it in Urdu or Hindi?",
+    "answer": "Not yet. English only; Urdu and Hindi aren't decided.",
+    "status": "undecided"
+   },
+   {
+    "who": "Irfan",
+    "q": "Can I see daily how much is left?",
+    "answer": "Yes. Home shows 'Remaining this month' and days to go, and the Report's Days view shows each day's spending.",
+    "status": "yes"
+   },
+   {
+    "who": "Sana",
+    "q": "If I forget to add, can I add yesterday's?",
+    "answer": "Yes. Change the date on the entry to yesterday. Any past date works; only future dates are blocked.",
+    "status": "yes"
+   },
+   {
+    "who": "Irfan",
+    "q": "Does it cost money later?",
+    "answer": "Free for the first three months. After that the price isn't decided; I won't make up a number. Nobody is charged without choosing to pay, and no card details are taken.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Price",
+    "response": "Not decided."
+   },
+   {
+    "objection": "Time to enter",
+    "response": "About ten seconds an entry, or one daily total."
+   }
+  ]
+ },
+ {
+  "id": "B29",
+  "answers": [
+   {
+    "who": "Sandeep",
+    "q": "Why should my daughter track my house expenses?",
+    "answer": "Uncle, she shouldn't unless you want it. Sen only helps if the people who run the house want one shared picture.",
+    "status": "yes"
+   },
+   {
+    "who": "Rhea",
+    "q": "Can I see just what my contribution was spent on?",
+    "answer": "No. Money isn't tagged by whose contribution paid for it. You can see what each person contributed and the month's spending, but not 'your ₹10,000 went to X'.",
+    "status": "no"
+   },
+   {
+    "who": "Anita",
+    "q": "Will it show Karan's spends too?",
+    "answer": "Yes. If Karan adds his spends, everyone sees them.",
+    "status": "yes"
+   },
+   {
+    "who": "Karan",
+    "q": "Can I join as 'Someone new' and then leave?",
+    "answer": "Yes. He can join as 'Someone new' and later tap 'Leave household'. His name and the entries he made stay in the household.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Cultural awkwardness",
+    "response": "Fair. It needs the house-runners to want it."
+   },
+   {
+    "objection": "Parents resist",
+    "response": "Then don't push it."
+   },
+   {
+    "objection": "Low pain",
+    "response": "Agreed; you may not need it."
+   }
+  ]
+ },
+ {
+  "id": "B30",
+  "answers": [
+   {
+    "who": "Padma",
+    "q": "Telugu?",
+    "answer": "Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Balaji",
+    "q": "Can I see last year's Sankranti spend to plan this year?",
+    "answer": "Only if you used Sen last year. It only knows what's been entered, and there's no import of old records. From this year on, the Report keeps 12 months.",
+    "status": "workaround"
+   },
+   {
+    "who": "Annapurna",
+    "q": "Who will teach me?",
+    "answer": "I'll sit with you now. Adding one expense is three taps and a number. There's no tutorial in the app itself.",
+    "status": "workaround"
+   },
+   {
+    "who": "Balaji",
+    "q": "Can gifts at weddings be a category?",
+    "answer": "Yes. Add a 'Wedding gifts' category.",
+    "status": "yes"
+   },
+   {
+    "who": "Padma",
+    "q": "Will my husband get a message when I spend from the festival wallet?",
+    "answer": "No. There are no notifications. He'd see it when he opens the app.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "No notifications",
+    "response": "True."
+   },
+   {
+    "objection": "Learning curve for elders",
+    "response": "Short, but real; no in-app help."
+   }
+  ]
+ },
+ {
+  "id": "B31",
+  "answers": [
+   {
+    "who": "Chris",
+    "q": "Can I have two households — home and guesthouse — on one phone?",
+    "answer": "Not on one phone in the same browser. One phone, one household. You could open the guesthouse in a second browser on the phone as a workaround, but there's no switcher, and Sen isn't built for business books.",
+    "status": "workaround"
+   },
+   {
+    "who": "Maria",
+    "q": "Can Ryan's college spends be tracked while he's in Pune?",
+    "answer": "Yes. Ryan joins from Pune and adds his spends; you'll see them. Or give him a 'Ryan college' wallet and pay from it.",
+    "status": "yes"
+   },
+   {
+    "who": "Chris",
+    "q": "Price?",
+    "answer": "Free for the first three months. After that the price isn't decided; I won't make up a number. Nobody is charged without choosing to pay, and no card details are taken.",
+    "status": "undecided"
+   },
+   {
+    "who": "Agnes",
+    "q": "I don't want any app.",
+    "answer": "That's fine, Agnes. Nobody has to use it; others can enter for you if ever needed.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "One household only",
+    "response": "True per phone or browser."
+   },
+   {
+    "objection": "Home/business separation",
+    "response": "Not built for business."
+   },
+   {
+    "objection": "Price",
+    "response": "Not decided."
+   }
+  ]
+ },
+ {
+  "id": "B32",
+  "answers": [
+   {
+    "who": "Pankaj",
+    "q": "What will it cost — give me a number.",
+    "answer": "I can't give you a number, because there isn't one yet. I'd rather say that than guess. The first three months are free.",
+    "status": "undecided"
+   },
+   {
+    "who": "Archana",
+    "q": "Hindi?",
+    "answer": "Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Pankaj",
+    "q": "Can it warn me when only ₹5,000 left?",
+    "answer": "Not at a rupee amount, and not as a message. Home turns amber at 40% left and red at 20%, which you see when you open it.",
+    "status": "workaround"
+   },
+   {
+    "who": "Archana",
+    "q": "Tuition fees every month — can it add automatically?",
+    "answer": "No. No automatic repeating entries; you'd add tuition each month. It's on our roadmap list, with no date.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Unknown price",
+    "response": "True."
+   },
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "No alerts",
+    "response": "True. Colour only."
+   },
+   {
+    "objection": "No recurring",
+    "response": "True."
+   }
+  ]
+ },
+ {
+  "id": "B33",
+  "answers": [
+   {
+    "who": "Faisal",
+    "q": "Can I add by voice?",
+    "answer": "No voice entry. The phone keyboard's microphone can fill the note, but amount and category are taps.",
+    "status": "workaround"
+   },
+   {
+    "who": "Ayesha",
+    "q": "Widget on home screen to add quickly?",
+    "answer": "No widget. The home-screen icon opens straight to Home with a big Add button. Two taps in.",
+    "status": "no"
+   },
+   {
+    "who": "Ayesha",
+    "q": "Is it private — do you sell data?",
+    "answer": "We don't sell data, and there are no ads or tracking scripts in the app. I can't point you to a written privacy policy yet, though.",
+    "status": "undecided"
+   },
+   {
+    "who": "Faisal",
+    "q": "What's the benefit if we both earn well?",
+    "answer": "Maybe not much. If you both earn well and don't worry about the month, Sen is a nice-to-have. It's most useful when money is tight or several people spend.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No voice entry",
+    "response": "True."
+   },
+   {
+    "objection": "Low need",
+    "response": "Fair."
+   },
+   {
+    "objection": "Data privacy",
+    "response": "No ads or selling; no written policy yet."
+   }
+  ]
+ },
+ {
+  "id": "B34",
+  "answers": [
+   {
+    "who": "Bauji (father-in-law)",
+    "q": "Who will see our family's money? A company in Bengaluru?",
+    "answer": "Bauji, only the people in your household who join with your code. The data sits on a cloud database; we don't show it to anyone, and there are no ads. But I won't pretend there's a big company behind it. It's a small, new product.",
+    "status": "undecided"
+   },
+   {
+    "who": "Geeta",
+    "q": "9 people, 6 max?",
+    "answer": "Yes, six maximum. With nine, choose the six who actually spend.",
+    "status": "no"
+   },
+   {
+    "who": "Kiran",
+    "q": "Can bahus see the totals too?",
+    "answer": "Yes. Everyone who joins sees the same totals.",
+    "status": "yes"
+   },
+   {
+    "who": "Mahesh",
+    "q": "Hindi?",
+    "answer": "Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Patriarch control",
+    "response": "There's no admin or owner; everyone is equal. That may not suit."
+   },
+   {
+    "objection": "6-member cap",
+    "response": "True."
+   },
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Trust",
+    "response": "Fair. Small and new."
+   }
+  ]
+ },
+ {
+  "id": "B35",
+  "answers": [
+   {
+    "who": "Sudha",
+    "q": "Can we see what Aman spends from Ranchi?",
+    "answer": "Yes. If you join from Ranchi and Aman adds his spends, you see them.",
+    "status": "yes"
+   },
+   {
+    "who": "Aman",
+    "q": "Can I hide some entries?",
+    "answer": "No. There's no hiding entries.",
+    "status": "no"
+   },
+   {
+    "who": "Sanjana",
+    "q": "Can parents' money come in as contribution?",
+    "answer": "Yes. Enter it as Contribute with Sudha-ji or Rajesh-ji as the one putting money in.",
+    "status": "yes"
+   },
+   {
+    "who": "Rajesh",
+    "q": "Is it safe — bank details needed?",
+    "answer": "No bank details are needed at all: no account, card or OTP. Just first names and the code.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Teen/young-adult resistance",
+    "response": "Real. It only works if Aman is OK with it."
+   },
+   {
+    "objection": "No privacy",
+    "response": "True."
+   },
+   {
+    "objection": "Surveillance",
+    "response": "It's all-visible; agree first."
+   }
+  ]
+ },
+ {
+  "id": "B36",
+  "answers": [
+   {
+    "who": "Sarita",
+    "q": "Can each of us see our contribution vs spend?",
+    "answer": "Yes. The month's statement shows each person's contribution, and the Report shows each person's spending.",
+    "status": "yes"
+   },
+   {
+    "who": "Manoj",
+    "q": "Can I add in 5 seconds — from the home screen widget?",
+    "answer": "No widget. Open the icon, tap Add, amount, category, save: about ten seconds, not five.",
+    "status": "no"
+   },
+   {
+    "who": "Ankita",
+    "q": "Can I have my own pocket-money wallet?",
+    "answer": "Yes. Make a wallet called 'Ankita pocket money' and move her money in. She needs to be one of the 6 members to add spends herself.",
+    "status": "workaround"
+   },
+   {
+    "who": "Sarita",
+    "q": "Can it export to Excel for our yearly review?",
+    "answer": "No Excel export today.",
+    "status": "no"
+   },
+   {
+    "who": "Manoj",
+    "q": "Odia?",
+    "answer": "Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No export",
+    "response": "True."
+   },
+   {
+    "objection": "No widget",
+    "response": "True."
+   },
+   {
+    "objection": "Kids' wallets",
+    "response": "Set-aside wallets work as pocket money."
+   }
+  ]
+ },
+ {
+  "id": "B37",
+  "answers": [
+   {
+    "who": "Kamala",
+    "q": "Tamil?",
+    "answer": "Illa amma, English mattum. Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Suresh",
+    "q": "Can I add her bills myself and she just adds cash spends?",
+    "answer": "Yes. Suresh adds her bills from Bengaluru, and she adds cash spends. Both show in one place.",
+    "status": "yes"
+   },
+   {
+    "who": "Kamala",
+    "q": "Will someone call me if there's a problem?",
+    "answer": "No, amma, there's no call service. Suresh would be the one to help.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Not needed",
+    "response": "If Suresh pays everything already, you may not need it."
+   },
+   {
+    "objection": "Tech discomfort",
+    "response": "Fair."
+   }
+  ]
+ },
+ {
+  "id": "B38",
+  "answers": [
+   {
+    "who": "Rahul",
+    "q": "Reimbursable expenses — how do I mark them?",
+    "answer": "No reimbursement tracking. A workaround: a category like 'Office – to claim', so you can filter and see what's pending. It won't track whether you were paid back.",
+    "status": "workaround"
+   },
+   {
+    "who": "Shweta",
+    "q": "Can I see category vs last month side by side?",
+    "answer": "Not side by side. Tap each month's bar in the Report to see its pie.",
+    "status": "workaround"
+   },
+   {
+    "who": "Rahul",
+    "q": "Card default — remembers last mode, nice. Which card though?",
+    "answer": "It remembers Card, not which card. Put the card name in the note if you like.",
+    "status": "workaround"
+   },
+   {
+    "who": "Shweta",
+    "q": "Will the nanny be able to add cash spends without seeing everything?",
+    "answer": "No. The nanny would see everything if she joins. Otherwise, you enter her cash spends.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No reimbursements handling",
+    "response": "True. A category workaround only."
+   },
+   {
+    "objection": "No roles",
+    "response": "True."
+   },
+   {
+    "objection": "Card distinction",
+    "response": "Notes only."
+   }
+  ]
+ },
+ {
+  "id": "B39",
+  "answers": [
+   {
+    "who": "Rina",
+    "q": "Bengali?",
+    "answer": "Na, ekhon shudhu English. Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Tanushree",
+    "q": "Can I add my Kolkata spends and Ma sees?",
+    "answer": "Yes. She joins from Kolkata and her spends show for Ma.",
+    "status": "yes"
+   },
+   {
+    "who": "Suman",
+    "q": "Internet in estate is weak.",
+    "answer": "That's a real problem: it needs internet to save each entry. You could add entries later with the right date when you have signal.",
+    "status": "workaround"
+   },
+   {
+    "who": "Suman",
+    "q": "Cost?",
+    "answer": "Free for the first three months. After that the price isn't decided; I won't make up a number. Nobody is charged without choosing to pay, and no card details are taken.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Connectivity",
+    "response": "Needs internet; back-dating helps."
+   },
+   {
+    "objection": "Price",
+    "response": "Not decided."
+   }
+  ]
+ },
+ {
+  "id": "B40",
+  "answers": [
+   {
+    "who": "Nisha",
+    "q": "Can I export a statement of child expenses for my lawyer?",
+    "answer": "No export or statement for a lawyer. I wouldn't rely on Sen as a legal record.",
+    "status": "no"
+   },
+   {
+    "who": "Pushpa",
+    "q": "I pay the maid in cash, can I add it?",
+    "answer": "Yes. Pick Cash, Maid/House help, done.",
+    "status": "yes"
+   },
+   {
+    "who": "Nisha",
+    "q": "Is my data safe and private — my ex must not get it.",
+    "answer": "Your ex can only see it if he has your household code and joins. Don't share it, and use 'New code' if you're ever unsure. Honestly, there's no change history and no published privacy policy, so I wouldn't put anything legally sensitive in it.",
+    "status": "workaround"
+   },
+   {
+    "who": "Nisha",
+    "q": "Can I tag maintenance money as contribution?",
+    "answer": "Yes, as a Contribute. Put 'maintenance' in the note. It would show under your name, since he isn't a member.",
+    "status": "workaround"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No export/PDF",
+    "response": "True."
+   },
+   {
+    "objection": "Privacy and security (code)",
+    "response": "Keep the code private; New code if worried."
+   },
+   {
+    "objection": "Legal credibility",
+    "response": "Sen isn't a legal record."
+   }
+  ]
+ },
+ {
+  "id": "B41",
+  "answers": [
+   {
+    "who": "Tanvi",
+    "q": "Envelope budgeting — can each category have a monthly amount?",
+    "answer": "No per-category amounts today.",
+    "status": "no"
+   },
+   {
+    "who": "Akash",
+    "q": "CSV import/export?",
+    "answer": "Neither import nor export.",
+    "status": "no"
+   },
+   {
+    "who": "Akash",
+    "q": "Open source? Self-host?",
+    "answer": "No. It's closed, hosted only.",
+    "status": "no"
+   },
+   {
+    "who": "Tanvi",
+    "q": "Savings rate — can it show income vs spend?",
+    "answer": "Not really. 'Contribute' is money into the house pot, not full income. The money left at month end carries over, which is a rough savings figure, but there's no savings rate.",
+    "status": "workaround"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No budgets",
+    "response": "True."
+   },
+   {
+    "objection": "No import/export",
+    "response": "True."
+   },
+   {
+    "objection": "No income tracking",
+    "response": "True."
+   },
+   {
+    "objection": "Closed",
+    "response": "True."
+   }
+  ]
+ },
+ {
+  "id": "B42",
+  "answers": [
+   {
+    "who": "Sandeep",
+    "q": "Can it work yearly or by season?",
+    "answer": "Home works by month. The Report shows 12 months of bars, so you can see seasons, but there's no yearly or season total.",
+    "status": "workaround"
+   },
+   {
+    "who": "Ramphal",
+    "q": "Haryanvi/Hindi?",
+    "answer": "Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Pooja",
+    "q": "Can I put my spends without Maa-ji seeing?",
+    "answer": "No. Maa-ji would see it. Everything is shared.",
+    "status": "no"
+   },
+   {
+    "who": "Sandeep",
+    "q": "Will it track fertilizer and tractor diesel too?",
+    "answer": "You could add 'Fertilizer' and 'Diesel' categories. But it'll mix farm costs into home spending, because there's no farm/home split.",
+    "status": "workaround"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Monthly model",
+    "response": "True."
+   },
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Privacy across in-laws",
+    "response": "True; all shared."
+   },
+   {
+    "objection": "Farm vs home",
+    "response": "Not designed for farm accounts."
+   }
+  ]
+ },
+ {
+  "id": "B43",
+  "answers": [
+   {
+    "who": "Ishita",
+    "q": "Can kids have their own pocket-money wallet?",
+    "answer": "Yes. Make a wallet per child and move the pocket money in.",
+    "status": "yes"
+   },
+   {
+    "who": "Rishi",
+    "q": "Can I make a wallet for a PS5 and put money in?",
+    "answer": "Yes, Rishi! Make a 'PS5' wallet and move money in; you'll see it grow. There's no target bar.",
+    "status": "yes"
+   },
+   {
+    "who": "Varun",
+    "q": "Can kids join without phones — on the iPad?",
+    "answer": "Yes. It opens in the iPad's browser and they join with the code. Each child uses a member place (6 max).",
+    "status": "yes"
+   },
+   {
+    "who": "Meher",
+    "q": "Can it have stickers or rewards?",
+    "answer": "No stickers or rewards. Just a big green tick and 'Listo!' when you save.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No kid mode",
+    "response": "True."
+   },
+   {
+    "objection": "No rewards",
+    "response": "True."
+   },
+   {
+    "objection": "6-member limit fine",
+    "response": "Good."
+   }
+  ]
+ },
+ {
+  "id": "B44",
+  "answers": [
+   {
+    "who": "Sunita",
+    "q": "Hindi?",
+    "answer": "Abhi nahin. Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Prakash",
+    "q": "Loan EMI?",
+    "answer": "Only as an expense each month, in an 'EMI' category. No loan balance.",
+    "status": "workaround"
+   },
+   {
+    "who": "Ankit",
+    "q": "Can I add from hostel?",
+    "answer": "Yes. Ankit joins with the code from the hostel.",
+    "status": "yes"
+   },
+   {
+    "who": "Prakash",
+    "q": "Free?",
+    "answer": "Free for the first three months. After that the price isn't decided; I won't make up a number. Nobody is charged without choosing to pay, and no card details are taken.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "No loans",
+    "response": "True."
+   },
+   {
+    "objection": "Price",
+    "response": "Not decided."
+   }
+  ]
+ },
+ {
+  "id": "B45",
+  "answers": [
+   {
+    "who": "Rekha",
+    "q": "Can I track tiffin income and grocery costs separately?",
+    "answer": "Not really. Sen doesn't track income. You could keep tiffin groceries in a separate wallet, but it won't show profit.",
+    "status": "workaround"
+   },
+   {
+    "who": "Sai",
+    "q": "I can help Aai — can I add from my phone?",
+    "answer": "Yes. Join with the code, add her spends, and tap Aai as 'Paid by'.",
+    "status": "yes"
+   },
+   {
+    "who": "Shalini",
+    "q": "Marathi?",
+    "answer": "Nahi, English madhech. Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Ajay",
+    "q": "Cost?",
+    "answer": "Free for the first three months. After that the price isn't decided; I won't make up a number. Nobody is charged without choosing to pay, and no card details are taken.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "No income tracking",
+    "response": "True."
+   },
+   {
+    "objection": "Business mixing",
+    "response": "Not built for business."
+   },
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Price",
+    "response": "Not decided."
+   }
+  ]
+ },
+ {
+  "id": "B46",
+  "answers": [
+   {
+    "who": "Kiran",
+    "q": "Can grandparents join for 3 months and then leave, then rejoin?",
+    "answer": "Yes. They join with the code, tap 'Leave household' when they go, and join again later, picking their own name.",
+    "status": "yes"
+   },
+   {
+    "who": "Rajat",
+    "q": "Can we pay them back — does it show what we owe them?",
+    "answer": "No. It shows what they paid, but it doesn't work out what you owe them.",
+    "status": "no"
+   },
+   {
+    "who": "Kiran's mother",
+    "q": "Do I have to type? I'll just tell you.",
+    "answer": "No, aunty. Just tell Kiran and she adds it with your name as 'Paid by'.",
+    "status": "yes"
+   },
+   {
+    "who": "Kiran",
+    "q": "Twins stuff — can I add 'Baby' category?",
+    "answer": "Yes. Add a 'Baby' category any time.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Rotating membership",
+    "response": "Supported: leave and rejoin."
+   },
+   {
+    "objection": "No reimbursement/settle",
+    "response": "True."
+   },
+   {
+    "objection": "Elders won't type",
+    "response": "Someone else enters for them."
+   }
+  ]
+ },
+ {
+  "id": "B47",
+  "answers": [
+   {
+    "who": "Prem",
+    "q": "Can it show Rohit's share and ours without making it a fight?",
+    "answer": "It shows each person's contribution and spending as plain numbers, without judging. Whether that starts a fight is up to the family; Sen doesn't calculate shares.",
+    "status": "workaround"
+   },
+   {
+    "who": "Vandana",
+    "q": "Hindi?",
+    "answer": "Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Rohit",
+    "q": "Can we see per person contributions per month?",
+    "answer": "Yes. The month's statement lists each member's contribution.",
+    "status": "yes"
+   },
+   {
+    "who": "Shalini",
+    "q": "Who sees my shopping?",
+    "answer": "Everyone in the household.",
+    "status": "no"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Family friction",
+    "response": "Real. Numbers are visible to all."
+   },
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Privacy",
+    "response": "All entries are shared."
+   }
+  ]
+ },
+ {
+  "id": "B48",
+  "answers": [
+   {
+    "who": "Siddharth",
+    "q": "How is a 6-digit code secure?",
+    "answer": "It's a join code, not a password for ongoing access. Wrong guesses are blocked after 10 per hour per connection, you can replace it any time with 'New code', and joined phones hold a random token that we store only as a hash. But whoever has the code can join and pick any name, with no approval step. That's a real weakness.",
+    "status": "workaround"
+   },
+   {
+    "who": "Siddharth",
+    "q": "Where are servers; DPDP Act compliance?",
+    "answer": "Postgres on Netlify's database service. I can't confirm the region is in India, and we haven't published a DPDP compliance statement or privacy policy. Not today.",
+    "status": "undecided"
+   },
+   {
+    "who": "Radhika",
+    "q": "Can I delete all data permanently?",
+    "answer": "Not from the app. Leaving only signs your phone out. Today you'd have to ask us to delete it by hand.",
+    "status": "no"
+   },
+   {
+    "who": "Siddharth",
+    "q": "Who are the founders?",
+    "answer": "It's a small, independently built product. There's no public team page yet. If that's a requirement, it's fair to wait.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Security of code",
+    "response": "Rate-limited and replaceable, but anyone with the code can join."
+   },
+   {
+    "objection": "Compliance",
+    "response": "No DPDP statement yet."
+   },
+   {
+    "objection": "Unknown company",
+    "response": "True today."
+   }
+  ]
+ },
+ {
+  "id": "B49",
+  "answers": [
+   {
+    "who": "Usha",
+    "q": "Malayalam?",
+    "answer": "Illa. Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   },
+   {
+    "who": "Rajeev",
+    "q": "Works from Saudi?",
+    "answer": "Yes. Any internet, any SIM, no phone number.",
+    "status": "yes"
+   },
+   {
+    "who": "Usha",
+    "q": "Can I add in bulk at night, not every time?",
+    "answer": "Yes. Add them all at night and set each entry's date; past dates are fine.",
+    "status": "yes"
+   },
+   {
+    "who": "Krishnan",
+    "q": "My medicines — separate?",
+    "answer": "Yes. Add a 'Medicines' category; the Report shows it each month.",
+    "status": "yes"
+   },
+   {
+    "who": "Rajeev",
+    "q": "How do I put my monthly transfer?",
+    "answer": "Enter it as Contribute, with you as the one putting money in, once a month.",
+    "status": "yes"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Language",
+    "response": "English only."
+   },
+   {
+    "objection": "Manual entry burden",
+    "response": "Night-time batching works."
+   }
+  ]
+ },
+ {
+  "id": "B50",
+  "answers": [
+   {
+    "who": "Abhishek",
+    "q": "What makes me continue after two weeks?",
+    "answer": "Honest answer: only the habit. There are no reminders, streaks or insights yet. What keeps families going is the Remaining number: it's useful only if it's true.",
+    "status": "no"
+   },
+   {
+    "who": "Priyanka",
+    "q": "Reminders at night to add spends?",
+    "answer": "No reminders today. It's on our roadmap list, with no date. A phone alarm at 9 pm is the workaround.",
+    "status": "workaround"
+   },
+   {
+    "who": "Abhishek",
+    "q": "Will it show me where I'm overspending — like an alert?",
+    "answer": "No alerts. Home turns amber at 40% left and red at 20%, and the Report pie shows the biggest categories, but you have to look.",
+    "status": "workaround"
+   },
+   {
+    "who": "Priyanka",
+    "q": "Can I see how much we saved this month?",
+    "answer": "Roughly. What's left in Household and Cash at month end carries over, and next month shows 'carried over from last month'. There's no 'saved' figure as such.",
+    "status": "workaround"
+   },
+   {
+    "who": "Abhishek's father",
+    "q": "Hindi?",
+    "answer": "Abhi nahin. Not yet. Sen is English only today, and other languages aren't decided, so I can't give a date.",
+    "status": "undecided"
+   }
+  ],
+  "objection_responses": [
+   {
+    "objection": "Habit retention",
+    "response": "The biggest risk, honestly."
+   },
+   {
+    "objection": "No reminders/insights",
+    "response": "True."
+   },
+   {
+    "objection": "Language for parents",
+    "response": "English only."
+   }
+  ]
+ }
+]

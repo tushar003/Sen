@@ -1,0 +1,846 @@
+[
+ {
+  "id": "B01",
+  "reaction_to_answers": "Priya: 'At least he didn't lie about SMS. Adding Zepto orders once a day is a chore, but \"I can add Arjun's spends for him\" is what I actually needed to hear. No export still annoys Arjun.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Free, honest, and Priya can enter for both; she expects to stop if daily batching feels like homework.",
+  "would_use_daily": "maybe",
+  "who_enters": "Priya only; Arjun looks at the pie",
+  "dealbreakers": [
+   "No SMS/UPI auto-capture",
+   "No Excel/Sheets export"
+  ],
+  "would_change_mind_if": "Auto-import of card/UPI transactions, or at least paste-a-statement import; Sheets export for Arjun",
+  "price_willing": 499,
+  "price_why": "Worth a small fee if it saves the month-end argument; more only with auto-capture.",
+  "simplest_version": "Pull in our card/UPI spends automatically and let Priya just fix the category once a week."
+ },
+ {
+  "id": "B02",
+  "reaction_to_answers": "Ramesh: 'Honest man, but \"if it shuts there's no download\" settles it. English only, internet only, no company behind it. Lakshmi's book stays.'",
+  "need_after": "none",
+  "verdict_after": "no",
+  "verdict_why": "No need, no Tamil, no offline, and data can't be taken out.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "English only",
+   "Needs internet to save",
+   "No data download if company shuts",
+   "Unknown company"
+  ],
+  "would_change_mind_if": "Tamil, works without signal, and a printed yearly medical total for tax",
+  "price_willing": 0,
+  "price_why": "The notebook is free and has never failed.",
+  "simplest_version": "A Tamil notebook on the phone that works without internet and prints a yearly medical total."
+ },
+ {
+  "id": "B03",
+  "reaction_to_answers": "Neha: 'He literally told us Splitwise is better. Respect, but we're done.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "No settle-up, no private spends; seller agrees it's the wrong tool.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No who-owes-whom settle-up",
+   "No personal/private spends"
+  ],
+  "would_change_mind_if": "Settle-up amounts between members",
+  "price_willing": 0,
+  "price_why": "Splitwise is free and does the job.",
+  "simplest_version": "Tell each flatmate who owes whom at month end."
+ },
+ {
+  "id": "B04",
+  "reaction_to_answers": "Manisha: 'Contribute then press \"ATM withdrawal\" for shop cash? Too twisted. Good that Aaji needs no phone, and the minus cash was just demo data — but Marathi is still \"not decided\".'",
+  "need_after": "medium",
+  "verdict_after": "not now",
+  "verdict_why": "The cash workaround is confusing and Manisha won't work in English.",
+  "would_use_daily": "no",
+  "who_enters": "Om might, occasionally",
+  "dealbreakers": [
+   "English only",
+   "Shop cash has to go through an 'ATM withdrawal' workaround"
+  ],
+  "would_change_mind_if": "Marathi; a plain 'Cash given to me' button instead of ATM",
+  "price_willing": 0,
+  "price_why": "Won't pay for something she can't read; maybe ₹200 with Marathi.",
+  "simplest_version": "Marathi screens with one 'cash in hand' number that goes down as she spends."
+ },
+ {
+  "id": "B05",
+  "reaction_to_answers": "Anjali: 'If I enter my salary as Contribute, the bar turns red at 20%. That's enough for me. No reminders, and no price — that worries me.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "The Remaining bar does her core job; price uncertainty caps enthusiasm.",
+  "would_use_daily": "yes",
+  "who_enters": "Anjali; Vihaan adds his own bus/snacks",
+  "dealbreakers": [
+   "Price not known"
+  ],
+  "would_change_mind_if": "A fixed price under ₹200/year announced now; a school-fees reminder",
+  "price_willing": 199,
+  "price_why": "Tight budget; anything above a movie ticket is too much.",
+  "simplest_version": "Show how much of my salary is left and warn me before the month runs out."
+ },
+ {
+  "id": "B06",
+  "reaction_to_answers": "Vikram: 'Works from Dallas, no Indian SIM, 30-second refresh — good. But Raju sees everything or can't join, and Ma feels watched. The product works; my family may not.'",
+  "need_after": "high",
+  "verdict_after": "try free",
+  "verdict_why": "Real need and the remote view works, but adoption depends on parents and there are no roles for the caretaker.",
+  "would_use_daily": "maybe",
+  "who_enters": "Father (reluctantly) or Vikram from Dallas off WhatsApp photos",
+  "dealbreakers": [
+   "No limited role for caretaker",
+   "Parents feel surveilled (no private/summary view)",
+   "No voice entry"
+  ],
+  "would_change_mind_if": "A caretaker role that can only add cash spends; voice entry in Hindi for Papa",
+  "price_willing": 1500,
+  "price_why": "₹60k/month is at stake; ₹1,500 a year is nothing if it works.",
+  "simplest_version": "Let the caretaker and Papa add spends by voice in Hindi, and show me a monthly summary."
+ },
+ {
+  "id": "B07",
+  "reaction_to_answers": "Kavita: 'Rajesh sees the pie on his own phone — that's what I wanted. Typing maid salary every month is silly, and deletes leave no trace, but I'm the one entering, so fine.'",
+  "need_after": "high",
+  "verdict_after": "buy",
+  "verdict_why": "The shared view solves her real problem; recurring entries would make it perfect.",
+  "would_use_daily": "yes",
+  "who_enters": "Kavita; Aarav adds canteen money",
+  "dealbreakers": [
+   "No recurring entries (maid, rent)"
+  ],
+  "would_change_mind_if": "Auto-repeat maid salary, rent and fees; a change log so nobody doubts entries",
+  "price_willing": 599,
+  "price_why": "Would pay a fair yearly fee to end the monthly 'where did it go' fight.",
+  "simplest_version": "Rajesh's phone shows where his ₹50,000 went, with fixed bills filled in automatically."
+ },
+ {
+  "id": "B08",
+  "reaction_to_answers": "Gurpreet: 'Six only, no sections per family, no settling, no Punjabi. Thank you, no.'",
+  "need_after": "medium",
+  "verdict_after": "no",
+  "verdict_why": "Structure doesn't fit a three-unit joint family.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "6-member limit",
+   "No separate family units with a common kitchen",
+   "No settle-up",
+   "English only"
+  ],
+  "would_change_mind_if": "More members and per-family sections with a common kitchen settle-up",
+  "price_willing": 0,
+  "price_why": "Doesn't fit us.",
+  "simplest_version": "Split the common kitchen between three brothers and show who put in less."
+ },
+ {
+  "id": "B09",
+  "reaction_to_answers": "Sneha: 'Car fund wallet works even without a target. Rohan's sulking about no App Store app and no dark mode.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Cheap to try; stickiness unclear.",
+  "would_use_daily": "maybe",
+  "who_enters": "Sneha mostly",
+  "dealbreakers": [
+   "No App Store app (Rohan)"
+  ],
+  "would_change_mind_if": "A goal amount with a progress bar on wallets; a real iPhone app",
+  "price_willing": 299,
+  "price_why": "Nice-to-have money; not a need.",
+  "simplest_version": "Show our Car fund growing towards ₹3 lakh and who put in what."
+ },
+ {
+  "id": "B10",
+  "reaction_to_answers": "Amit: 'I can add for Maa, fine, but then it's just my app in English. Rekha doesn't want her shopping visible. No bank link. Not now.'",
+  "need_after": "low",
+  "verdict_after": "not now",
+  "verdict_why": "Low pain, no Hindi, in-law privacy.",
+  "would_use_daily": "no",
+  "who_enters": "Amit occasionally",
+  "dealbreakers": [
+   "English only",
+   "No private entries",
+   "No bank connection"
+  ],
+  "would_change_mind_if": "Hindi; a private personal section for Rekha",
+  "price_willing": 0,
+  "price_why": "We don't feel the need.",
+  "simplest_version": "Hindi, linked to Amit's bank, with each person's personal shopping kept private."
+ },
+ {
+  "id": "B11",
+  "reaction_to_answers": "Meera: 'Sanjay can see from Dubai, no number needed — great. No import, no PDF for the CA, no second household. I'll try it, but I'll keep Excel for the CA.'",
+  "need_after": "high",
+  "verdict_after": "try free",
+  "verdict_why": "Fits the remote-husband need; export gap means double work.",
+  "would_use_daily": "yes",
+  "who_enters": "Meera; Sanjay adds his own card spends",
+  "dealbreakers": [
+   "No export/PDF for CA",
+   "One household per phone"
+  ],
+  "would_change_mind_if": "Export to Excel/PDF; switch between our house and in-laws' house",
+  "price_willing": 999,
+  "price_why": "Would pay if it replaces Excel completely.",
+  "simplest_version": "Let Sanjay see our month from Dubai and give me a yearly PDF for the CA."
+ },
+ {
+  "id": "B12",
+  "reaction_to_answers": "Arvind: 'Light on data, OK. But monthly only, English only, and maybe a price later. Salma won't touch it.'",
+  "need_after": "high",
+  "verdict_after": "not now",
+  "verdict_why": "Need is real but weekly income, language and price block it.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "English only",
+   "Monthly not weekly",
+   "Price uncertainty"
+  ],
+  "would_change_mind_if": "Telugu/Urdu; a weekly 'left this week' mode; free forever",
+  "price_willing": 0,
+  "price_why": "Cannot pay for apps.",
+  "simplest_version": "A free Telugu/Urdu screen that shows how much cash is left this week."
+ },
+ {
+  "id": "B13",
+  "reaction_to_answers": "Nikhil: 'No auto-capture, no export, no region or encryption-at-rest answer, no moat. Pass.'",
+  "need_after": "none",
+  "verdict_after": "no",
+  "verdict_why": "Not his use case.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No auto-capture",
+   "No export/API",
+   "Unclear data hosting"
+  ],
+  "would_change_mind_if": "Account Aggregator import and CSV export",
+  "price_willing": 0,
+  "price_why": "Already automated for free.",
+  "simplest_version": "Auto-capture from bank feeds; otherwise irrelevant."
+ },
+ {
+  "id": "B14",
+  "reaction_to_answers": "Pooja: 'Mummy-ji keeps the diary and I type it — that works. No yearly total for Papa's medicines and no large text for Papa, but it's usable.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Workable with Pooja as the single enterer.",
+  "would_use_daily": "maybe",
+  "who_enters": "Pooja; Riya for stationery",
+  "dealbreakers": [
+   "No large-text mode for seniors"
+  ],
+  "would_change_mind_if": "Large-text mode; a yearly total per category (medicines)",
+  "price_willing": 299,
+  "price_why": "Modest value; Pooja would pay a little.",
+  "simplest_version": "Pooja enters Mummy-ji's diary weekly and sees a yearly medicines total."
+ },
+ {
+  "id": "B15",
+  "reaction_to_answers": "Sameer: 'I can add for Ammi, good. But seven of us, no Bengali, and Ammi can't read it. She's the one handling cash.'",
+  "need_after": "medium",
+  "verdict_after": "not now",
+  "verdict_why": "Son is willing but mother won't use English; cap leaves someone out.",
+  "would_use_daily": "no",
+  "who_enters": "Sameer occasionally",
+  "dealbreakers": [
+   "English only",
+   "6-member limit"
+  ],
+  "would_change_mind_if": "Bengali for Ammi; allow 7+ members",
+  "price_willing": 0,
+  "price_why": "Nothing until Ammi can use it.",
+  "simplest_version": "Bengali, so Ammi can see how much of Abbu's weekly cash is left."
+ },
+ {
+  "id": "B16",
+  "reaction_to_answers": "Kunal: 'Don't enter the card bill, spends count on swipe — clear now. Baby wallet, yes. No card tags, no category limits, but we'll try.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Card doubt resolved; baby wallet is the hook.",
+  "would_use_daily": "maybe",
+  "who_enters": "Sameera; Kunal adds his swipes",
+  "dealbreakers": [
+   "No category budgets"
+  ],
+  "would_change_mind_if": "Category budgets with a warning; per-card totals",
+  "price_willing": 499,
+  "price_why": "Would pay a little for the baby year.",
+  "simplest_version": "A Baby wallet and our card swipes in one place, warning us if we overspend."
+ },
+ {
+  "id": "B17",
+  "reaction_to_answers": "Colonel: 'He admitted I shouldn't pay if Excel works. Correct. No import, no download. Dismissed.'",
+  "need_after": "none",
+  "verdict_after": "no",
+  "verdict_why": "Has a system.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No import",
+   "No data download"
+  ],
+  "would_change_mind_if": "Import my Excel and let me download everything",
+  "price_willing": 0,
+  "price_why": "Excel is free.",
+  "simplest_version": "Not needed; Excel does it."
+ },
+ {
+  "id": "B18",
+  "reaction_to_answers": "Divya: 'Works on Singapore SIM, fine. No notifications and no weekly summary, so Prakash still won't look. But at least I stop sending screenshots.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "The shared view helps; Prakash's engagement is doubtful.",
+  "would_use_daily": "yes",
+  "who_enters": "Divya; Prakash rarely",
+  "dealbreakers": [
+   "No notifications or weekly summary"
+  ],
+  "would_change_mind_if": "A weekly WhatsApp/email summary for Prakash",
+  "price_willing": 599,
+  "price_why": "Would pay to stop sending screenshots.",
+  "simplest_version": "Send Prakash a Sunday summary of the week without him opening anything."
+ },
+ {
+  "id": "B19",
+  "reaction_to_answers": "Murugan: 'I can add for Amma. But no Tamil, and \"price not decided\" — we cannot risk it.'",
+  "need_after": "medium",
+  "verdict_after": "no",
+  "verdict_why": "Language and cost.",
+  "would_use_daily": "no",
+  "who_enters": "Murugan at most",
+  "dealbreakers": [
+   "English only",
+   "Price uncertainty",
+   "Loans/chits not tracked"
+  ],
+  "would_change_mind_if": "Tamil; free forever; chit and loan balance tracking",
+  "price_willing": 0,
+  "price_why": "Cannot pay.",
+  "simplest_version": "Free Tamil app showing cash left after chit and loan payments."
+ },
+ {
+  "id": "B20",
+  "reaction_to_answers": "Riya: 'No splits, no delete-my-data, and he says Splitwise is better. Agreed.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Wrong model.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No splits/settle-up",
+   "No self-service data deletion"
+  ],
+  "would_change_mind_if": "60/40 split with settle-up; delete-my-data button",
+  "price_willing": 0,
+  "price_why": "Splitwise is free.",
+  "simplest_version": "Split 60/40 and settle."
+ },
+ {
+  "id": "B21",
+  "reaction_to_answers": "Dilip: 'The 12-month average is exactly what I need for retirement. Insurance wallet trick is clever. Sushma still wants Hindi and bigger letters.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Retirement planning fits; Dilip will enter.",
+  "would_use_daily": "yes",
+  "who_enters": "Dilip; Sushma keeps her diary",
+  "dealbreakers": [
+   "English only (Sushma)"
+  ],
+  "would_change_mind_if": "Hindi; large-text mode for Sushma",
+  "price_willing": 399,
+  "price_why": "Pensioner; fair for a planning tool.",
+  "simplest_version": "Show our true monthly cost after retirement, with yearly bills spread out."
+ },
+ {
+  "id": "B22",
+  "reaction_to_answers": "Tenzin: 'No offline. In monsoon that's the end.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Connectivity kills it.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "Needs internet to save"
+  ],
+  "would_change_mind_if": "Offline saving that syncs later",
+  "price_willing": 0,
+  "price_why": "Not useful without signal.",
+  "simplest_version": "Save without internet; sync when signal returns."
+ },
+ {
+  "id": "B23",
+  "reaction_to_answers": "Harsh: 'Negative cash = missing entries, fine, I accept that explanation. But no registered company, no privacy policy. I'll wait.'",
+  "need_after": "low",
+  "verdict_after": "not now",
+  "verdict_why": "Numbers explained; trust isn't.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody yet",
+  "dealbreakers": [
+   "No privacy policy or registered company",
+   "No cash reconcile"
+  ],
+  "would_change_mind_if": "Published privacy policy and company details; a cash reconcile button",
+  "price_willing": 0,
+  "price_why": "Nothing until there's a company to hold accountable; later ₹500.",
+  "simplest_version": "A proper ledger with cash reconciliation from a company with a privacy policy."
+ },
+ {
+  "id": "B24",
+  "reaction_to_answers": "Lata: 'No delete record, no private wallet, and he keeps everything if I leave. Even the salesman told me to be careful. No.'",
+  "need_after": "medium",
+  "verdict_after": "no",
+  "verdict_why": "The app could be used against her.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No edit/delete history",
+   "No private wallet",
+   "No way to take or delete data"
+  ],
+  "would_change_mind_if": "A private wallet and an edit history",
+  "price_willing": 0,
+  "price_why": "Unsafe for her situation.",
+  "simplest_version": "A private wallet only she sees, plus a record of every change."
+ },
+ {
+  "id": "B25",
+  "reaction_to_answers": "Smita: 'He said at 200 a month it's too much work. He's right.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Effort vs low need.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No bank import",
+   "Staff can't have limited roles",
+   "No teen privacy"
+  ],
+  "would_change_mind_if": "Bank/card import plus staff role",
+  "price_willing": 0,
+  "price_why": "Not worth the effort.",
+  "simplest_version": "Import our statements automatically and let the driver add cash only."
+ },
+ {
+  "id": "B26",
+  "reaction_to_answers": "Naveen: 'Cash wallet plus per-person view fills the hole in my sheet. No export means two systems, annoying.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Solves the cash gap.",
+  "would_use_daily": "yes",
+  "who_enters": "Naveen; Amma adds cash spends",
+  "dealbreakers": [
+   "No Sheets export"
+  ],
+  "would_change_mind_if": "Export to Google Sheets; a target on the house wallet",
+  "price_willing": 399,
+  "price_why": "Would pay if export comes.",
+  "simplest_version": "Track cash Amma spends and let me export the month to my sheet."
+ },
+ {
+  "id": "B27",
+  "reaction_to_answers": "Mohan: 'Children see everything, no email summary, no helpline. I'm not being audited at 66.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Surveillance and no support.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No control over what children see",
+   "No helpline"
+  ],
+  "would_change_mind_if": "A summary-only view for the children; a phone helpline",
+  "price_willing": 0,
+  "price_why": "Don't want it.",
+  "simplest_version": "Send my children a monthly total only, nothing line by line."
+ },
+ {
+  "id": "B28",
+  "reaction_to_answers": "Sana: 'Adding yesterday's is easy, and the remaining number daily is what Irfan asks for. English only is hard, but it's mostly taps and numbers. Let's try.'",
+  "need_after": "high",
+  "verdict_after": "try free",
+  "verdict_why": "Strong need; taps and numbers get past some of the language gap.",
+  "would_use_daily": "maybe",
+  "who_enters": "Sana, with Irfan checking",
+  "dealbreakers": [
+   "English only",
+   "Price unknown"
+  ],
+  "would_change_mind_if": "Hindi/Urdu; a price promise under ₹200",
+  "price_willing": 199,
+  "price_why": "Tight, mid-income.",
+  "simplest_version": "Hindi screen showing how much of the ₹15,000 is left and where it went."
+ },
+ {
+  "id": "B29",
+  "reaction_to_answers": "Sandeep: 'Even he says she shouldn't unless we want it. We don't.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Family won't adopt.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [],
+  "would_change_mind_if": "Nothing; it's a family matter",
+  "price_willing": 0,
+  "price_why": "No need.",
+  "simplest_version": "Not needed."
+ },
+ {
+  "id": "B30",
+  "reaction_to_answers": "Padma: 'Festival wallet yes, wedding gifts yes. But no Telugu, no message to my husband, no tutorial. Later.'",
+  "need_after": "medium",
+  "verdict_after": "not now",
+  "verdict_why": "Telugu is the gate.",
+  "would_use_daily": "no",
+  "who_enters": "Balaji occasionally",
+  "dealbreakers": [
+   "English only",
+   "No notifications"
+  ],
+  "would_change_mind_if": "Telugu; a notification when the festival wallet is used",
+  "price_willing": 0,
+  "price_why": "Nothing until Telugu; then ₹299.",
+  "simplest_version": "Telugu festival and wedding wallets that the family can see."
+ },
+ {
+  "id": "B31",
+  "reaction_to_answers": "Chris: 'One household per phone and not for business. Fine, not for us.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Not a priority.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "One household per phone"
+  ],
+  "would_change_mind_if": "Switch between home and guesthouse",
+  "price_willing": 0,
+  "price_why": "No need.",
+  "simplest_version": "Switch between two households."
+ },
+ {
+  "id": "B32",
+  "reaction_to_answers": "Pankaj: 'Amber at 40%, red at 20% is good enough warning. No number for price still bothers me. Archana needs Hindi.'",
+  "need_after": "high",
+  "verdict_after": "try free",
+  "verdict_why": "Money runs out; free period worth trying.",
+  "would_use_daily": "maybe",
+  "who_enters": "Pankaj; Archana with help",
+  "dealbreakers": [
+   "Price unknown",
+   "English only"
+  ],
+  "would_change_mind_if": "A fixed low price; Hindi; auto-repeat tuition",
+  "price_willing": 149,
+  "price_why": "Very tight; maybe ₹149.",
+  "simplest_version": "Hindi, warn me when salary is nearly gone, tuition added automatically."
+ },
+ {
+  "id": "B33",
+  "reaction_to_answers": "Faisal: 'No voice, no widget. He admits it's a nice-to-have for us.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Low need.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No voice entry",
+   "No widget"
+  ],
+  "would_change_mind_if": "Voice add and a home-screen widget",
+  "price_willing": 0,
+  "price_why": "Not needed.",
+  "simplest_version": "Say 'four-fifty groceries' and done."
+ },
+ {
+  "id": "B34",
+  "reaction_to_answers": "Geeta: 'Bahus can see totals — nice — but Bauji heard \"small, new product\" and that was the end.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Patriarch veto.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "6-member limit",
+   "Unknown company",
+   "English only"
+  ],
+  "would_change_mind_if": "A known company name; Hindi; room for 9",
+  "price_willing": 0,
+  "price_why": "Not our decision.",
+  "simplest_version": "Not possible in our family."
+ },
+ {
+  "id": "B35",
+  "reaction_to_answers": "Aman: 'No hiding entries? Then I'm not adding anything.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Young adult refuses.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No private entries"
+  ],
+  "would_change_mind_if": "Let Aman keep personal spends private and share only totals",
+  "price_willing": 0,
+  "price_why": "No.",
+  "simplest_version": "Parents see totals, not every order."
+ },
+ {
+  "id": "B36",
+  "reaction_to_answers": "Sarita: 'Each person's contribution vs spend is right there. No Excel export and ten seconds not five, but Manoj will survive.'",
+  "need_after": "high",
+  "verdict_after": "buy",
+  "verdict_why": "Two-earner pool is the exact design.",
+  "would_use_daily": "yes",
+  "who_enters": "Sarita and Manoj; Ankita her pocket money",
+  "dealbreakers": [
+   "No Excel export"
+  ],
+  "would_change_mind_if": "Excel export for yearly review; home-screen widget",
+  "price_willing": 699,
+  "price_why": "Replaces her Excel work; worth it.",
+  "simplest_version": "Show what each of us put in and spent, and let me download the year."
+ },
+ {
+  "id": "B37",
+  "reaction_to_answers": "Kamala: 'Vendaam.'",
+  "need_after": "none",
+  "verdict_after": "no",
+  "verdict_why": "No need.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "English only",
+   "No helpline"
+  ],
+  "would_change_mind_if": "Tamil and a helpline",
+  "price_willing": 0,
+  "price_why": "Doesn't need it.",
+  "simplest_version": "Not needed."
+ },
+ {
+  "id": "B38",
+  "reaction_to_answers": "Shweta: 'Reimbursement category trick works. Nanny joining means seeing everything — so I'll enter hers.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Some value.",
+  "would_use_daily": "maybe",
+  "who_enters": "Shweta",
+  "dealbreakers": [
+   "No staff role"
+  ],
+  "would_change_mind_if": "Reimbursement tracking (claimed/paid); a staff role",
+  "price_willing": 499,
+  "price_why": "Moderate value.",
+  "simplest_version": "Keep Rahul's office claims out of family totals and let the nanny add cash only."
+ },
+ {
+  "id": "B39",
+  "reaction_to_answers": "Rina: 'No Bengali, weak signal, no price. Tanushree can use it in Kolkata, but for whom?'",
+  "need_after": "low",
+  "verdict_after": "not now",
+  "verdict_why": "Language and connectivity.",
+  "would_use_daily": "no",
+  "who_enters": "Tanushree only",
+  "dealbreakers": [
+   "English only",
+   "Needs internet"
+  ],
+  "would_change_mind_if": "Bengali; offline",
+  "price_willing": 0,
+  "price_why": "Not now.",
+  "simplest_version": "Bengali and offline."
+ },
+ {
+  "id": "B40",
+  "reaction_to_answers": "Nisha: 'He said don't rely on it as a legal record. Then it doesn't do what I need.'",
+  "need_after": "medium",
+  "verdict_after": "not now",
+  "verdict_why": "Her use case is legal records.",
+  "would_use_daily": "no",
+  "who_enters": "Nisha occasionally",
+  "dealbreakers": [
+   "No export/statement",
+   "No change history"
+  ],
+  "would_change_mind_if": "A PDF statement of child expenses with an edit history",
+  "price_willing": 0,
+  "price_why": "Only with export.",
+  "simplest_version": "Give me a printable statement of Anvi's expenses."
+ },
+ {
+  "id": "B41",
+  "reaction_to_answers": "Tanvi: 'No budgets, no CSV, closed source. Pretty ledger.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Too basic.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No category budgets",
+   "No import/export"
+  ],
+  "would_change_mind_if": "Envelope budgets and CSV",
+  "price_willing": 0,
+  "price_why": "Better tools exist.",
+  "simplest_version": "Envelope budgets with CSV."
+ },
+ {
+  "id": "B42",
+  "reaction_to_answers": "Sandeep: 'Monthly only, farm mixes with home, everything visible to Maa-ji. No.'",
+  "need_after": "low",
+  "verdict_after": "no",
+  "verdict_why": "Model mismatch.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "Monthly model",
+   "English only",
+   "No private entries"
+  ],
+  "would_change_mind_if": "Season/yearly view and Hindi",
+  "price_willing": 0,
+  "price_why": "Doesn't fit.",
+  "simplest_version": "Harvest-to-harvest view in Hindi."
+ },
+ {
+  "id": "B43",
+  "reaction_to_answers": "Rishi: 'PS5 wallet, yes!' Ishita: 'Kids can learn from wallets. No target bar or rewards, but fine.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Education angle works.",
+  "would_use_daily": "maybe",
+  "who_enters": "Ishita; kids for their wallets",
+  "dealbreakers": [
+   "No goal/target bars"
+  ],
+  "would_change_mind_if": "Target progress bar on wallets; small rewards for kids",
+  "price_willing": 499,
+  "price_why": "Education value.",
+  "simplest_version": "Kids' wallets with a target bar they can watch fill up."
+ },
+ {
+  "id": "B44",
+  "reaction_to_answers": "Ankit: 'I can add from hostel, but Mummy can't read it.'",
+  "need_after": "medium",
+  "verdict_after": "not now",
+  "verdict_why": "Language.",
+  "would_use_daily": "no",
+  "who_enters": "Ankit occasionally",
+  "dealbreakers": [
+   "English only",
+   "No loan tracking"
+  ],
+  "would_change_mind_if": "Hindi; loan balance",
+  "price_willing": 0,
+  "price_why": "Tight.",
+  "simplest_version": "Hindi, with loan EMI left shown."
+ },
+ {
+  "id": "B45",
+  "reaction_to_answers": "Rekha: 'No income, no profit. It's for home, not my tiffin.'",
+  "need_after": "medium",
+  "verdict_after": "no",
+  "verdict_why": "Wrong tool.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No income tracking",
+   "English only"
+  ],
+  "would_change_mind_if": "Income vs cost for the tiffin business; Marathi",
+  "price_willing": 0,
+  "price_why": "Not useful.",
+  "simplest_version": "Tiffin earnings minus costs, in Marathi."
+ },
+ {
+  "id": "B46",
+  "reaction_to_answers": "Kiran: 'Grandparents can leave and rejoin, and Amma just tells me. No \"what we owe them\", but I can read it off.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Fits rotating grandparents.",
+  "would_use_daily": "maybe",
+  "who_enters": "Kiran",
+  "dealbreakers": [
+   "No settle/what we owe"
+  ],
+  "would_change_mind_if": "Show what we owe each grandparent",
+  "price_willing": 599,
+  "price_why": "Fair.",
+  "simplest_version": "Show how much each grandparent paid this visit so we can pay them back."
+ },
+ {
+  "id": "B47",
+  "reaction_to_answers": "Prem: 'Plain numbers, no judgement — good. But no Hindi, and Shalini's shopping visible will cause trouble.'",
+  "need_after": "medium",
+  "verdict_after": "not now",
+  "verdict_why": "Social risk.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody yet",
+  "dealbreakers": [
+   "English only",
+   "No private entries"
+  ],
+  "would_change_mind_if": "Hindi; a private section for personal shopping",
+  "price_willing": 0,
+  "price_why": "Later maybe.",
+  "simplest_version": "Hindi, showing the kitchen split only."
+ },
+ {
+  "id": "B48",
+  "reaction_to_answers": "Siddharth: 'Region unknown, no DPDP statement, no delete button, no team page. No.'",
+  "need_after": "none",
+  "verdict_after": "no",
+  "verdict_why": "Security.",
+  "would_use_daily": "no",
+  "who_enters": "Nobody",
+  "dealbreakers": [
+   "No privacy policy/DPDP",
+   "No data deletion",
+   "Unknown founders"
+  ],
+  "would_change_mind_if": "Published policy, India region, delete button",
+  "price_willing": 0,
+  "price_why": "No need.",
+  "simplest_version": "Not needed."
+ },
+ {
+  "id": "B49",
+  "reaction_to_answers": "Rajeev: 'Works from Saudi, my transfer as Contribute, Usha can add at night. Every answer yes except Malayalam.' Usha: 'Numbers and taps I can do; Arjun can read the words.'",
+  "need_after": "high",
+  "verdict_after": "buy",
+  "verdict_why": "Nearly every need met; language is a softer gap.",
+  "would_use_daily": "yes",
+  "who_enters": "Usha at night, helped by Arjun",
+  "dealbreakers": [
+   "English only"
+  ],
+  "would_change_mind_if": "Malayalam for Usha and Krishnan",
+  "price_willing": 999,
+  "price_why": "Ends the Friday questioning; worth it.",
+  "simplest_version": "Rajeev sees Usha's spends from Saudi with no questions needed."
+ },
+ {
+  "id": "B50",
+  "reaction_to_answers": "Abhishek: 'Honest: only habit keeps you. No reminders. I'll set a phone alarm and see.'",
+  "need_after": "medium",
+  "verdict_after": "try free",
+  "verdict_why": "Will try; likely churn.",
+  "would_use_daily": "maybe",
+  "who_enters": "Abhishek",
+  "dealbreakers": [
+   "No reminders"
+  ],
+  "would_change_mind_if": "Nightly reminders and overspend alerts",
+  "price_willing": 299,
+  "price_why": "Would pay if it sticks.",
+  "simplest_version": "Remind me every night and tell me where I overspent."
+ }
+]

@@ -1,0 +1,1858 @@
+[
+ {
+  "id": "B01",
+  "persona": "Priya (34) and Arjun (36), both IT engineers in Bengaluru (Whitefield). Comfortable income, card- and UPI-heavy, one toddler. Priya is the planner; Arjun is indifferent.",
+  "family": "Priya (wife, planner), Arjun (husband), Ishaan (3), full-time nanny paid monthly by bank transfer",
+  "current_method": "Priya tried Walnut years ago, now glances at credit card statements and a shared Google Sheet she abandoned in March.",
+  "pain": "Doesn't know how much goes on Swiggy/Zepto/Blinkit; the shared sheet died because Arjun never filled it.",
+  "first_reaction": "Priya: 'Another tracker? The problem isn't the app, it's getting Arjun to type anything.'",
+  "questions": [
+   {
+    "who": "Priya",
+    "q": "Can it read my card and UPI SMS so we don't have to type every Zepto order?"
+   },
+   {
+    "who": "Arjun",
+    "q": "If I forget to add something for a week, does the whole thing become useless?"
+   },
+   {
+    "who": "Priya",
+    "q": "Can I set a limit for eating out and get warned?"
+   },
+   {
+    "who": "Priya",
+    "q": "Why are there four different money numbers on the home screen — Remaining, Available, Household and 'Left now'? Which one do I trust?"
+   },
+   {
+    "who": "Arjun",
+    "q": "Can I export to Excel or Google Sheets?"
+   }
+  ],
+  "objections": [
+   "Manual entry only; we do 60+ small UPI/card transactions a month",
+   "No category budgets",
+   "Arjun won't keep it up",
+   "Home screen numbers are confusing"
+  ],
+  "need": "medium",
+  "need_why": "Real curiosity about food-delivery spend, but they have tried and abandoned this exact habit before.",
+  "verdict": "try free",
+  "verdict_why": "Free for three months costs nothing; Priya will try, expects Arjun to drop out by week 3."
+ },
+ {
+  "id": "B02",
+  "persona": "Ramesh Iyer (58), retired bank clerk in Madurai, and wife Lakshmi (54), homemaker. Pension income, careful with money. Prefers Tamil; reads English slowly.",
+  "family": "Ramesh, Lakshmi, son Karthik in Pune (visits twice a year)",
+  "current_method": "Lakshmi keeps a household notebook ('kanakku book') for 30 years; Ramesh checks passbook monthly.",
+  "pain": "No real pain; the notebook works. Only worry is medical expenses rising.",
+  "first_reaction": "Ramesh: 'My wife's notebook has never crashed. Why should I put our accounts on a stranger's server?'",
+  "questions": [
+   {
+    "who": "Ramesh",
+    "q": "Is this available in Tamil?"
+   },
+   {
+    "who": "Lakshmi",
+    "q": "I write in the book in the kitchen, no internet needed. This needs internet always?"
+   },
+   {
+    "who": "Ramesh",
+    "q": "Who are you? Which company? If you close down, where does our data go?"
+   },
+   {
+    "who": "Ramesh",
+    "q": "Someone who gets our six-digit code can see all our spending?"
+   },
+   {
+    "who": "Lakshmi",
+    "q": "Can I see medical expenses separately for the year, for tax?"
+   }
+  ],
+  "objections": [
+   "English only",
+   "Needs internet",
+   "Distrust of unknown company and server",
+   "Notebook already works",
+   "Not on Play Store — looks like a fake app"
+  ],
+  "need": "none",
+  "need_why": "The notebook solves their problem; their household is small and cash-controlled.",
+  "verdict": "no",
+  "verdict_why": "Language, trust and no real pain. Politely declined."
+ },
+ {
+  "id": "B03",
+  "persona": "Neha (29), single, marketing executive in Gurugram, shares a 3BHK with two flatmates. Mostly UPI, some card.",
+  "family": "Neha, flatmates Simran (27) and Aditi (30)",
+  "current_method": "Splitwise for rent, electricity, cook and groceries.",
+  "pain": "Splitwise works for who-owes-whom; she personally has no idea what she spends overall.",
+  "first_reaction": "Neha: 'This is for families. We just need to know who owes whom — does it settle up like Splitwise?'",
+  "questions": [
+   {
+    "who": "Neha",
+    "q": "Does it tell me Simran owes me ₹1,240? That's all I care about."
+   },
+   {
+    "who": "Simran",
+    "q": "What happens when one of us moves out — can she take her history?"
+   },
+   {
+    "who": "Aditi",
+    "q": "Can I keep my personal spending private from the flat?"
+   },
+   {
+    "who": "Neha",
+    "q": "Why would we 'contribute' money to a pot? We each just pay and settle later."
+   }
+  ],
+  "objections": [
+   "No settle-up / who-owes-whom",
+   "Contribution-pool model doesn't match flatmates",
+   "No personal vs shared split",
+   "Splitwise is free and everyone has it"
+  ],
+  "need": "low",
+  "need_why": "Their need is splitting, which this doesn't do.",
+  "verdict": "no",
+  "verdict_why": "Splitwise does what they need better."
+ },
+ {
+  "id": "B04",
+  "persona": "Sunil (42), small kirana shop owner in Nashik, wife Manisha (38) runs the house. Lots of cash; UPI via shop QR. Two school-going kids. Marathi at home.",
+  "family": "Sunil, Manisha, Om (14), Pari (10), Sunil's mother Kusum (68)",
+  "current_method": "Nothing formal. Manisha asks Sunil for cash weekly; shop and home money mix.",
+  "pain": "Home and shop money are tangled; Manisha never knows what's left by the 20th.",
+  "first_reaction": "Manisha: 'Cash wallet is nice… but my husband gives me cash from the galla, not from ATM. Where does that go?'",
+  "questions": [
+   {
+    "who": "Manisha",
+    "q": "Sunil gives me ₹5,000 cash from the shop — I write that as ATM? As contribute?"
+   },
+   {
+    "who": "Sunil",
+    "q": "Will this mix up my shop UPI with home spending?"
+   },
+   {
+    "who": "Om",
+    "q": "Can it be in Marathi so Aaji can see?"
+   },
+   {
+    "who": "Kusum",
+    "q": "I don't have a smartphone. How will I put my temple money?"
+   },
+   {
+    "who": "Manisha",
+    "q": "Why does cash show minus ₹22,700 in red on your screen? That scared me."
+   }
+  ],
+  "objections": [
+   "Cash comes from shop, not ATM",
+   "English only",
+   "Negative red cash balance looks alarming",
+   "Typing every sabzi purchase is too much"
+  ],
+  "need": "medium",
+  "need_why": "Real pain around cash running out mid-month, but the app's model (ATM, contributions) doesn't map to shop cash.",
+  "verdict": "not now",
+  "verdict_why": "Would try only in Marathi and if 'cash from husband' was obvious."
+ },
+ {
+  "id": "B05",
+  "persona": "Anjali (45), single mother, school teacher in Lucknow. Tight budget. One son (16). Mostly UPI and cash.",
+  "family": "Anjali, son Vihaan (16)",
+  "current_method": "A diary with monthly totals; she tallies on the 1st.",
+  "pain": "Stress at month-end; wants to know if she can afford Vihaan's coaching fee increase.",
+  "first_reaction": "Anjali: 'It's just the two of us. Do I need a family app for that?'",
+  "questions": [
+   {
+    "who": "Anjali",
+    "q": "Will it tell me if I'm spending more than I earn before the month ends?"
+   },
+   {
+    "who": "Vihaan",
+    "q": "Can I add my own spends? Will Mummy see everything I buy?"
+   },
+   {
+    "who": "Anjali",
+    "q": "What will it cost after three months? 'Less than a family dinner' — our family dinner is ₹400."
+   },
+   {
+    "who": "Anjali",
+    "q": "Can it remind me when school fees are due?"
+   }
+  ],
+  "objections": [
+   "Unknown price",
+   "No reminders for fees",
+   "Privacy for teenager",
+   "Extra work for a tired parent"
+  ],
+  "need": "medium",
+  "need_why": "Tight money makes 'what's left' genuinely valuable, but her diary partly does this.",
+  "verdict": "try free",
+  "verdict_why": "The Remaining bar appeals; she will try if truly free and will stop if price > ₹200/yr."
+ },
+ {
+  "id": "B06",
+  "persona": "Vikram (38), NRI software architect in Dallas, manages his parents' house in Jaipur remotely. Sends ₹60,000/month.",
+  "family": "Vikram (US), wife Pooja (US), father Mahendra (70) and mother Kamla (66) in Jaipur, caretaker Raju",
+  "current_method": "Father sends a WhatsApp photo of a handwritten list sometimes; mostly nothing.",
+  "pain": "Doesn't know where ₹60k goes; awkward to ask parents; worries about caretaker/cash leaks.",
+  "first_reaction": "Vikram: 'This is exactly my problem — if my parents will actually use it. Big if.'",
+  "questions": [
+   {
+    "who": "Vikram",
+    "q": "Can I see everything from the US in real time?"
+   },
+   {
+    "who": "Vikram",
+    "q": "Can I pay in dollars, and is there a way to log the monthly remittance as contribution automatically?"
+   },
+   {
+    "who": "Mahendra",
+    "q": "I can't type on this small screen. Can I just send a voice note?"
+   },
+   {
+    "who": "Kamla",
+    "q": "Will my son think I'm wasting money? I don't want to be questioned on every ₹50."
+   },
+   {
+    "who": "Vikram",
+    "q": "Can Raju (caretaker) add cash spends without seeing the whole picture?"
+   },
+   {
+    "who": "Pooja",
+    "q": "Is it secure? Six digits is not much of a password."
+   }
+  ],
+  "objections": [
+   "Parents can't/won't type",
+   "Voice entry missing",
+   "Feels like surveillance to parents",
+   "No role/permission limits",
+   "6-digit code security"
+  ],
+  "need": "high",
+  "need_why": "Real remote-oversight pain and money at stake.",
+  "verdict": "try free",
+  "verdict_why": "Will try immediately; success depends entirely on parents or caretaker entering data."
+ },
+ {
+  "id": "B07",
+  "persona": "Kavita (40), homemaker in Pune, runs the house on what husband Rajesh (44, manager) transfers. Two kids. UPI for everything, cash for maid and vegetables.",
+  "family": "Kavita, Rajesh, Aarav (13), Myra (8), maid Sunanda (not in app)",
+  "current_method": "Kavita uses a notes app list; Rajesh asks 'where did the money go?' every month.",
+  "pain": "Kavita feels judged; wants proof of where money went.",
+  "first_reaction": "Kavita: 'If this shows him exactly where his ₹50,000 went, I'll use it every day.'",
+  "questions": [
+   {
+    "who": "Kavita",
+    "q": "Can Rajesh see it without me showing him? He should see the pie himself."
+   },
+   {
+    "who": "Rajesh",
+    "q": "Can I see category-wise compared to last month?"
+   },
+   {
+    "who": "Kavita",
+    "q": "How do I record the maid's salary once and have it repeat every month?"
+   },
+   {
+    "who": "Aarav",
+    "q": "Can I add my school canteen money?"
+   },
+   {
+    "who": "Kavita",
+    "q": "If I delete something by mistake, can Rajesh see I deleted it?"
+   }
+  ],
+  "objections": [
+   "No recurring entries (rent, maid, fees)",
+   "Worries edits/deletes aren't visible — trust issue",
+   "Time to enter every sabzi spend"
+  ],
+  "need": "high",
+  "need_why": "Money is delegated to her, and she feels she has to justify it; the shared view is exactly her need.",
+  "verdict": "buy",
+  "verdict_why": "Strong emotional need; would pay a small amount if recurring entries exist."
+ },
+ {
+  "id": "B08",
+  "persona": "Gurpreet (50) and Harjit (48), joint family in Ludhiana with brothers' families. Business family, lots of cash, 11 people under one roof.",
+  "family": "Gurpreet, Harjit, brother Jaspal & wife Manpreet, their father Bakshish (78), 6 children/teens",
+  "current_method": "The eldest brother's munim keeps a register; each wife gets fixed kharcha.",
+  "pain": "Fights over who spent what on common kitchen.",
+  "first_reaction": "Gurpreet: 'Six people maximum? My kitchen alone has eleven.'",
+  "questions": [
+   {
+    "who": "Gurpreet",
+    "q": "Why only 6 members? We are 11."
+   },
+   {
+    "who": "Harjit",
+    "q": "Can each brother's family have its own section and also a common kitchen?"
+   },
+   {
+    "who": "Bakshish",
+    "q": "Punjabi mein hai?"
+   },
+   {
+    "who": "Jaspal",
+    "q": "Our munim does this on paper — can he use it on a computer?"
+   },
+   {
+    "who": "Manpreet",
+    "q": "Who settles at the end — does it say who put in less?"
+   }
+  ],
+  "objections": [
+   "6-member limit",
+   "No sub-households/split common vs own",
+   "English only",
+   "No settle-up"
+  ],
+  "need": "medium",
+  "need_why": "Common-kitchen disputes are real, but the product doesn't fit their structure.",
+  "verdict": "no",
+  "verdict_why": "Member limit and no settlement make it unusable for them."
+ },
+ {
+  "id": "B09",
+  "persona": "Rohan (27) and Sneha (26), newly married in Mumbai (Thane), both working, renting. UPI-heavy. Enthusiastic about apps.",
+  "family": "Rohan, Sneha",
+  "current_method": "Nothing; both pay randomly from their own accounts.",
+  "pain": "Mild friction over who pays rent and groceries; saving for a car.",
+  "first_reaction": "Sneha: 'Cute! I like the Goa trip wallet — we'd make a Car fund one.'",
+  "questions": [
+   {
+    "who": "Sneha",
+    "q": "Can we set a goal amount for the Car fund and see progress?"
+   },
+   {
+    "who": "Rohan",
+    "q": "Is there an iPhone app? I don't like websites on the home screen."
+   },
+   {
+    "who": "Sneha",
+    "q": "Can we see who contributed more this month? Fairness matters."
+   },
+   {
+    "who": "Rohan",
+    "q": "What's 'Listo'? Why Spanish?"
+   },
+   {
+    "who": "Rohan",
+    "q": "Dark mode?"
+   }
+  ],
+  "objections": [
+   "Not a real app-store app",
+   "No goal targets on wallets",
+   "Price unknown"
+  ],
+  "need": "medium",
+  "need_why": "Enjoy the idea, early in marriage, want fairness; not desperate.",
+  "verdict": "try free",
+  "verdict_why": "Likely to use enthusiastically for a month, stickiness uncertain."
+ },
+ {
+  "id": "B10",
+  "persona": "Shanti Devi (62), widow in Patna, lives with son Amit (35, bank PO) and daughter-in-law Rekha (32). Hindi speaker, basic smartphone for WhatsApp and YouTube.",
+  "family": "Shanti, Amit, Rekha, grandson Aryan (6)",
+  "current_method": "Amit checks bank app; Rekha keeps rough track in head.",
+  "pain": "Little pain. Amit occasionally wonders about cash given to Maa.",
+  "first_reaction": "Shanti: 'Angrezi mein hai? Mujhse nahi hoga.'",
+  "questions": [
+   {
+    "who": "Shanti",
+    "q": "Hindi mein kab aayega?"
+   },
+   {
+    "who": "Amit",
+    "q": "Can Maa just tell me and I add it for her? Then what's the point of her phone?"
+   },
+   {
+    "who": "Rekha",
+    "q": "Will Amma-ji see what I spend on my clothes?"
+   },
+   {
+    "who": "Amit",
+    "q": "Does it connect to my bank account?"
+   }
+  ],
+  "objections": [
+   "English only",
+   "No bank connection",
+   "Family privacy tensions (in-law sees spending)",
+   "No clear pain"
+  ],
+  "need": "low",
+  "need_why": "The family doesn't feel lost about money.",
+  "verdict": "not now",
+  "verdict_why": "Maybe if Hindi and bank linking arrive."
+ },
+ {
+  "id": "B11",
+  "persona": "Dr. Meera Nair (39), doctor in Kochi, husband Sanjay (41) in Gulf (Dubai). She manages house, two kids, and his parents in the same town.",
+  "family": "Meera, Sanjay (in Dubai), Anika (11), Dev (7), in-laws Gopinath (72) and Saraswathi (68) nearby",
+  "current_method": "Meera uses Excel monthly, Sanjay asks for a summary on video call.",
+  "pain": "Excel is time-consuming; Sanjay wants visibility of his remittance.",
+  "first_reaction": "Meera: 'Sanjay would love this. I'd love it if it took less time than my Excel.'",
+  "questions": [
+   {
+    "who": "Sanjay",
+    "q": "Can I see it from Dubai? Does it work with a UAE number?"
+   },
+   {
+    "who": "Meera",
+    "q": "Can I import my Excel history so the 12-month chart isn't empty?"
+   },
+   {
+    "who": "Meera",
+    "q": "Can I track my in-laws' house as a separate household and switch?"
+   },
+   {
+    "who": "Sanjay",
+    "q": "Can I add in AED and it converts?"
+   },
+   {
+    "who": "Meera",
+    "q": "Export to PDF for the CA at tax time?"
+   }
+  ],
+  "objections": [
+   "No import",
+   "One household per phone?",
+   "No export",
+   "No multi-currency"
+  ],
+  "need": "high",
+  "need_why": "Distance plus remittance plus existing effort in Excel = real need.",
+  "verdict": "try free",
+  "verdict_why": "Good fit; will convert if export and multiple households exist."
+ },
+ {
+  "id": "B12",
+  "persona": "Arvind (33), gig delivery rider in Hyderabad, wife Salma (29) tailors from home. Income varies weekly. Mostly cash and UPI. Low-end Android.",
+  "family": "Arvind, Salma, daughter Zoya (5), Arvind's mother (55)",
+  "current_method": "Nothing. Salma keeps money in a tin box.",
+  "pain": "Money runs out before month end; borrowing from neighbours.",
+  "first_reaction": "Arvind: 'Monthly? I get paid every week. And my phone has no space.'",
+  "questions": [
+   {
+    "who": "Arvind",
+    "q": "My income comes weekly — can it count weekly instead of monthly?"
+   },
+   {
+    "who": "Salma",
+    "q": "Urdu or Telugu?"
+   },
+   {
+    "who": "Arvind",
+    "q": "How much data does it use? My pack finishes by the 20th."
+   },
+   {
+    "who": "Salma",
+    "q": "Can I write the tin-box money as cash without ATM?"
+   },
+   {
+    "who": "Arvind",
+    "q": "Will you charge later? I can't pay for apps."
+   }
+  ],
+  "objections": [
+   "Monthly model doesn't fit weekly income",
+   "Language",
+   "Data/internet needed",
+   "Any price is too much",
+   "Low-end phone"
+  ],
+  "need": "high",
+  "need_why": "They genuinely run short, but the product isn't built for them.",
+  "verdict": "not now",
+  "verdict_why": "Need is real but fit, language and cost block it."
+ },
+ {
+  "id": "B13",
+  "persona": "Nikhil (31), startup founder in Bengaluru, single, lives alone. Tech power user.",
+  "family": "Nikhil, parents in Indore (not involved)",
+  "current_method": "Uses a fintech app that auto-reads SMS and categorises.",
+  "pain": "None really — automation handles it.",
+  "first_reaction": "Nikhil: 'Manual entry in 2027? That's a dealbreaker.'",
+  "questions": [
+   {
+    "who": "Nikhil",
+    "q": "Why no SMS or Account Aggregator? Everyone does auto-capture."
+   },
+   {
+    "who": "Nikhil",
+    "q": "Is there an API or CSV export?"
+   },
+   {
+    "who": "Nikhil",
+    "q": "Where is the data hosted and is it encrypted?"
+   },
+   {
+    "who": "Nikhil",
+    "q": "What's the moat? Google Pay could add this tomorrow."
+   }
+  ],
+  "objections": [
+   "Manual entry",
+   "Not for singles",
+   "Competitors auto-categorise",
+   "Data hosting unclear"
+  ],
+  "need": "none",
+  "need_why": "Single, already automated.",
+  "verdict": "no",
+  "verdict_why": "Nothing here for him."
+ },
+ {
+  "id": "B14",
+  "persona": "Pooja (36) and Manish (39), Indore, both government employees. Two kids. Manish's parents live with them. Mixed UPI/cash. Hindi-English comfortable.",
+  "family": "Pooja, Manish, Riya (12), Kabir (9), Manish's father Suresh (67), mother Usha (63)",
+  "current_method": "Usha maintains a diary for kitchen; Pooja & Manish don't track.",
+  "pain": "Disagreements on who pays school fees and EMIs; grandparents' medical costs untracked.",
+  "first_reaction": "Pooja: 'Nice. But will Mummy-ji trust a phone over her diary?'",
+  "questions": [
+   {
+    "who": "Usha",
+    "q": "Can I keep my diary and my bahu types it in?"
+   },
+   {
+    "who": "Manish",
+    "q": "Can I see how much Papa's medicines cost in a year?"
+   },
+   {
+    "who": "Pooja",
+    "q": "Is there a way to show EMIs and insurance, not just daily spends?"
+   },
+   {
+    "who": "Suresh",
+    "q": "Large letters? I can't read small fonts."
+   },
+   {
+    "who": "Riya",
+    "q": "Can I add a category 'Stationery'?"
+   }
+  ],
+  "objections": [
+   "Senior readability",
+   "No EMI/recurring support",
+   "Duplicate work with diary"
+  ],
+  "need": "medium",
+  "need_why": "Some real questions (medical, fees) but manageable today.",
+  "verdict": "try free",
+  "verdict_why": "Pooja will try; grandparents won't touch it."
+ },
+ {
+  "id": "B15",
+  "persona": "Fatima (44), Kolkata, runs a household of 7 with husband Imran (48, garment trader). Cash dominant. Reads Bengali and Urdu, some English.",
+  "family": "Fatima, Imran, three kids (19, 16, 12), Imran's mother Rukhsana (72), Imran's unmarried sister Nazia (35)",
+  "current_method": "No tracking. Imran hands cash weekly.",
+  "pain": "Cash disappears; kids ask for money; unclear where it goes.",
+  "first_reaction": "Fatima: 'Cash wallet is a good idea, but we don't use ATM. Imran brings cash from the shop.'",
+  "questions": [
+   {
+    "who": "Fatima",
+    "q": "Bengali language?"
+   },
+   {
+    "who": "Imran",
+    "q": "We are 7. Six maximum?"
+   },
+   {
+    "who": "Sameer (19)",
+    "q": "I'll set it up for Ammi — can I add entries for her from my phone?"
+   },
+   {
+    "who": "Fatima",
+    "q": "Can each child have a pocket-money wallet?"
+   },
+   {
+    "who": "Imran",
+    "q": "Why does it say 'Contribute'? I'm the only one giving money."
+   }
+  ],
+  "objections": [
+   "6-member cap",
+   "Cash comes from business",
+   "Language",
+   "Contribute wording odd for single earner"
+  ],
+  "need": "medium",
+  "need_why": "Cash leakage worry is real.",
+  "verdict": "not now",
+  "verdict_why": "Son is interested but mother won't use English; cap is an issue."
+ },
+ {
+  "id": "B16",
+  "persona": "Sameera (30), HR, and Kunal (32), sales, Ahmedabad. Married 4 years, one baby coming. Card-heavy; credit card rewards chasers.",
+  "family": "Sameera, Kunal, Kunal's mother visits often",
+  "current_method": "Each checks own card statements; no shared view.",
+  "pain": "Card bills surprise them; want to budget before baby.",
+  "first_reaction": "Kunal: 'You said card spends count on the swipe day — so I enter every swipe AND the card bill?'",
+  "questions": [
+   {
+    "who": "Kunal",
+    "q": "When I pay the credit card bill, what do I enter? Will it double count?"
+   },
+   {
+    "who": "Sameera",
+    "q": "Can we budget for the baby — hospital, nursery — as a wallet?"
+   },
+   {
+    "who": "Kunal",
+    "q": "Can I tag which card, so I know the HDFC vs ICICI bill?"
+   },
+   {
+    "who": "Sameera",
+    "q": "Is there a monthly budget limit per category?"
+   }
+  ],
+  "objections": [
+   "Card bill handling unclear",
+   "No per-card tracking",
+   "No category budgets"
+  ],
+  "need": "medium",
+  "need_why": "Life event (baby) creates motivation.",
+  "verdict": "try free",
+  "verdict_why": "Baby wallet idea resonates; card confusion must be answered."
+ },
+ {
+  "id": "B17",
+  "persona": "Colonel (retd.) Rajinder Bhatia (71) and wife Nirmala (67), Dehradun. Comfortable pension. Very disciplined; Colonel uses Excel on a desktop.",
+  "family": "Rajinder, Nirmala, cook Bahadur, son in Canada",
+  "current_method": "Colonel's Excel sheet since 1998, updated every Sunday.",
+  "pain": "None — he enjoys his spreadsheet.",
+  "first_reaction": "Rajinder: 'Young man, my spreadsheet has 28 years of data. Can yours import it?'",
+  "questions": [
+   {
+    "who": "Rajinder",
+    "q": "Can I import my Excel?"
+   },
+   {
+    "who": "Rajinder",
+    "q": "Can I use it on my desktop computer with a proper keyboard?"
+   },
+   {
+    "who": "Nirmala",
+    "q": "I only give Bahadur cash for vegetables. Can he record it?"
+   },
+   {
+    "who": "Rajinder",
+    "q": "What happens to my data if your company shuts?"
+   },
+   {
+    "who": "Rajinder",
+    "q": "Why should I pay for something Excel does free?"
+   }
+  ],
+  "objections": [
+   "No import",
+   "Company longevity",
+   "Excel free and works",
+   "Phone-first"
+  ],
+  "need": "none",
+  "need_why": "Has a system he loves.",
+  "verdict": "no",
+  "verdict_why": "No reason to switch."
+ },
+ {
+  "id": "B18",
+  "persona": "Divya (35), Chennai, freelance designer; husband Prakash (37) works in Singapore 6 months a year. One child. UPI-heavy.",
+  "family": "Divya, Prakash (part-time abroad), Tara (6), Divya's mother stays often",
+  "current_method": "Divya uses a budgeting app alone; Prakash never opens it.",
+  "pain": "Prakash feels out of the loop; Divya tired of sending screenshots.",
+  "first_reaction": "Divya: 'The fact that Prakash sees the same screen without me is the whole point. Does it actually work abroad?'",
+  "questions": [
+   {
+    "who": "Prakash",
+    "q": "Will it work on a Singapore SIM and network?"
+   },
+   {
+    "who": "Divya",
+    "q": "Can I get a notification when Prakash adds something?"
+   },
+   {
+    "who": "Prakash",
+    "q": "Can I see just a weekly summary? I won't open the app daily."
+   },
+   {
+    "who": "Divya",
+    "q": "Is there a monthly budget per category?"
+   }
+  ],
+  "objections": [
+   "No notifications or summaries",
+   "No budgets",
+   "Manual entry"
+  ],
+  "need": "medium",
+  "need_why": "Shared visibility helps but not a crisis.",
+  "verdict": "try free",
+  "verdict_why": "Good fit for 'same picture' promise."
+ },
+ {
+  "id": "B19",
+  "persona": "Ravi (47), auto-rickshaw owner-driver in Coimbatore, wife Selvi (41) does domestic work in 3 houses. Cash, some UPI. Basic phone for Selvi.",
+  "family": "Ravi, Selvi, son Murugan (17), daughter Kavya (14)",
+  "current_method": "Nothing; Selvi remembers.",
+  "pain": "Chit fund and loan repayments squeeze them; no cushion.",
+  "first_reaction": "Ravi (through son): 'Who will type? Selvi doesn't have a smartphone.'",
+  "questions": [
+   {
+    "who": "Murugan",
+    "q": "Tamil la irukka?"
+   },
+   {
+    "who": "Ravi",
+    "q": "Can I record chit fund payments and loan EMI?"
+   },
+   {
+    "who": "Selvi",
+    "q": "I don't have this phone. Murugan can add for me?"
+   },
+   {
+    "who": "Ravi",
+    "q": "Free forever? We cannot pay."
+   }
+  ],
+  "objections": [
+   "Language",
+   "No smartphone for key spender",
+   "Price",
+   "Loans/chits not modelled"
+  ],
+  "need": "medium",
+  "need_why": "Financial stress is real but product is not designed for them.",
+  "verdict": "no",
+  "verdict_why": "Barriers too high."
+ },
+ {
+  "id": "B20",
+  "persona": "Ankit (28) and Riya (27), live-in couple in Pune, IT jobs, not married, keep finances separate but share rent and groceries 60/40.",
+  "family": "Ankit, Riya",
+  "current_method": "Splitwise.",
+  "pain": "Splitwise works; they don't care about category charts.",
+  "first_reaction": "Riya: 'We split 60-40. Does it handle that?'",
+  "questions": [
+   {
+    "who": "Riya",
+    "q": "Can it split 60-40 automatically?"
+   },
+   {
+    "who": "Ankit",
+    "q": "Do we have to merge money into a 'Household' pot? We don't want that."
+   },
+   {
+    "who": "Riya",
+    "q": "If we break up, can I delete my data?"
+   },
+   {
+    "who": "Ankit",
+    "q": "What's the benefit over Splitwise?"
+   }
+  ],
+  "objections": [
+   "No splits/settlement",
+   "Pooled-pot model",
+   "Data deletion"
+  ],
+  "need": "low",
+  "need_why": "Splitwise covers them.",
+  "verdict": "no",
+  "verdict_why": "Wrong model for them."
+ },
+ {
+  "id": "B21",
+  "persona": "Sushma (55), Nagpur, homemaker; husband Dilip (60) retiring in 6 months. Two adult children working in other cities.",
+  "family": "Sushma, Dilip, son Rahul (30, Hyderabad), daughter Sonal (27, Bengaluru)",
+  "current_method": "Sushma's diary; Dilip knows salary goes to FD/bank.",
+  "pain": "Worry: after retirement, can they live on pension and interest?",
+  "first_reaction": "Dilip: 'After I retire, I need to know what the house really costs per month. This might help.'",
+  "questions": [
+   {
+    "who": "Dilip",
+    "q": "Can I see the 12-month average to plan retirement income?"
+   },
+   {
+    "who": "Sushma",
+    "q": "Will it have big buttons? My eyes are weak."
+   },
+   {
+    "who": "Rahul",
+    "q": "Can I, from Hyderabad, see if Mummy-Papa are spending too little on themselves?"
+   },
+   {
+    "who": "Dilip",
+    "q": "Can I put yearly things — insurance, property tax — and spread them monthly?"
+   },
+   {
+    "who": "Sushma",
+    "q": "Hindi?"
+   }
+  ],
+  "objections": [
+   "Annual expenses not spread",
+   "Readability",
+   "Language"
+  ],
+  "need": "medium",
+  "need_why": "Retirement planning is a real trigger.",
+  "verdict": "try free",
+  "verdict_why": "Dilip would try; Sushma keeps diary in parallel."
+ },
+ {
+  "id": "B22",
+  "persona": "Tenzin (33), Dharamshala hotel staff, wife Dolma (30) runs a momo stall. Cash-heavy, seasonal income. Small town.",
+  "family": "Tenzin, Dolma, son Karma (4), Dolma's parents (visit)",
+  "current_method": "Nothing.",
+  "pain": "Seasonal income; off-season hard.",
+  "first_reaction": "Tenzin: 'Internet here is bad in monsoon. If it doesn't save, what's the use?'",
+  "questions": [
+   {
+    "who": "Tenzin",
+    "q": "Works offline?"
+   },
+   {
+    "who": "Dolma",
+    "q": "Can I separate stall money and home money?"
+   },
+   {
+    "who": "Tenzin",
+    "q": "Can I see off-season months vs peak months?"
+   },
+   {
+    "who": "Dolma",
+    "q": "Is it free?"
+   }
+  ],
+  "objections": [
+   "Needs internet",
+   "Business vs home separation",
+   "Price"
+  ],
+  "need": "low",
+  "need_why": "Pain exists but tracking isn't their solution.",
+  "verdict": "not now",
+  "verdict_why": "Connectivity and fit."
+ },
+ {
+  "id": "B23",
+  "persona": "Harsh (40), CA in Surat, wife Bhavna (37), homemaker. Joint family with parents. Comfortable. Gujarati at home. Harsh is a numbers person.",
+  "family": "Harsh, Bhavna, parents Kantilal (70) and Jayaben (66), kids Dhruv (12) and Khushi (8)",
+  "current_method": "Harsh uses Tally-like discipline for business; home untracked.",
+  "pain": "Not much pain; curious about data.",
+  "first_reaction": "Harsh: 'The statement at the bottom — opened with, contributed, spent, now — that's a proper ledger. I like that. But negative cash of 22,700? That means your model is wrong.'",
+  "questions": [
+   {
+    "who": "Harsh",
+    "q": "How can cash be negative? Cash in hand can't go below zero."
+   },
+   {
+    "who": "Harsh",
+    "q": "Can I reconcile cash with what's actually in the drawer?"
+   },
+   {
+    "who": "Bhavna",
+    "q": "Gujarati ma chhe?"
+   },
+   {
+    "who": "Jayaben",
+    "q": "Temple donations — separate category?"
+   },
+   {
+    "who": "Harsh",
+    "q": "Who is your company, where registered, and what's your privacy policy?"
+   }
+  ],
+  "objections": [
+   "Negative cash makes no sense",
+   "No reconciliation",
+   "Language",
+   "Company credibility"
+  ],
+  "need": "low",
+  "need_why": "Curiosity more than need.",
+  "verdict": "not now",
+  "verdict_why": "Respects the ledger but distrusts the numbers."
+ },
+ {
+  "id": "B24",
+  "persona": "Lata (38), Bhopal, runs a beauty parlour; husband Vinod (42) unemployed recently. Tight money; tension at home.",
+  "family": "Lata, Vinod, daughters Neha (15) and Nidhi (11)",
+  "current_method": "Lata keeps everything in her head.",
+  "pain": "Vinod spends on alcohol/friends from household cash; Lata wants proof.",
+  "first_reaction": "Lata: 'If he has to enter what he spends… he won't. He'll lie.'",
+  "questions": [
+   {
+    "who": "Lata",
+    "q": "Can I see if someone deleted an entry?"
+   },
+   {
+    "who": "Lata",
+    "q": "Can I keep a private wallet he can't see?"
+   },
+   {
+    "who": "Neha",
+    "q": "Can I add my bus fare?"
+   },
+   {
+    "who": "Lata",
+    "q": "If I leave the household, does he keep my data?"
+   }
+  ],
+  "objections": [
+   "Relies on honest entry",
+   "No private wallet",
+   "Anyone can edit/delete — dangerous in conflict",
+   "Safety"
+  ],
+  "need": "medium",
+  "need_why": "Real control problem, but the app assumes cooperation.",
+  "verdict": "not now",
+  "verdict_why": "Could make conflict worse."
+ },
+ {
+  "id": "B25",
+  "persona": "Aditya (45) and Smita (43), Delhi (Dwarka), both senior corporate. Two teens. Comfortable, high spend, card-heavy, many subscriptions.",
+  "family": "Aditya, Smita, Aryan (17), Anaya (14), full-time cook and driver",
+  "current_method": "Nobody tracks; CA looks at taxes.",
+  "pain": "Vague feeling of overspending; teens' spends unknown.",
+  "first_reaction": "Smita: 'Honestly we're too busy. If it's not automatic, we won't do it.'",
+  "questions": [
+   {
+    "who": "Smita",
+    "q": "Can the driver and cook log their cash spends?"
+   },
+   {
+    "who": "Aditya",
+    "q": "Does it track subscriptions like Netflix, Hotstar?"
+   },
+   {
+    "who": "Aryan",
+    "q": "Will you see all my spends? Not cool."
+   },
+   {
+    "who": "Smita",
+    "q": "Who will type 200 transactions a month?"
+   },
+   {
+    "who": "Aditya",
+    "q": "Will it integrate with my bank statement?"
+   }
+  ],
+  "objections": [
+   "Too busy for manual entry",
+   "No auto import",
+   "Teen privacy",
+   "Staff not members"
+  ],
+  "need": "low",
+  "need_why": "Money isn't tight; curiosity only.",
+  "verdict": "not now",
+  "verdict_why": "Too much effort for their lifestyle."
+ },
+ {
+  "id": "B26",
+  "persona": "Deepa (32), Mysuru, teacher; husband Naveen (35), bank clerk. One kid. Kannada at home, fluent English. Moderate income, saving for a house.",
+  "family": "Deepa, Naveen, Samarth (5), Naveen's mother Gowramma (60)",
+  "current_method": "A Google Sheet Naveen updates monthly from bank statement.",
+  "pain": "Cash spends never make it into the sheet.",
+  "first_reaction": "Naveen: 'The cash wallet is the missing piece in my sheet. Interesting.'",
+  "questions": [
+   {
+    "who": "Naveen",
+    "q": "Can I export to my Google Sheet?"
+   },
+   {
+    "who": "Deepa",
+    "q": "Can we make a 'House down payment' wallet with a target?"
+   },
+   {
+    "who": "Gowramma",
+    "q": "Kannada?"
+   },
+   {
+    "who": "Naveen",
+    "q": "If I enter the ATM withdrawal, and Amma spends the cash, who enters it?"
+   },
+   {
+    "who": "Deepa",
+    "q": "Can I see spending per person?"
+   }
+  ],
+  "objections": [
+   "No export",
+   "No targets",
+   "Who enters cash",
+   "Language for elder"
+  ],
+  "need": "medium",
+  "need_why": "Specific gap (cash) addressed.",
+  "verdict": "try free",
+  "verdict_why": "Good fit for cash; keeps sheet too."
+ },
+ {
+  "id": "B27",
+  "persona": "Mohan (66) and Saroj (63), elderly couple in Chandigarh. Children abroad. Mohan uses smartphone well; Saroj uses WhatsApp.",
+  "family": "Mohan, Saroj, daughter Neeti (Toronto), son Varun (Melbourne)",
+  "current_method": "Mohan writes in a register; children send money occasionally.",
+  "pain": "Children worry; parents resent being tracked.",
+  "first_reaction": "Mohan: 'My children will want to check on us. I don't want to be audited at 66.'",
+  "questions": [
+   {
+    "who": "Mohan",
+    "q": "Can I choose what the children see?"
+   },
+   {
+    "who": "Saroj",
+    "q": "Can I just tap big icons, no typing?"
+   },
+   {
+    "who": "Neeti",
+    "q": "Can I get a monthly email summary instead of installing it?"
+   },
+   {
+    "who": "Mohan",
+    "q": "Is there a helpline if I get stuck?"
+   }
+  ],
+  "objections": [
+   "Surveillance feeling",
+   "No view-only roles",
+   "No support line",
+   "Typing burden"
+  ],
+  "need": "low",
+  "need_why": "Parents don't feel the need; children do.",
+  "verdict": "not now",
+  "verdict_why": "Kids may push, parents resist."
+ },
+ {
+  "id": "B28",
+  "persona": "Irfan (36), Lucknow, pharmacist; wife Sana (33), homemaker; 3 kids. Mid-income. UPI increasing; cash still big.",
+  "family": "Irfan, Sana, Ayaan (10), Inaya (7), Zaid (3)",
+  "current_method": "Nothing. Sana gets ₹15,000 cash/month.",
+  "pain": "Sana runs short by 25th; Irfan thinks she overspends; arguments.",
+  "first_reaction": "Sana: 'If it shows where ₹15,000 goes, he'll stop asking me.'",
+  "questions": [
+   {
+    "who": "Sana",
+    "q": "Can I use it in Urdu or Hindi?"
+   },
+   {
+    "who": "Irfan",
+    "q": "Can I see daily how much is left?"
+   },
+   {
+    "who": "Sana",
+    "q": "If I forget to add, can I add yesterday's?"
+   },
+   {
+    "who": "Irfan",
+    "q": "Does it cost money later?"
+   }
+  ],
+  "objections": [
+   "Language",
+   "Price",
+   "Time to enter"
+  ],
+  "need": "high",
+  "need_why": "Recurring argument, money delegated to homemaker.",
+  "verdict": "try free",
+  "verdict_why": "Sana keen if Hindi; Irfan sceptical but willing."
+ },
+ {
+  "id": "B29",
+  "persona": "Rhea (24), Mumbai, first job; lives with parents and brother. Parents run the house.",
+  "family": "Rhea, father Sandeep (55), mother Anita (52), brother Karan (20)",
+  "current_method": "Parents: nothing formal. Rhea: nothing.",
+  "pain": "Rhea wants to contribute ₹10k at home and know it's used; parents find it odd.",
+  "first_reaction": "Rhea: 'I'd use it, but Papa will say why do you need an app to give money at home.'",
+  "questions": [
+   {
+    "who": "Sandeep",
+    "q": "Why should my daughter track my house expenses?"
+   },
+   {
+    "who": "Rhea",
+    "q": "Can I see just what my contribution was spent on?"
+   },
+   {
+    "who": "Anita",
+    "q": "Will it show Karan's spends too?"
+   },
+   {
+    "who": "Karan",
+    "q": "Can I join as 'Someone new' and then leave?"
+   }
+  ],
+  "objections": [
+   "Cultural awkwardness",
+   "Parents resist",
+   "Low pain"
+  ],
+  "need": "low",
+  "need_why": "Only Rhea cares.",
+  "verdict": "no",
+  "verdict_why": "Family won't adopt."
+ },
+ {
+  "id": "B30",
+  "persona": "Balaji (41), Visakhapatnam, shipping company; wife Padma (38), homemaker; 2 kids; his parents at home. Telugu at home.",
+  "family": "Balaji, Padma, parents Venkat (68) and Annapurna (63), kids Harsha (13) and Pranavi (9)",
+  "current_method": "Padma's notebook; Balaji on bank app.",
+  "pain": "Festival and functions (weddings, gifts) blow the budget.",
+  "first_reaction": "Padma: 'The Diwali wallet idea is good. We put aside for Sankranti and weddings.'",
+  "questions": [
+   {
+    "who": "Padma",
+    "q": "Telugu?"
+   },
+   {
+    "who": "Balaji",
+    "q": "Can I see last year's Sankranti spend to plan this year?"
+   },
+   {
+    "who": "Annapurna",
+    "q": "Who will teach me?"
+   },
+   {
+    "who": "Balaji",
+    "q": "Can gifts at weddings be a category?"
+   },
+   {
+    "who": "Padma",
+    "q": "Will my husband get a message when I spend from the festival wallet?"
+   }
+  ],
+  "objections": [
+   "Language",
+   "No notifications",
+   "Learning curve for elders"
+  ],
+  "need": "medium",
+  "need_why": "Set-aside wallets match a cultural need.",
+  "verdict": "try free",
+  "verdict_why": "Padma interested; language is the gate."
+ },
+ {
+  "id": "B31",
+  "persona": "Chris (Christopher) D'Souza (50) and Maria (47), Goa. Comfortable, own a small guesthouse. Card and UPI.",
+  "family": "Chris, Maria, son Ryan (20, in college in Pune), Maria's mother Agnes (75)",
+  "current_method": "QuickBooks-lite for guesthouse; nothing for home.",
+  "pain": "Home and guesthouse mix.",
+  "first_reaction": "Maria: 'Listo is Spanish, no? Cute, but Konkani would be cuter. Can I keep the guesthouse separate?'",
+  "questions": [
+   {
+    "who": "Chris",
+    "q": "Can I have two households — home and guesthouse — on one phone?"
+   },
+   {
+    "who": "Maria",
+    "q": "Can Ryan's college spends be tracked while he's in Pune?"
+   },
+   {
+    "who": "Chris",
+    "q": "Price?"
+   },
+   {
+    "who": "Agnes",
+    "q": "I don't want any app."
+   }
+  ],
+  "objections": [
+   "One household only",
+   "Home/business separation",
+   "Price"
+  ],
+  "need": "low",
+  "need_why": "Home spending isn't a concern.",
+  "verdict": "not now",
+  "verdict_why": "Not a priority."
+ },
+ {
+  "id": "B32",
+  "persona": "Pankaj (37), Kanpur, government clerk; wife Archana (34), homemaker. Two kids. Tight middle income. Hindi comfortable, English okay.",
+  "family": "Pankaj, Archana, Shivam (11), Shreya (8), Pankaj's mother Kamla (62)",
+  "current_method": "Archana writes in a notebook sometimes.",
+  "pain": "Salary finishes by the 20th; school fees and tuition.",
+  "first_reaction": "Pankaj: 'Good idea but English and internet always… and what price later?'",
+  "questions": [
+   {
+    "who": "Pankaj",
+    "q": "What will it cost — give me a number."
+   },
+   {
+    "who": "Archana",
+    "q": "Hindi?"
+   },
+   {
+    "who": "Pankaj",
+    "q": "Can it warn me when only ₹5,000 left?"
+   },
+   {
+    "who": "Archana",
+    "q": "Tuition fees every month — can it add automatically?"
+   }
+  ],
+  "objections": [
+   "Unknown price",
+   "Language",
+   "No alerts",
+   "No recurring"
+  ],
+  "need": "high",
+  "need_why": "Money runs out monthly.",
+  "verdict": "try free",
+  "verdict_why": "Will try the free period; price decides."
+ },
+ {
+  "id": "B33",
+  "persona": "Ayesha (29), Hyderabad, product manager; husband Faisal (31), doctor on night shifts. No kids. High income. UPI/card.",
+  "family": "Ayesha, Faisal",
+  "current_method": "Each tracks own via bank app.",
+  "pain": "None significant.",
+  "first_reaction": "Faisal: 'I won't remember to add anything after a 14-hour shift.'",
+  "questions": [
+   {
+    "who": "Faisal",
+    "q": "Can I add by voice?"
+   },
+   {
+    "who": "Ayesha",
+    "q": "Widget on home screen to add quickly?"
+   },
+   {
+    "who": "Ayesha",
+    "q": "Is it private — do you sell data?"
+   },
+   {
+    "who": "Faisal",
+    "q": "What's the benefit if we both earn well?"
+   }
+  ],
+  "objections": [
+   "No voice entry",
+   "Low need",
+   "Data privacy"
+  ],
+  "need": "low",
+  "need_why": "No money pressure.",
+  "verdict": "no",
+  "verdict_why": "Not worth the effort."
+ },
+ {
+  "id": "B34",
+  "persona": "Geeta (48), Jodhpur, joint family of 9 across 3 generations; husband Mahesh (52) runs a handicraft export business. Cash and bank.",
+  "family": "Geeta, Mahesh, Mahesh's brother Naresh & wife Kiran, parents-in-law (76, 72), 3 children",
+  "current_method": "Father-in-law controls money; notebook.",
+  "pain": "Women get no visibility; decisions by elders.",
+  "first_reaction": "Geeta: 'Bauji will never let this happen.'",
+  "questions": [
+   {
+    "who": "Bauji (father-in-law)",
+    "q": "Who will see our family's money? A company in Bengaluru?"
+   },
+   {
+    "who": "Geeta",
+    "q": "9 people, 6 max?"
+   },
+   {
+    "who": "Kiran",
+    "q": "Can bahus see the totals too?"
+   },
+   {
+    "who": "Mahesh",
+    "q": "Hindi?"
+   }
+  ],
+  "objections": [
+   "Patriarch control",
+   "6-member cap",
+   "Language",
+   "Trust"
+  ],
+  "need": "low",
+  "need_why": "Power structure, not information, is the issue.",
+  "verdict": "no",
+  "verdict_why": "Family politics."
+ },
+ {
+  "id": "B35",
+  "persona": "Sanjana (26), Bengaluru, lives with younger brother Aman (22, student). Parents in Ranchi send money for Aman.",
+  "family": "Sanjana, Aman, parents in Ranchi (Rajesh 54, Sudha 50)",
+  "current_method": "Nothing; parents ask on calls.",
+  "pain": "Parents want to know Aman's spend; Aman hides it.",
+  "first_reaction": "Aman: 'So Mummy-Papa can see every Domino's order? No thanks.'",
+  "questions": [
+   {
+    "who": "Sudha",
+    "q": "Can we see what Aman spends from Ranchi?"
+   },
+   {
+    "who": "Aman",
+    "q": "Can I hide some entries?"
+   },
+   {
+    "who": "Sanjana",
+    "q": "Can parents' money come in as contribution?"
+   },
+   {
+    "who": "Rajesh",
+    "q": "Is it safe — bank details needed?"
+   }
+  ],
+  "objections": [
+   "Teen/young-adult resistance",
+   "No privacy",
+   "Surveillance"
+  ],
+  "need": "low",
+  "need_why": "Only parents want it.",
+  "verdict": "not now",
+  "verdict_why": "Aman will sabotage."
+ },
+ {
+  "id": "B36",
+  "persona": "Manoj (44), Bhubaneswar, engineer; wife Sarita (42), teacher. Two teens. Both earn; combine for house.",
+  "family": "Manoj, Sarita, Ankita (16), Rohit (14)",
+  "current_method": "Sarita keeps an Excel; Manoj adds nothing.",
+  "pain": "Sarita carries the burden.",
+  "first_reaction": "Sarita: 'Contributions model is exactly how we work: I put 30, he puts 40. I like that.'",
+  "questions": [
+   {
+    "who": "Sarita",
+    "q": "Can each of us see our contribution vs spend?"
+   },
+   {
+    "who": "Manoj",
+    "q": "Can I add in 5 seconds — from the home screen widget?"
+   },
+   {
+    "who": "Ankita",
+    "q": "Can I have my own pocket-money wallet?"
+   },
+   {
+    "who": "Sarita",
+    "q": "Can it export to Excel for our yearly review?"
+   },
+   {
+    "who": "Manoj",
+    "q": "Odia?"
+   }
+  ],
+  "objections": [
+   "No export",
+   "No widget",
+   "Kids' wallets"
+  ],
+  "need": "high",
+  "need_why": "Two earners pooling — exact match.",
+  "verdict": "buy",
+  "verdict_why": "Would pay if Manoj actually uses it."
+ },
+ {
+  "id": "B37",
+  "persona": "Kamala (70), Chennai, widow living alone; son Suresh (45) in Bengaluru pays her bills.",
+  "family": "Kamala, son Suresh, daughter-in-law Vidya",
+  "current_method": "Suresh pays bills online; Kamala gets ₹8,000 cash monthly.",
+  "pain": "Suresh wonders if she's okay; Kamala is fine.",
+  "first_reaction": "Kamala: 'Enakku idhu venam. (I don't need this.)'",
+  "questions": [
+   {
+    "who": "Kamala",
+    "q": "Tamil?"
+   },
+   {
+    "who": "Suresh",
+    "q": "Can I add her bills myself and she just adds cash spends?"
+   },
+   {
+    "who": "Kamala",
+    "q": "Will someone call me if there's a problem?"
+   }
+  ],
+  "objections": [
+   "Language",
+   "Not needed",
+   "Tech discomfort"
+  ],
+  "need": "none",
+  "need_why": "She manages fine.",
+  "verdict": "no",
+  "verdict_why": "No need."
+ },
+ {
+  "id": "B38",
+  "persona": "Rahul (35), Noida, sales manager, frequent travel; wife Shweta (33), HR, works from home. One kid. Card-heavy.",
+  "family": "Rahul, Shweta, Advik (4), nanny",
+  "current_method": "Shweta uses bank app categories.",
+  "pain": "Rahul's travel and reimbursements mix with family spend.",
+  "first_reaction": "Rahul: 'Office reimbursements — can I mark them so they don't count as family spending?'",
+  "questions": [
+   {
+    "who": "Rahul",
+    "q": "Reimbursable expenses — how do I mark them?"
+   },
+   {
+    "who": "Shweta",
+    "q": "Can I see category vs last month side by side?"
+   },
+   {
+    "who": "Rahul",
+    "q": "Card default — remembers last mode, nice. Which card though?"
+   },
+   {
+    "who": "Shweta",
+    "q": "Will the nanny be able to add cash spends without seeing everything?"
+   }
+  ],
+  "objections": [
+   "No reimbursements handling",
+   "No roles",
+   "Card distinction"
+  ],
+  "need": "medium",
+  "need_why": "Some use.",
+  "verdict": "try free",
+  "verdict_why": "Shweta will try."
+ },
+ {
+  "id": "B39",
+  "persona": "Suman (52), Siliguri, tea estate supervisor; wife Rina (47); daughter (22) studying in Kolkata. Moderate income. Bengali.",
+  "family": "Suman, Rina, daughter Tanushree (22, Kolkata)",
+  "current_method": "Rina's register.",
+  "pain": "Daughter's hostel and fees expenses unclear.",
+  "first_reaction": "Rina: 'Bangla te nei? Then my daughter will have to handle.'",
+  "questions": [
+   {
+    "who": "Rina",
+    "q": "Bengali?"
+   },
+   {
+    "who": "Tanushree",
+    "q": "Can I add my Kolkata spends and Ma sees?"
+   },
+   {
+    "who": "Suman",
+    "q": "Internet in estate is weak."
+   },
+   {
+    "who": "Suman",
+    "q": "Cost?"
+   }
+  ],
+  "objections": [
+   "Language",
+   "Connectivity",
+   "Price"
+  ],
+  "need": "low",
+  "need_why": "Manageable.",
+  "verdict": "not now",
+  "verdict_why": "Language and connectivity."
+ },
+ {
+  "id": "B40",
+  "persona": "Nisha (31), Jaipur, single mother after divorce, runs a boutique. One daughter (7). Her mother lives with her.",
+  "family": "Nisha, daughter Anvi (7), mother Pushpa (58)",
+  "current_method": "Nisha's notes app.",
+  "pain": "Ex-husband's maintenance payments; needs records for legal.",
+  "first_reaction": "Nisha: 'Can this be proof of expenses for court? That's what I need.'",
+  "questions": [
+   {
+    "who": "Nisha",
+    "q": "Can I export a statement of child expenses for my lawyer?"
+   },
+   {
+    "who": "Pushpa",
+    "q": "I pay the maid in cash, can I add it?"
+   },
+   {
+    "who": "Nisha",
+    "q": "Is my data safe and private — my ex must not get it."
+   },
+   {
+    "who": "Nisha",
+    "q": "Can I tag maintenance money as contribution?"
+   }
+  ],
+  "objections": [
+   "No export/PDF",
+   "Privacy and security (code)",
+   "Legal credibility"
+  ],
+  "need": "medium",
+  "need_why": "Specific need for records.",
+  "verdict": "try free",
+  "verdict_why": "If export comes."
+ },
+ {
+  "id": "B41",
+  "persona": "Akash (30) and Tanvi (29), Pune, both developers, tech savvy, frugal, FIRE enthusiasts.",
+  "family": "Akash, Tanvi",
+  "current_method": "Detailed spreadsheet + YNAB-style method.",
+  "pain": "None; they enjoy it.",
+  "first_reaction": "Akash: 'No budgets, no goals, no auto import. It's a pretty ledger, not a budgeting tool.'",
+  "questions": [
+   {
+    "who": "Tanvi",
+    "q": "Envelope budgeting — can each category have a monthly amount?"
+   },
+   {
+    "who": "Akash",
+    "q": "CSV import/export?"
+   },
+   {
+    "who": "Akash",
+    "q": "Open source? Self-host?"
+   },
+   {
+    "who": "Tanvi",
+    "q": "Savings rate — can it show income vs spend?"
+   }
+  ],
+  "objections": [
+   "No budgets",
+   "No import/export",
+   "No income tracking",
+   "Closed"
+  ],
+  "need": "low",
+  "need_why": "Better tools already.",
+  "verdict": "no",
+  "verdict_why": "Too basic."
+ },
+ {
+  "id": "B42",
+  "persona": "Sarla (57), Rohtak, homemaker in a farming family; husband Ramphal (60); son Sandeep (32) and daughter-in-law Pooja (28) live with them.",
+  "family": "Sarla, Ramphal, Sandeep, Pooja, grandkids (6, 3)",
+  "current_method": "Crop income yearly; cash for everything; no tracking.",
+  "pain": "Income comes twice a year; monthly model doesn't fit.",
+  "first_reaction": "Sandeep: 'Our money comes at harvest. What is this monthly remaining?'",
+  "questions": [
+   {
+    "who": "Sandeep",
+    "q": "Can it work yearly or by season?"
+   },
+   {
+    "who": "Ramphal",
+    "q": "Haryanvi/Hindi?"
+   },
+   {
+    "who": "Pooja",
+    "q": "Can I put my spends without Maa-ji seeing?"
+   },
+   {
+    "who": "Sandeep",
+    "q": "Will it track fertilizer and tractor diesel too?"
+   }
+  ],
+  "objections": [
+   "Monthly model",
+   "Language",
+   "Privacy across in-laws",
+   "Farm vs home"
+  ],
+  "need": "low",
+  "need_why": "Model mismatch.",
+  "verdict": "no",
+  "verdict_why": "Doesn't fit."
+ },
+ {
+  "id": "B43",
+  "persona": "Varun (39), Kolkata, banker; wife Ishita (37), architect. Two kids. Comfortable. Want to teach kids about money.",
+  "family": "Varun, Ishita, Rishi (12), Meher (9)",
+  "current_method": "Nothing formal.",
+  "pain": "Want financial literacy for kids.",
+  "first_reaction": "Ishita: 'Could the kids use this to learn? That's what would sell me.'",
+  "questions": [
+   {
+    "who": "Ishita",
+    "q": "Can kids have their own pocket-money wallet?"
+   },
+   {
+    "who": "Rishi",
+    "q": "Can I make a wallet for a PS5 and put money in?"
+   },
+   {
+    "who": "Varun",
+    "q": "Can kids join without phones — on the iPad?"
+   },
+   {
+    "who": "Meher",
+    "q": "Can it have stickers or rewards?"
+   }
+  ],
+  "objections": [
+   "No kid mode",
+   "No rewards",
+   "6-member limit fine"
+  ],
+  "need": "medium",
+  "need_why": "Education angle, not money pain.",
+  "verdict": "try free",
+  "verdict_why": "Kids find set-aside wallets fun."
+ },
+ {
+  "id": "B44",
+  "persona": "Prakash (50), Raipur, steel plant worker; wife Sunita (45). Son (20) in engineering college. Tight. Hindi.",
+  "family": "Prakash, Sunita, son Ankit (20, hostel), daughter Pooja (16)",
+  "current_method": "Nothing; Sunita's memory.",
+  "pain": "College fees loan; anxiety.",
+  "first_reaction": "Ankit (on phone): 'Papa, I can set it up, but Mummy won't use English.'",
+  "questions": [
+   {
+    "who": "Sunita",
+    "q": "Hindi?"
+   },
+   {
+    "who": "Prakash",
+    "q": "Loan EMI?"
+   },
+   {
+    "who": "Ankit",
+    "q": "Can I add from hostel?"
+   },
+   {
+    "who": "Prakash",
+    "q": "Free?"
+   }
+  ],
+  "objections": [
+   "Language",
+   "No loans",
+   "Price"
+  ],
+  "need": "medium",
+  "need_why": "Stress but product fit low.",
+  "verdict": "not now",
+  "verdict_why": "Language."
+ },
+ {
+  "id": "B45",
+  "persona": "Rekha (41), Thane, runs home tiffin service; husband Ajay (45), taxi driver. Marathi. Cash & UPI.",
+  "family": "Rekha, Ajay, kids Sai (15), Gauri (12), mother-in-law Shalini (65)",
+  "current_method": "Rekha writes tiffin orders in a book; home spends mixed.",
+  "pain": "Can't tell business profit from home spending.",
+  "first_reaction": "Rekha: 'Can I use one wallet for tiffin money and one for home?'",
+  "questions": [
+   {
+    "who": "Rekha",
+    "q": "Can I track tiffin income and grocery costs separately?"
+   },
+   {
+    "who": "Sai",
+    "q": "I can help Aai — can I add from my phone?"
+   },
+   {
+    "who": "Shalini",
+    "q": "Marathi?"
+   },
+   {
+    "who": "Ajay",
+    "q": "Cost?"
+   }
+  ],
+  "objections": [
+   "No income tracking",
+   "Business mixing",
+   "Language",
+   "Price"
+  ],
+  "need": "medium",
+  "need_why": "Need is business accounting.",
+  "verdict": "not now",
+  "verdict_why": "Not the right tool."
+ },
+ {
+  "id": "B46",
+  "persona": "Kiran (34), Bengaluru, works at a bank; husband Rajat (36), IT; twin toddlers; both sets of grandparents rotate staying to help.",
+  "family": "Kiran, Rajat, twins (2), rotating grandparents (4 people over the year)",
+  "current_method": "Bank app; nothing shared.",
+  "pain": "Grandparents spend their own money on the kids and won't say how much; guilt.",
+  "first_reaction": "Kiran: 'My parents and in-laws keep paying for things secretly. This would show it — if they agree.'",
+  "questions": [
+   {
+    "who": "Kiran",
+    "q": "Can grandparents join for 3 months and then leave, then rejoin?"
+   },
+   {
+    "who": "Rajat",
+    "q": "Can we pay them back — does it show what we owe them?"
+   },
+   {
+    "who": "Kiran's mother",
+    "q": "Do I have to type? I'll just tell you."
+   },
+   {
+    "who": "Kiran",
+    "q": "Twins stuff — can I add 'Baby' category?"
+   }
+  ],
+  "objections": [
+   "Rotating membership",
+   "No reimbursement/settle",
+   "Elders won't type"
+  ],
+  "need": "medium",
+  "need_why": "Specific family dynamic.",
+  "verdict": "try free",
+  "verdict_why": "Worth a try."
+ },
+ {
+  "id": "B47",
+  "persona": "Vandana (60) and Prem (64), Varanasi, retired teachers. Pensions. Son's family lives with them (son 35, daughter-in-law 32, grandchild 5).",
+  "family": "Vandana, Prem, son Rohit, daughter-in-law Shalini, grandson Kabir",
+  "current_method": "Prem's diary; Rohit pays his own bills.",
+  "pain": "Unclear who pays for common things; silent resentment.",
+  "first_reaction": "Prem: 'This could settle who pays for the kitchen — but Rohit may feel insulted.'",
+  "questions": [
+   {
+    "who": "Prem",
+    "q": "Can it show Rohit's share and ours without making it a fight?"
+   },
+   {
+    "who": "Vandana",
+    "q": "Hindi?"
+   },
+   {
+    "who": "Rohit",
+    "q": "Can we see per person contributions per month?"
+   },
+   {
+    "who": "Shalini",
+    "q": "Who sees my shopping?"
+   }
+  ],
+  "objections": [
+   "Family friction",
+   "Language",
+   "Privacy"
+  ],
+  "need": "medium",
+  "need_why": "Resentment is real.",
+  "verdict": "not now",
+  "verdict_why": "Social risk."
+ },
+ {
+  "id": "B48",
+  "persona": "Siddharth (43), Gurugram, consultant; wife Radhika (41), doctor. Teens. Very comfortable; privacy-conscious.",
+  "family": "Siddharth, Radhika, two teens, domestic staff",
+  "current_method": "Nothing; accountant.",
+  "pain": "None.",
+  "first_reaction": "Siddharth: 'A 6-digit code and no login? Anyone who guesses it sees my household spending. No.'",
+  "questions": [
+   {
+    "who": "Siddharth",
+    "q": "How is a 6-digit code secure?"
+   },
+   {
+    "who": "Siddharth",
+    "q": "Where are servers; DPDP Act compliance?"
+   },
+   {
+    "who": "Radhika",
+    "q": "Can I delete all data permanently?"
+   },
+   {
+    "who": "Siddharth",
+    "q": "Who are the founders?"
+   }
+  ],
+  "objections": [
+   "Security of code",
+   "Compliance",
+   "Unknown company"
+  ],
+  "need": "none",
+  "need_why": "No pain.",
+  "verdict": "no",
+  "verdict_why": "Security and no need."
+ },
+ {
+  "id": "B49",
+  "persona": "Usha (36), Kozhikode, husband in Saudi Arabia for 8 years; she runs home with two kids and father-in-law. Malayalam.",
+  "family": "Usha, husband Rajeev (Saudi), kids Arjun (12), Anu (8), father-in-law Krishnan (70)",
+  "current_method": "Notebook; sends photos to Rajeev monthly.",
+  "pain": "Rajeev questions spends; Usha feels judged.",
+  "first_reaction": "Usha: 'If Rajeev sees it himself, no more questions every Friday call.'",
+  "questions": [
+   {
+    "who": "Usha",
+    "q": "Malayalam?"
+   },
+   {
+    "who": "Rajeev",
+    "q": "Works from Saudi?"
+   },
+   {
+    "who": "Usha",
+    "q": "Can I add in bulk at night, not every time?"
+   },
+   {
+    "who": "Krishnan",
+    "q": "My medicines — separate?"
+   },
+   {
+    "who": "Rajeev",
+    "q": "How do I put my monthly transfer?"
+   }
+  ],
+  "objections": [
+   "Language",
+   "Manual entry burden"
+  ],
+  "need": "high",
+  "need_why": "Gulf-remittance household, exact fit.",
+  "verdict": "try free",
+  "verdict_why": "Rajeev keen; Usha needs Malayalam."
+ },
+ {
+  "id": "B50",
+  "persona": "Abhishek (32), Indore, runs a coaching centre; wife Priyanka (30), homemaker. One child. Enthusiastic early adopter; mid income.",
+  "family": "Abhishek, Priyanka, Aadya (3), Abhishek's parents (60, 57)",
+  "current_method": "Nothing; tried Money Manager app for 2 weeks.",
+  "pain": "Impulse spends; no savings.",
+  "first_reaction": "Abhishek: 'Looks clean. But I quit Money Manager in two weeks. Why will this be different?'",
+  "questions": [
+   {
+    "who": "Abhishek",
+    "q": "What makes me continue after two weeks?"
+   },
+   {
+    "who": "Priyanka",
+    "q": "Reminders at night to add spends?"
+   },
+   {
+    "who": "Abhishek",
+    "q": "Will it show me where I'm overspending — like an alert?"
+   },
+   {
+    "who": "Priyanka",
+    "q": "Can I see how much we saved this month?"
+   },
+   {
+    "who": "Abhishek's father",
+    "q": "Hindi?"
+   }
+  ],
+  "objections": [
+   "Habit retention",
+   "No reminders/insights",
+   "Language for parents"
+  ],
+  "need": "medium",
+  "need_why": "Wants savings but motivation fades.",
+  "verdict": "try free",
+  "verdict_why": "Will try; likely to churn without nudges."
+ }
+]
