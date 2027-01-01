@@ -38,9 +38,13 @@ export function BarChart({
           {formatCompactINR(max === 1 ? 0 : max)}
         </span>
         {average > 0 && (
-          <div className="chart-avg" style={{ bottom: pct(average) }} aria-hidden="true">
-            <span className="num">avg {formatCompactINR(average)}</span>
-          </div>
+          <>
+            {/* The label sits in the strip above the bars, so it never covers one. */}
+            <span className="chart-avg-label num" aria-hidden="true">
+              - - avg {formatCompactINR(average)}
+            </span>
+            <div className="chart-avg" style={{ bottom: pct(average) }} aria-hidden="true" />
+          </>
         )}
         <div className="chart-bars" role="group" aria-label={label}>
           {data.map((d) => (
@@ -52,8 +56,8 @@ export function BarChart({
               aria-label={d.description}
               onClick={() => onSelect(d.key)}
             >
-              {d.reserved > 0 && <span className="seg reserved" style={{ height: pct(d.reserved) }} />}
-              {d.everyday > 0 && <span className={`seg everyday ${d.reserved > 0 ? 'under' : ''}`} style={{ height: pct(d.everyday) }} />}
+              {d.reserved > 0 && <span className="bar-seg reserved" style={{ height: pct(d.reserved) }} />}
+              {d.everyday > 0 && <span className={`bar-seg everyday ${d.reserved > 0 ? 'under' : ''}`} style={{ height: pct(d.everyday) }} />}
             </button>
           ))}
         </div>

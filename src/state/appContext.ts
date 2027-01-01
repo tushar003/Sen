@@ -31,6 +31,14 @@ export interface AppActions {
   /** Fetch the latest from the server, e.g. other members' new entries. */
   refresh(): Promise<void>;
   showToast(message: string, action?: ToastAction): void;
+  /** Show the big green tick for a moment, and tell screen readers `message` (e.g. "Saved"). */
+  showSaved(message: string): void;
+}
+
+/** The "saved" tick on screen. `id` changes each time, so a second save replays the animation. */
+export interface SavedTick {
+  id: number;
+  message: string;
 }
 
 /** A button in the toast, e.g. Undo. */
@@ -61,6 +69,7 @@ export interface AppContextValue {
   /** Today in IST. A function so tests can fix the date. */
   today: () => ISODate;
   toast: Toast | null;
+  saved: SavedTick | null;
   actions: AppActions;
 }
 

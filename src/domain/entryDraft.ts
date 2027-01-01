@@ -17,6 +17,8 @@ export interface EntryDraft {
   from: string;
   /** Wallet moved to (move). */
   to: string;
+  /** Where money in goes (contribution): Household, or Cash for money handed over as cash. */
+  into?: 'household' | 'cash';
   by: string;
   date: ISODate;
   note: string;
@@ -57,7 +59,7 @@ export function draftFromEntry(e: Entry, state: AppState): EntryDraft {
     case 'expense':
       return { ...common, cat: e.cat, mode: e.mode, from: e.from };
     case 'contribution':
-      return common;
+      return { ...common, into: e.to === CASH_WALLET ? 'cash' : 'household' };
     case 'move':
       return { ...common, from: e.from, to: e.to };
   }
@@ -83,7 +85,7 @@ export function draftToEntry(
   if (!isISODate(d.date)) return bad('Pick a date.');
   if (d.date > today) return bad('The date can’t be in the future.');
   if (!h.members.some((m) => m.id === d.by)) {
-    return bad(d.kind === 'contribution' ? 'Pick who contributed.' : 'Pick who paid.');
+    return bad(d.kind === 'contribution' ? 'Pick who gave it.' : 'Pick who paid.');
   }
 
   // A closed wallet can't be picked, but an old entry that already used it can still be edited.
@@ -98,16 +100,16 @@ export function draftToEntry(
   switch (d.kind) {
     case 'expense': {
       if (!d.cat || !h.categories.some((c) => c.id === d.cat)) return bad('Pick a category.');
-      if (!walletOk(d.from)) return bad('Pick which wallet paid.');
-      if (d.mode === 'cash' && d.from !== CASH_WALLET) return bad('Cash payments come out of the Cash wallet.');
-      if (d.mode !== 'cash' && d.from === CASH_WALLET) return bad('The Cash wallet only pays in cash.');
+      if (!walletOk(d.from)) return bad('Pick where it was paid from.');
+      if (d.mode === 'cash' && d.from !== CASH_WALLET) return bad('Cash payments come out of Cash in hand.');
+      if (d.mode !== 'cash' && d.from === CASH_WALLET) return bad('Cash in hand only pays in cash.');
       return { ok: true, entry: { ...common, kind: 'expense', cat: d.cat, mode: d.mode, from: d.from } };
     }
     case 'contribution':
-      return { ok: true, entry: { ...common, kind: 'contribution' } };
+      return { ok: true, entry: { ...common, kind: 'contribution', ...(d.into === 'cash' ? { to: CASH_WALLET } : {}) } };
     case 'move': {
       if (!walletOk(d.from)) return bad('Pick where the money comes from.');
-      if (!walletOk(d.to) || d.to === d.from) return bad('Pick a different wallet for the money to go to.');
+      if (!walletOk(d.to) || d.to === d.from) return bad('Pick a different place for the money to go to.');
       const available = availableToMove(state.entries, d.from, d.date, meta.id);
       if (amount > available) {
         const name = walletName(h, d.from);

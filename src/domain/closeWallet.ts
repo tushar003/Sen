@@ -25,7 +25,7 @@ export function closeWalletWithBalance(
     throw new HouseholdError(
       balance > 0
         ? `Pick where the ${formatINR(balance)} left in ${name} should go.`
-        : `${name} is ${formatINR(-balance)} short. Pick which wallet covers it.`,
+        : `${name} is ${formatINR(-balance)} short. Pick where to cover it from.`,
     );
   }
   const draft = {

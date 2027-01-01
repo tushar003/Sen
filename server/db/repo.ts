@@ -118,7 +118,7 @@ function rowToEntry(r: EntryRow): Entry {
   };
   if (r.kind === 'expense') return { ...base, kind: 'expense', cat: r.cat!, mode: r.mode!, from: r.from_wallet! };
   if (r.kind === 'move') return { ...base, kind: 'move', from: r.from_wallet!, to: r.to_wallet! };
-  return { ...base, kind: 'contribution' };
+  return { ...base, kind: 'contribution', ...(r.to_wallet === 'cash' ? { to: 'cash' as const } : {}) };
 }
 
 export async function loadEntries(sql: Sql, householdId: string): Promise<Entry[]> {
@@ -287,7 +287,7 @@ async function writeEntry(sql: Sql, householdId: string, e: Entry): Promise<void
       e.kind === 'expense' ? e.cat : null,
       e.kind === 'expense' ? e.mode : null,
       e.kind === 'contribution' ? null : e.from,
-      e.kind === 'move' ? e.to : null,
+      e.kind === 'move' ? e.to : e.kind === 'contribution' ? (e.to ?? null) : null,
       e.note ?? null,
       e.createdAt,
     ],

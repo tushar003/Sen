@@ -139,7 +139,7 @@ export function openWallets(h: Household): Wallet[] {
 
 function findWallet(h: Household, id: string): Wallet {
   const w = h.wallets.find((x) => x.id === id);
-  if (!w) throw new HouseholdError('That wallet no longer exists.');
+  if (!w) throw new HouseholdError('That pot no longer exists.');
   return w;
 }
 
@@ -149,11 +149,11 @@ const openNames = (h: Household, exceptId?: string) =>
 
 /** Make a reserved wallet, e.g. Travel. */
 export function addWallet(h: Household, rawName: string, makeId: IdMaker = newId): Household {
-  const name = cleanName(rawName, 'Wallet name');
+  const name = cleanName(rawName, 'Pot name');
   if (openWallets(h).filter((w) => w.kind === 'reserved').length >= MAX_OPEN_WALLETS) {
-    throw new HouseholdError(`You can have at most ${MAX_OPEN_WALLETS} wallets besides Household and Cash.`);
+    throw new HouseholdError(`You can have at most ${MAX_OPEN_WALLETS} pots open at once.`);
   }
-  assertUnique(openNames(h), name, 'wallet');
+  assertUnique(openNames(h), name, 'pot');
   return { ...h, wallets: [...h.wallets, { id: makeId(), name, kind: 'reserved', closed: false }] };
 }
 
@@ -161,10 +161,10 @@ export function addWallet(h: Household, rawName: string, makeId: IdMaker = newId
 export function renameWallet(h: Household, id: string, rawName: string): Household {
   const current = findWallet(h, id);
   if (current.kind !== 'reserved') throw new HouseholdError(`${current.name} can’t be renamed.`);
-  if (current.closed) throw new HouseholdError('That wallet is closed.');
-  const name = cleanName(rawName, 'Wallet name');
+  if (current.closed) throw new HouseholdError('That pot is closed.');
+  const name = cleanName(rawName, 'Pot name');
   if (name === current.name) return h;
-  assertUnique(openNames(h, id), name, 'wallet');
+  assertUnique(openNames(h, id), name, 'pot');
   return { ...h, wallets: h.wallets.map((w) => (w.id === id ? { ...w, name } : w)) };
 }
 
@@ -180,6 +180,10 @@ export function closeWallet(h: Household, id: string, balance: number): Househol
   return { ...h, wallets: h.wallets.map((w) => (w.id === id ? { ...w, closed: true } : w)) };
 }
 
+/** What people see for the two fixed wallets; the stored names and ids stay Household and Cash. */
+export const WALLET_DISPLAY_NAME: Readonly<Record<string, string>> = { household: 'Bank & UPI', cash: 'Cash in hand' };
+
+/** A wallet's name as shown: "Bank & UPI", "Cash in hand", or a pot's own name. */
 export function walletName(h: Household, id: string): string {
-  return h.wallets.find((w) => w.id === id)?.name ?? 'Unknown wallet';
+  return WALLET_DISPLAY_NAME[id] ?? h.wallets.find((w) => w.id === id)?.name ?? 'Unknown wallet';
 }

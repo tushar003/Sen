@@ -66,21 +66,21 @@ describe('draftToEntry', () => {
     [{ amount: '10', cat: 'misc', date: '2026-11-21' }, 'The date can’t be in the future.'],
     [{ amount: '10', cat: 'misc', date: '' }, 'Pick a date.'],
     [{ amount: '10', cat: 'misc', by: 'ghost' }, 'Pick who paid.'],
-    [{ amount: '10', kind: 'contribution', by: 'ghost' }, 'Pick who contributed.'],
-    [{ amount: '10', cat: 'misc', from: 'ghost' }, 'Pick which wallet paid.'],
-    [{ amount: '10', cat: 'misc', mode: 'cash', from: 'household' }, 'Cash payments come out of the Cash wallet.'],
-    [{ amount: '10', cat: 'misc', mode: 'upi', from: 'cash' }, 'The Cash wallet only pays in cash.'],
-    [{ amount: '10', cat: 'misc', mode: 'cash', from: 'travel' }, 'Cash payments come out of the Cash wallet.'],
+    [{ amount: '10', kind: 'contribution', by: 'ghost' }, 'Pick who gave it.'],
+    [{ amount: '10', cat: 'misc', from: 'ghost' }, 'Pick where it was paid from.'],
+    [{ amount: '10', cat: 'misc', mode: 'cash', from: 'household' }, 'Cash payments come out of Cash in hand.'],
+    [{ amount: '10', cat: 'misc', mode: 'upi', from: 'cash' }, 'Cash in hand only pays in cash.'],
+    [{ amount: '10', cat: 'misc', mode: 'cash', from: 'travel' }, 'Cash payments come out of Cash in hand.'],
   ])('rejects the expense %p', (over, error) => {
     expect(draftToEntry(draft(over), state, TODAY, meta)).toEqual({ ok: false, error });
   });
 
   test.each<[Partial<EntryDraft>, string]>([
-    [{ amount: '10000.01' }, 'Household only has ₹10,000.00 to move.'],
-    [{ amount: '1', from: 'cash', to: 'household' }, 'Cash has no money to move.'],
-    [{ amount: '1', to: 'household' }, 'Pick a different wallet for the money to go to.'],
+    [{ amount: '10000.01' }, 'Bank & UPI only has ₹10,000.00 to move.'],
+    [{ amount: '1', from: 'cash', to: 'household' }, 'Cash in hand has no money to move.'],
+    [{ amount: '1', to: 'household' }, 'Pick a different place for the money to go to.'],
     [{ amount: '1', from: 'ghost' }, 'Pick where the money comes from.'],
-    [{ amount: '1', date: '2026-10-31' }, 'Household has no money to move.'],
+    [{ amount: '1', date: '2026-10-31' }, 'Bank & UPI has no money to move.'],
   ])('rejects the move %p', (over, error) => {
     expect(draftToEntry(moveDraft(over), state, TODAY, meta)).toEqual({ ok: false, error });
   });
@@ -89,7 +89,7 @@ describe('draftToEntry', () => {
     const closed = { ...household, wallets: household.wallets.map((w) => (w.id === 'travel' ? { ...w, closed: true } : w)) };
     const old: Entry = { id: 'x1', createdAt: 3, kind: 'expense', amount: 500, date: '2026-11-10', by: 'a', cat: 'misc', mode: 'upi', from: 'travel' };
     const s: AppState = { ...state, household: closed, entries: [...funded, old] };
-    expect(draftToEntry(draft({ amount: '10', cat: 'misc', from: 'travel' }), s, TODAY, meta)).toEqual({ ok: false, error: 'Pick which wallet paid.' });
+    expect(draftToEntry(draft({ amount: '10', cat: 'misc', from: 'travel' }), s, TODAY, meta)).toEqual({ ok: false, error: 'Pick where it was paid from.' });
     expect(draftToEntry({ ...draftFromEntry(old, s), amount: '6' }, s, TODAY, { id: 'x1', createdAt: 3 }).ok).toBe(true);
   });
 });

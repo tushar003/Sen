@@ -137,7 +137,7 @@ describe('wallets', () => {
 
   test('names are unique among open wallets, ignoring case', () => {
     const withTravel = addWallet(h, 'Travel', () => 'w1');
-    expect(() => addWallet(withTravel, 'travel')).toThrow('There is already a wallet called “travel”.');
+    expect(() => addWallet(withTravel, 'travel')).toThrow('There is already a pot called “travel”.');
     expect(() => addWallet(h, 'cash')).toThrow(HouseholdError);
     // A closed wallet's name can be used again.
     const closed = closeWallet(withTravel, 'w1', 0);
@@ -170,6 +170,6 @@ describe('wallets', () => {
     const closed = closeWallet(withTravel, 'w1', 0);
     expect(closed.wallets[2].closed).toBe(true);
     expect(openWallets(closed).map((w) => w.id)).toEqual(['household', 'cash']);
-    expect(() => renameWallet(closed, 'w1', 'X')).toThrow('That wallet is closed.');
+    expect(() => renameWallet(closed, 'w1', 'X')).toThrow('That pot is closed.');
   });
 });

@@ -10,7 +10,7 @@ async function addExpense(page: Page, rupees: string, category: string, note: st
   await page.getByRole('button', { name: category, exact: true }).click();
   await page.getByLabel('Note (optional)').fill(note);
   await page.getByRole('button', { name: 'Save expense' }).click();
-  await expect(page.getByText(/Saved in/)).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Listo! Entry saved');
 }
 
 test('two phones share a household: create, join with the code, see each other’s spending', async ({ browser }) => {

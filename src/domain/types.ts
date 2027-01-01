@@ -70,9 +70,14 @@ export interface Expense extends EntryBase {
   from: string;
 }
 
-/** A member putting money into the Household wallet. Money only enters Sen this way. */
+/**
+ * Money in: a member putting money into the Household wallet, or straight into
+ * Cash (`to: 'cash'`, e.g. cash handed over from the shop). Money only enters Sen this way.
+ */
 export interface Contribution extends EntryBase {
   kind: 'contribution';
+  /** Absent means Household. */
+  to?: typeof CASH_WALLET;
 }
 
 /**

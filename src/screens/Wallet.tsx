@@ -22,7 +22,7 @@ export function NewWallet() {
     setBusy(true);
     try {
       const id = await actions.addWallet(name);
-      actions.showToast(`${name.trim()} made. Move money in to set it aside.`);
+      actions.showToast(`${name.trim()} made. Put money in to keep it aside.`);
       navigate(`/wallet/${encodeURIComponent(id)}`, { replace: true });
     } catch (e) {
       setError(formMessage(e) ?? '');
@@ -32,19 +32,16 @@ export function NewWallet() {
 
   return (
     <form className="sheet" onSubmit={submit} noValidate>
-      <title>New wallet · Sen</title>
+      <title>Keep money aside · Sen</title>
       <div className="row between">
         <button type="button" className="link" style={{ paddingLeft: 0 }} onClick={() => navigate('/', { replace: true })}>
           Cancel
         </button>
-        <b style={{ fontSize: 17 }}>New wallet</b>
+        <b style={{ fontSize: 18 }}>Keep money aside</b>
         <span style={{ width: 60 }} />
       </div>
-      <p className="muted">
-        A wallet keeps money aside from daily spending, like Travel or Savings. Money moved into it no longer counts as remaining
-        for the month.
-      </p>
-      <input className="in" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Travel" aria-label="Wallet name" autoFocus maxLength={40} />
+      <p className="muted">For Diwali, a trip or school fees. Money you keep aside isn’t counted in “Left to spend”.</p>
+      <input className="in" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Diwali" aria-label="Pot name" autoFocus maxLength={40} />
       {error && (
         <p className="err" role="alert">
           {error}
@@ -52,7 +49,7 @@ export function NewWallet() {
       )}
       <div className="grow" />
       <button className="btn" type="submit" disabled={busy}>
-        {busy ? 'Making…' : 'Make wallet'}
+        {busy ? 'Making…' : 'Make pot'}
       </button>
     </form>
   );
@@ -123,31 +120,40 @@ export function WalletScreen() {
 
   return (
     <main className="page">
-      <title>{`${wallet.name} · Sen`}</title>
+      <title>{`${walletName(h, wallet.id)} · Sen`}</title>
       <div className="row between">
         <Link to="/" className="icon" aria-label="Back">
           <BackIcon />
         </Link>
-        <h1 style={{ fontSize: 22 }}>{wallet.name}</h1>
+        <h1 style={{ fontSize: 22 }}>{walletName(h, wallet.id)}</h1>
         <span style={{ width: 44 }} />
       </div>
 
-      <section className="card" aria-label={`${wallet.name} balance`}>
-        <div className="lbl">{wallet.closed ? 'Closed' : 'Balance'}</div>
-        <div className={`big num ${balance < 0 ? 'neg' : ''}`}>{formatINR(balance)}</div>
-        {balance < 0 && <p className="muted small">Below zero: more was spent from {wallet.name} than was put in.</p>}
+      <section className="card" aria-label={`${walletName(h, wallet.id)} balance`}>
+        <div className="lbl">{wallet.closed ? 'Closed' : reserved ? 'In this pot' : 'Now'}</div>
+        <div className="big num">{formatINR(balance)}</div>
+        {balance < 0 && reserved && (
+          <p className="muted small">
+            {wallet.name} is short by {formatINR(-balance)}. Put money in or take it from Bank &amp; UPI.
+          </p>
+        )}
+        {balance < 0 && wallet.id === 'cash' && (
+          <p className="muted small">
+            Cash in hand is short by {formatINR(-balance)}. <Link to="/add?kind=contribution&into=cash">Add it as money in (cash).</Link>
+          </p>
+        )}
         {!wallet.closed && (
           <div className="chips-wrap">
-            {wallet.kind === 'household' && (
-              <Link to="/add?kind=contribution" className="chip strong">
-                + Contribute
+            {(wallet.kind === 'household' || wallet.kind === 'cash') && (
+              <Link to={wallet.kind === 'cash' ? '/add?kind=contribution&into=cash' : '/add?kind=contribution'} className="chip strong">
+                + Money in
               </Link>
             )}
             <Link to={`/add?kind=move&to=${enc}`} className="chip strong">
-              Move money in
+              Put money in
             </Link>
             <Link to={`/add?kind=move&from=${enc}`} className="chip strong">
-              Move money out
+              Take money out
             </Link>
           </div>
         )}
@@ -155,14 +161,14 @@ export function WalletScreen() {
 
       <section className="card" aria-label={`${monthLabel(month)} so far`}>
         <b>{monthLabel(month)} so far</b>
-        {line('Carried over', m.opening)}
-        {line('Contributed', m.contributed, '+')}
-        {m.movedIn.map((t) => line(`From ${walletName(h, t.id)}`, t.total, '+'))}
+        {line('Start of month', m.opening)}
+        {line('Money in', m.contributed, '+')}
+        {m.movedIn.map((t) => line(`Moved from ${walletName(h, t.id)}`, t.total, '+'))}
         {line('Spent', m.spent, '−')}
-        {m.movedOut.map((t) => line(`To ${walletName(h, t.id)}`, t.total, '−'))}
+        {m.movedOut.map((t) => line(`Moved to ${walletName(h, t.id)}`, t.total, '−'))}
         <div className="row between" style={{ borderTop: '1px solid var(--line)', paddingTop: 8 }}>
           <b>Now</b>
-          <b className={`num ${m.closing < 0 ? 'neg' : ''}`}>{formatINR(m.closing)}</b>
+          <b className="num">{formatINR(m.closing)}</b>
         </div>
       </section>
 
@@ -176,14 +182,14 @@ export function WalletScreen() {
         <>
           {renaming ? (
             <form className="row" onSubmit={rename}>
-              <input className="in compact grow" value={renameText} onChange={(e) => setRenameText(e.target.value)} aria-label="New wallet name" autoFocus maxLength={40} />
+              <input className="in compact grow" value={renameText} onChange={(e) => setRenameText(e.target.value)} aria-label="New pot name" autoFocus maxLength={40} />
               <button className="btn sm" type="submit" disabled={busy}>
                 Save
               </button>
             </form>
           ) : (
             <button type="button" className="btn alt" onClick={() => setRenaming(true)}>
-              Rename wallet
+              Rename pot
             </button>
           )}
 
@@ -203,7 +209,7 @@ export function WalletScreen() {
                     {others.map((w) => (
                       <label className="lrow" key={w.id}>
                         <input type="radio" name="close-to" checked={closeTo === w.id} onChange={() => setCloseTo(w.id)} />
-                        <span className="grow">{w.name}</span>
+                        <span className="grow">{walletName(h, w.id)}</span>
                       </label>
                     ))}
                   </div>
@@ -214,13 +220,13 @@ export function WalletScreen() {
                   Keep it
                 </button>
                 <button type="button" className="btn sm danger grow" disabled={busy} onClick={() => void close()}>
-                  Close wallet
+                  Close pot
                 </button>
               </div>
             </div>
           ) : (
             <button type="button" className="btn alt danger-text" onClick={() => setClosing(true)}>
-              Close wallet
+              Close pot
             </button>
           )}
         </>

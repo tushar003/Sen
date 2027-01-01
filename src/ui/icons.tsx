@@ -33,3 +33,6 @@ export const PeopleIcon = () => (
     <path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.8c1.6.8 2.6 2.6 3 5.2" />
   </svg>
 );
+export const HistoryIcon = () => (
+  <svg width="24" height="24" strokeWidth="2" {...base}><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
+);

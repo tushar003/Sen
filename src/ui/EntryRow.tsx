@@ -4,7 +4,7 @@ import { dateLabel } from '../domain/dates';
 import { isEveryday } from '../domain/ledger';
 import { formatINR } from '../domain/money';
 import type { Entry, Household, ISODate } from '../domain/types';
-import { categoryName, MODE_LABEL, memberName, moveTitle, walletName } from './helpers';
+import { categoryIcon, categoryName, MODE_LABEL, memberName, moveTitle, walletName } from './helpers';
 
 /** How far left a row must be dragged to delete it, in pixels. */
 export const SWIPE_DELETE_AT = 96;
@@ -14,7 +14,7 @@ function describe(e: Entry, h: Household) {
     const cat = categoryName(h, e.cat);
     const wallet = isEveryday(e.from) ? '' : ` · from ${walletName(h, e.from)}`;
     return {
-      avatar: cat.charAt(0),
+      avatar: categoryIcon(cat),
       avatarClass: '',
       title: e.note || cat,
       detail: `${e.note ? `${cat} · ` : ''}${memberName(h, e.by)} · ${MODE_LABEL[e.mode]}${wallet}`,
@@ -24,19 +24,20 @@ function describe(e: Entry, h: Household) {
   }
   if (e.kind === 'contribution') {
     return {
-      avatar: '+',
+      avatar: '₹',
       avatarClass: 'in',
-      title: e.note || 'Contribution',
-      detail: `${memberName(h, e.by)} · into Household`,
+      title: `Money in · ${memberName(h, e.by)}`,
+      detail: `${e.note ? `${e.note} · ` : ''}${e.to === 'cash' ? 'as cash' : 'into Bank & UPI'}`,
       amount: `+${formatINR(e.amount)}`,
       amountClass: 'in-cash',
     };
   }
+  const title = moveTitle(h, e.from, e.to);
   return {
-    avatar: '⇄',
+    avatar: title === 'Got cash' || title === 'Put cash back' ? '💵' : '🎯',
     avatarClass: 'tr',
-    title: moveTitle(h, e.from, e.to),
-    detail: `${e.note ? `${e.note} · ` : ''}${memberName(h, e.by)} · not spending`,
+    title: `${title} · ${memberName(h, e.by)}`,
+    detail: `${e.note ? `${e.note} · ` : ''}not spending`,
     amount: formatINR(e.amount),
     amountClass: 'not-spend',
   };
@@ -150,7 +151,7 @@ export function EntryRow({
           {d.avatar}
         </span>
         <span className="grow">
-          <span className="t1" style={{ display: 'block' }}>{d.title}</span>
+          <span className="t1">{d.title}</span>
           <span className="t2" style={{ display: 'block' }}>{d.detail}</span>
         </span>
         <span className="amt num">

@@ -1,6 +1,6 @@
 import { draftFromEntry, draftToEntry } from './entryDraft';
 import { MAX_PAISE } from './money';
-import { PAYMENT_MODES, type AppState, type Entry, type Household, type ISODate, type PaymentMode } from './types';
+import { CASH_WALLET, PAYMENT_MODES, type AppState, type Entry, type Household, type ISODate, type PaymentMode } from './types';
 
 export const MAX_NOTE_LENGTH = 200;
 
@@ -42,12 +42,13 @@ export function validateEntry(
   if (e.kind === 'expense') {
     if (!isString(e.cat)) return bad('Pick a category.');
     if (!isString(e.mode) || !(PAYMENT_MODES as readonly string[]).includes(e.mode)) return bad('Pick how it was paid.');
-    if (!isString(e.from)) return bad('Pick which wallet paid.');
+    if (!isString(e.from)) return bad('Pick where it was paid from.');
     shaped = { ...base, kind: 'expense', cat: e.cat, mode: e.mode as PaymentMode, from: e.from };
   } else if (e.kind === 'contribution') {
-    shaped = { ...base, kind: 'contribution' };
+    if (e.to !== undefined && e.to !== CASH_WALLET) return bad('Money in goes to Bank & UPI or Cash.');
+    shaped = { ...base, kind: 'contribution', ...(e.to === CASH_WALLET ? { to: CASH_WALLET } : {}) };
   } else if (e.kind === 'move') {
-    if (!isString(e.from) || !isString(e.to)) return bad('Pick the wallets the money moves between.');
+    if (!isString(e.from) || !isString(e.to)) return bad('Pick where the money moves from and to.');
     shaped = { ...base, kind: 'move', from: e.from, to: e.to };
   } else {
     return bad('Unknown kind of entry.');

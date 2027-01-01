@@ -189,8 +189,8 @@ describe('entries', () => {
     ['a bad date', { date: '2026-02-30' }, 'Pick a date.'],
     ['an unknown kind', { kind: 'refund' }, 'Unknown kind'],
     ['an old card bill payment', { kind: 'transfer', tkind: 'card' }, 'Unknown kind'],
-    ['a cash expense from Household', { mode: 'cash' }, 'Cash payments come out of the Cash wallet.'],
-    ['an unknown wallet', { from: 'nope' }, 'Pick which wallet paid.'],
+    ['a cash expense from Household', { mode: 'cash' }, 'Cash payments come out of Cash in hand.'],
+    ['an unknown wallet', { from: 'nope' }, 'Pick where it was paid from.'],
     ['a long note', { note: 'x'.repeat(201) }, 'too long'],
   ])('refuses %s', async (_name, over, message) => {
     const { token, snapshot } = await create();
@@ -223,13 +223,43 @@ describe('entries', () => {
     ).rejects.toThrow(/unique/i);
   });
 
+  test('v2: money in as cash round-trips; the database accepts to_wallet cash and refuses household or a pot', async () => {
+    const { token, snapshot } = await create();
+    const d = await device(token);
+    const me = snapshot.me;
+    await repo.saveEntry(sql, d, { ...contribution('mc', 200000, me), to: 'cash' } as Entry, TODAY);
+    await repo.saveEntry(sql, d, contribution('mh', 500000, me), TODAY);
+    const entries = (await repo.loadSnapshot(sql, d)).entries;
+    expect(entries.find((e) => e.id === 'mc')).toEqual({ id: 'mc', kind: 'contribution', date: '2026-11-01', amount: 200000, by: me, to: 'cash', createdAt: 1 });
+    expect(entries.find((e) => e.id === 'mh')).not.toHaveProperty('to');
+    expect(walletBalance(entries, 'cash')).toBe(200000);
+    expect(walletBalance(entries, 'household')).toBe(500000);
+    // The app refuses money in to anywhere but Household or Cash.
+    await expect(repo.saveEntry(sql, d, { ...contribution('bad', 100, me), to: 'household' } as unknown as Entry, TODAY)).rejects.toThrow(
+      'Money in goes to Bank & UPI or Cash.',
+    );
+    // And so does the database, without the app's checks.
+    await repo.addWallet(sql, d, 'Travel', () => 'w-travel');
+    const walletId = 'w-travel';
+    const [{ id }] = await sql.query<{ id: string }>('SELECT id FROM households');
+    const insert = (to: string) =>
+      sql.query(
+        `INSERT INTO entries (household_id, id, kind, date, amount_paise, by_member, cat, mode, from_wallet, to_wallet, created_at)
+         VALUES ($1, $2, 'contribution', '2026-11-01', 100, $3, NULL, NULL, NULL, $4, 1)`,
+        [id, `x-${to}`, me, to],
+      );
+    await expect(insert('cash')).resolves.toBeDefined();
+    await expect(insert('household')).rejects.toThrow(/check/i);
+    await expect(insert(walletId)).rejects.toThrow(/check/i);
+  });
+
   test('a move can’t spend money its wallet doesn’t have; an expense can', async () => {
     const { token, snapshot } = await create();
     const d = await device(token);
     const me = snapshot.me;
     await repo.saveEntry(sql, d, contribution('c1', 10000_00, me), TODAY);
     await expect(repo.saveEntry(sql, d, move('m1', 10000_01, me, 'household', 'cash'), TODAY)).rejects.toThrow(
-      'Household only has ₹10,000.00 to move.',
+      'Bank & UPI only has ₹10,000.00 to move.',
     );
     await repo.saveEntry(sql, d, move('m1', 10000_00, me, 'household', 'cash'), TODAY);
     await repo.saveEntry(sql, d, expense({ id: 'x1', amount: 500_00 }, snapshot.household.categories[0].id, me), TODAY);
@@ -298,7 +328,7 @@ describe('wallets', () => {
     expect(h.wallets[2]).toEqual({ id: 'w1', name: 'Travel', kind: 'reserved', closed: false });
     h = await repo.renameWallet(sql, d, 'w1', 'Goa trip');
     expect(h.wallets[2].name).toBe('Goa trip');
-    await expect(repo.addWallet(sql, d, 'goa TRIP')).rejects.toThrow('already a wallet');
+    await expect(repo.addWallet(sql, d, 'goa TRIP')).rejects.toThrow('already a pot');
     await expect(repo.renameWallet(sql, d, 'cash', 'Purse')).rejects.toThrow('Cash can’t be renamed.');
   });
 
@@ -342,7 +372,7 @@ describe('wallets', () => {
     await repo.closeWallet(sql, d, 'w1', null, TODAY);
     await expect(
       repo.saveEntry(sql, d, expense({ from: 'w1' }, snapshot.household.categories[0].id, snapshot.me), TODAY),
-    ).rejects.toThrow('Pick which wallet paid.');
+    ).rejects.toThrow('Pick where it was paid from.');
   });
 });
 

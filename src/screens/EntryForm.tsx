@@ -1,24 +1,40 @@
-import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { useRef, useState, type FormEvent } from 'react';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
+import { addDays } from '../domain/dates';
 import { draftFromEntry, draftToEntry, newDraft, walletForMode, type EntryDraft, type EntryKind } from '../domain/entryDraft';
+import { isEveryday } from '../domain/ledger';
 import { newId, openWallets, visibleCategories } from '../domain/household';
-import { availableToMove } from '../domain/ledger';
+import { availableToMove, walletBalance } from '../domain/ledger';
 import { formatINR, parsePaise, sanitizeAmountInput } from '../domain/money';
 import { CASH_WALLET, HOUSEHOLD_WALLET, type AppState, type PaymentMode } from '../domain/types';
 import { MAX_NOTE_LENGTH } from '../domain/validate';
 import { formMessage, useHousehold } from '../state/appContext';
-import { MODE_LABEL, moveTitle, walletName } from '../ui/helpers';
+import { categoryIcon, MODE_LABEL, moveTitle, shortDate, walletName } from '../ui/helpers';
+import { CloseIcon } from '../ui/icons';
 import { Segmented } from '../ui/Segmented';
 
-const KIND_OPTIONS = [['expense', 'Expense'], ['contribution', 'Contribute'], ['move', 'Move']] as const;
+const KIND_OPTIONS = [['expense', 'Spent'], ['contribution', 'Money in'], ['move', 'Move']] as const;
 const MODE_OPTIONS = (['upi', 'card', 'bank', 'cash'] as const).map((m) => [m, MODE_LABEL[m]] as const);
+const INTO_OPTIONS = [['household', 'Bank & UPI'], ['cash', 'Cash']] as const;
 
 /** The other end of a move when only one end is known: Household, or Cash when leaving Household. */
 const otherEnd = (wallet: string) => (wallet === HOUSEHOLD_WALLET ? CASH_WALLET : HOUSEHOLD_WALLET);
 
+type Preset = 'got' | 'back' | 'keep' | 'take' | 'other';
+
+/** Which Move tile a pair of wallets is. */
+function presetOf(from: string, to: string): Preset {
+  if (from === HOUSEHOLD_WALLET && to === CASH_WALLET) return 'got';
+  if (from === CASH_WALLET && to === HOUSEHOLD_WALLET) return 'back';
+  if (from === HOUSEHOLD_WALLET && !isEveryday(to)) return 'keep';
+  if (!isEveryday(from) && to === HOUSEHOLD_WALLET) return 'take';
+  return 'other';
+}
+
 /**
- * How /add?kind=… opens: an expense (default), a contribution, or a move. ATM
- * and deposit are moves between Household and Cash; `from` and `to` pick any pair.
+ * How /add?kind=… opens: a spend (default), money in (`into=cash` for cash),
+ * or a move. ATM and deposit are the Got cash / Put cash back moves; `from` and
+ * `to` pick any pair. `again=<id>` copies an entry, dated today.
  */
 function initialFromParams(state: AppState, today: string, params: URLSearchParams): EntryDraft {
   const open = new Set(openWallets(state.household).map((w) => w.id));
@@ -26,9 +42,18 @@ function initialFromParams(state: AppState, today: string, params: URLSearchPara
     const v = params.get(name);
     return v !== null && open.has(v) ? v : null;
   };
+  const again = params.get('again');
+  const source = again ? state.entries.find((e) => e.id === again) : undefined;
+  if (source) {
+    const d = draftFromEntry(source, state);
+    // A wallet closed since then can't be used again; fall back to the everyday one.
+    const from = open.has(d.from) ? d.from : walletForMode(d.mode);
+    const to = open.has(d.to) && d.to !== from ? d.to : otherEnd(from);
+    return { ...d, date: today, from, to };
+  }
   switch (params.get('kind')) {
     case 'contribution':
-      return newDraft(state, today, 'contribution');
+      return { ...newDraft(state, today, 'contribution'), into: params.get('into') === 'cash' ? 'cash' : 'household' };
     case 'atm':
       return newDraft(state, today, 'move', { from: HOUSEHOLD_WALLET, to: CASH_WALLET });
     case 'deposit':
@@ -43,7 +68,7 @@ function initialFromParams(state: AppState, today: string, params: URLSearchPara
   }
 }
 
-/** Add a new entry (/add, /add?kind=atm …) or edit one (/entry/:id). */
+/** Add a new entry (/add, /add?kind=atm …) or change one (/entry/:id). */
 export function EntryForm() {
   const { state, today, actions } = useHousehold();
   const { id } = useParams();
@@ -80,34 +105,47 @@ function EntryFormInner({
   const [error, setError] = useState('');
   const [addingCat, setAddingCat] = useState(false);
   const [newCat, setNewCat] = useState('');
+  const [choosingFrom, setChoosingFrom] = useState(!isEveryday(initial.from) && initial.kind === 'expense');
+  const [pickingDate, setPickingDate] = useState(false);
+  const [otherMove, setOtherMove] = useState(initial.kind === 'move' && presetOf(initial.from, initial.to) === 'other');
   // While a save or delete is on its way to the server.
   const [busy, setBusy] = useState(false);
-  // When the form opened, for the "Saved in X s" message. Captured once.
-  const [openedAt] = useState(() => Date.now());
+  const amountRef = useRef<HTMLInputElement>(null);
   const h = state.household;
   const members = h.members.map((m) => [m.id, m.name] as const);
+  const yesterday = addDays(today, -1);
 
   // Open wallets, plus a closed one this entry already used (so an old entry stays editable).
   const used = new Set(editing ? [initial.from, initial.kind === 'move' ? initial.to : ''] : []);
   const pickable = h.wallets.filter((w) => !w.closed || used.has(w.id));
+  const pots = pickable.filter((w) => !isEveryday(w.id));
 
   const set = (patch: Partial<EntryDraft>) => {
     setD((prev) => ({ ...prev, ...patch }));
     setError('');
   };
 
-  /** Switching kind keeps the amount, date and note. An expense goes back to its payment mode's wallet. */
+  /** Switching kind keeps the amount, date and note. A spend goes back to its payment mode's wallet. */
   const setKind = (kind: EntryKind) => {
     if (kind === d.kind) return;
     if (kind === 'move') set({ kind, from: HOUSEHOLD_WALLET, to: CASH_WALLET });
     else if (kind === 'expense') set({ kind, from: walletForMode(d.mode) });
-    else set({ kind });
+    else set({ kind, into: d.into ?? 'household' });
   };
 
-  /** Cash always comes out of the Cash wallet; switching away from cash goes back to Household. */
+  /** Cash always comes out of Cash in hand; switching away from cash goes back to Bank & UPI. */
   const setMode = (mode: PaymentMode) => {
     if (mode === 'cash') set({ mode, from: CASH_WALLET });
     else set({ mode, from: d.from === CASH_WALLET ? HOUSEHOLD_WALLET : d.from });
+  };
+
+  const choosePreset = (p: Preset) => {
+    setOtherMove(p === 'other');
+    const pot = pots.find((w) => !w.closed)?.id;
+    if (p === 'got') set({ from: HOUSEHOLD_WALLET, to: CASH_WALLET });
+    else if (p === 'back') set({ from: CASH_WALLET, to: HOUSEHOLD_WALLET });
+    else if (p === 'keep' && pot) set({ from: HOUSEHOLD_WALLET, to: isEveryday(d.to) ? pot : d.to });
+    else if (p === 'take' && pot) set({ from: isEveryday(d.from) ? pot : d.from, to: HOUSEHOLD_WALLET });
   };
 
   const close = () => navigate('/', { replace: true });
@@ -125,8 +163,7 @@ function EntryFormInner({
     }
   };
 
-  const save = (ev: FormEvent) => {
-    ev.preventDefault();
+  const submit = (another: boolean) => {
     const result = draftToEntry(d, state, today, editing ?? { id: newId(), createdAt: Date.now() });
     if (!result.ok) {
       setError(result.error);
@@ -134,9 +171,21 @@ function EntryFormInner({
     }
     void run(async () => {
       await actions.saveEntry(result.entry);
-      actions.showToast(editing ? 'Entry updated' : `Saved in ${((Date.now() - openedAt) / 1000).toFixed(1)} s`);
-      close();
+      actions.showSaved(editing ? 'Listo! Entry updated' : 'Listo! Entry saved');
+      if (another) {
+        // Keep the kind, date, payer and wallets; start the next one empty.
+        setD((prev) => ({ ...prev, amount: '', cat: null, note: '' }));
+        setBusy(false);
+        amountRef.current?.focus();
+      } else {
+        close();
+      }
     });
+  };
+
+  const save = (ev: FormEvent) => {
+    ev.preventDefault();
+    submit(false);
   };
 
   /** Delete straight away; the toast offers Undo instead of asking first. */
@@ -161,54 +210,85 @@ function EntryFormInner({
   const current = d.cat ? h.categories.find((c) => c.id === d.cat) : undefined;
   if (current?.hidden) categories.push(current); // editing an entry whose category was hidden later
 
-  // UPI, card and bank come out of Household or a reserved wallet; cash only out of Cash.
-  const expenseWallets = pickable.filter((w) => w.id !== CASH_WALLET).map((w) => [w.id, w.name] as const);
-  const walletOptions = pickable.map((w) => [w.id, w.name] as const);
+  // UPI, card and bank come out of Bank & UPI or a pot; cash only out of Cash in hand.
+  const expenseWallets = pickable.filter((w) => w.id !== CASH_WALLET).map((w) => [w.id, walletName(h, w.id)] as const);
+  const walletOptions = pickable.map((w) => [w.id, walletName(h, w.id)] as const);
+  const potOptions = pots.map((w) => [w.id, w.name] as const);
   const amount = parsePaise(d.amount);
-  const moveName = moveTitle(h, d.from, d.to);
   const moveAvailable = d.kind === 'move' ? availableToMove(state.entries, d.from, d.date || today, editing?.id) : 0;
-  const householdNow = availableToMove(state.entries, HOUSEHOLD_WALLET, today, editing?.id);
+  const cashNow = walletBalance(state.entries, CASH_WALLET, d.date || today, editing?.id);
+  const cashWarning =
+    d.kind === 'expense' && d.mode === 'cash' && ((amount !== null && amount > cashNow) || (!editing && initial.mode === 'cash'));
+  const cashEmptyMove = d.kind === 'move' && d.from === CASH_WALLET && moveAvailable <= 0;
+  const preset = otherMove ? 'other' : presetOf(d.from, d.to);
 
-  let saveLabel: string;
-  if (editing) saveLabel = 'Save changes';
-  else if (d.kind === 'expense') saveLabel = 'Save expense';
-  else if (d.kind === 'contribution') saveLabel = 'Save contribution';
-  else if (moveName === 'ATM withdrawal') saveLabel = 'Save ATM withdrawal';
-  else if (moveName === 'Cash deposit') saveLabel = 'Save cash deposit';
-  else saveLabel = 'Move money';
+  const saveLabel = editing ? 'Save changes' : amount !== null && amount > 0 ? `Save ${formatINR(amount)}` : 'Save';
+  const dateChoice = d.date === today ? 'today' : d.date === yesterday ? 'yesterday' : 'other';
+
+  const tile = (p: Preset, emoji: string, title: string, sub: string, disabled = false) => (
+    <button type="button" className="tile" aria-pressed={preset === p} disabled={disabled} onClick={() => choosePreset(p)}>
+      <span className="tile-emoji" aria-hidden="true">
+        {emoji}
+      </span>
+      <span className="grow">
+        <b>{title}</b>
+        <span className="tile-sub">{sub}</span>
+      </span>
+    </button>
+  );
 
   return (
     <form className="sheet" onSubmit={save} noValidate>
-      <title>{editing ? 'Edit entry · Sen' : 'Add entry · Sen'}</title>
+      <title>{editing ? 'Change entry · Sen' : 'Add · Sen'}</title>
       <div className="row between">
-        <button type="button" className="link" style={{ paddingLeft: 0 }} onClick={close}>
-          Cancel
+        <button type="button" className="icon" style={{ marginLeft: -10 }} aria-label="Close" onClick={close}>
+          <CloseIcon />
         </button>
-        <b style={{ fontSize: 17 }}>{editing ? 'Edit entry' : 'New entry'}</b>
+        {editing ? <b style={{ fontSize: 18 }}>Change entry</b> : <span />}
         {editing ? (
           <button type="button" className="link danger" style={{ paddingRight: 0 }} disabled={busy} onClick={() => remove()}>
             Delete
           </button>
         ) : (
-          <span style={{ width: 60 }} />
+          <span style={{ width: 44 }} />
         )}
       </div>
-
-      <Segmented label="Kind of entry" options={KIND_OPTIONS} value={d.kind} onChange={setKind} />
 
       <label className="amtbox">
         <span aria-hidden="true">₹</span>
         <input
+          ref={amountRef}
           inputMode="decimal"
           autoComplete="off"
           placeholder="0"
           value={d.amount}
           onChange={(e) => set({ amount: sanitizeAmountInput(e.target.value) })}
           aria-label="Amount in rupees"
+          style={{ width: `${Math.max(1, d.amount.length) + 0.5}ch` }}
           enterKeyHint="done"
           autoFocus={!editing}
         />
       </label>
+
+      <Segmented label="Kind of entry" options={KIND_OPTIONS} value={d.kind} onChange={setKind} />
+
+      <div className="field-row">
+        <span className="lbl">When</span>
+        <div className="chips" role="group" aria-label="When">
+          <button type="button" className="chip" aria-pressed={dateChoice === 'today'} onClick={() => { set({ date: today }); setPickingDate(false); }}>
+            Today
+          </button>
+          <button type="button" className="chip" aria-pressed={dateChoice === 'yesterday'} onClick={() => { set({ date: yesterday }); setPickingDate(false); }}>
+            Yesterday
+          </button>
+          <button type="button" className="chip" aria-pressed={dateChoice === 'other'} onClick={() => setPickingDate(true)}>
+            {dateChoice === 'other' ? shortDate(d.date) : 'Pick date…'}
+          </button>
+        </div>
+      </div>
+      {(pickingDate || dateChoice === 'other') && (
+        <input className="in compact" type="date" value={d.date} max={today} onChange={(e) => set({ date: e.target.value })} aria-label="Date" />
+      )}
 
       {d.kind === 'expense' && (
         <>
@@ -222,24 +302,49 @@ function EntryFormInner({
           )}
           <div className="cats" role="group" aria-label="Category">
             {categories.map((c) => (
-              <button type="button" key={c.id} aria-pressed={c.id === d.cat} onClick={() => set({ cat: c.id })}>
-                {c.name}
+              <button type="button" key={c.id} aria-pressed={c.id === d.cat} aria-label={c.name} onClick={() => set({ cat: c.id })}>
+                <span className="cat-emoji" aria-hidden="true">
+                  {categoryIcon(c.name)}
+                </span>
+                <span className="cat-name" aria-hidden="true">
+                  {c.name}
+                </span>
               </button>
             ))}
             <button type="button" className="new" aria-pressed={addingCat} onClick={() => setAddingCat(!addingCat)}>
               + New
             </button>
           </div>
-          <Segmented label="Payment mode" options={MODE_OPTIONS} value={d.mode} onChange={setMode} />
-          <div className="labelled-row">
-            <span className="lbl">From</span>
-            {d.mode === 'cash' ? (
-              <span className="muted small">Cash wallet (cash is always paid from Cash)</span>
-            ) : (
-              <Segmented label="From wallet" variant="chips" options={expenseWallets} value={d.from} onChange={(from) => set({ from })} />
-            )}
+          <div className="field-row inline">
+            <span className="lbl">Paid with</span>
+            <Segmented label="Paid with" options={MODE_OPTIONS} value={d.mode} onChange={setMode} />
           </div>
-          <div className="labelled-row">
+          {d.mode === 'card' && <p className="hint">Counts on the day you swipe. Don’t add the card bill.</p>}
+          {cashWarning && (
+            <div className="note grey">
+              {cashNow < 0
+                ? `Cash in hand is short by ${formatINR(-cashNow)}. You can add it as money in (cash).`
+                : `Cash in hand shows ${formatINR(cashNow)}. That’s fine. You can add the cash you got later.`}
+            </div>
+          )}
+          {d.mode !== 'cash' && pots.length > 0 && (
+            <div className="field-row">
+              {choosingFrom ? (
+                <>
+                  <span className="lbl">Pay from</span>
+                  <Segmented label="Pay from" variant="chips" options={expenseWallets} value={d.from} onChange={(from) => set({ from })} />
+                </>
+              ) : (
+                <p className="small row" style={{ gap: 4 }}>
+                  Paying from {walletName(h, d.from)} ·
+                  <button type="button" className="link" style={{ paddingLeft: 2 }} onClick={() => setChoosingFrom(true)}>
+                    change
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
+          <div className="field-row inline">
             <span className="lbl">Paid by</span>
             <Segmented label="Paid by" variant="chips" options={members} value={d.by} onChange={(by) => set({ by })} />
           </div>
@@ -248,52 +353,83 @@ function EntryFormInner({
 
       {d.kind === 'contribution' && (
         <>
-          <div className="lbl">Who is putting money in?</div>
-          <Segmented label="Who contributed" options={members} value={d.by} onChange={(by) => set({ by })} />
-          <div className="note">Goes into Household, on top of the {formatINR(householdNow)} already there. Not counted as spending.</div>
+          <div className="field-row inline">
+            <span className="lbl">Who gave it?</span>
+            <Segmented label="Who gave it" variant="chips" options={members} value={d.by} onChange={(by) => set({ by })} />
+          </div>
+          <div className="field-row inline">
+            <span className="lbl">Came as</span>
+            <Segmented label="Came as" variant="chips" options={INTO_OPTIONS} value={d.into ?? 'household'} onChange={(into) => set({ into })} />
+          </div>
         </>
       )}
 
       {d.kind === 'move' && (
         <>
-          <div className="labelled-row">
-            <span className="lbl">From</span>
-            <Segmented
-              label="Move from"
-              variant="chips"
-              options={walletOptions}
-              value={d.from}
-              onChange={(from) => set({ from, to: from === d.to ? otherEnd(from) : d.to })}
-            />
+          <div className="tiles" role="group" aria-label="What kind of move">
+            {tile('got', '💵', 'Got cash', 'From ATM or bank')}
+            {tile('back', '🏦', 'Put cash back', 'Cash in hand → Bank & UPI')}
+            {tile('keep', '🎯', 'Keep aside', pots.length ? 'Into a pot' : 'Make a pot first', pots.length === 0)}
+            {tile('take', '↩', 'Take back', pots.length ? 'From a pot' : 'No pots yet', pots.length === 0)}
           </div>
-          <div className="labelled-row">
-            <span className="lbl">To</span>
-            <Segmented
-              label="Move to"
-              variant="chips"
-              options={walletOptions.filter(([id]) => id !== d.from)}
-              value={d.to}
-              onChange={(to) => set({ to })}
-            />
-          </div>
-          <div className={`note ${amount !== null && amount > moveAvailable ? 'grey' : ''}`}>
-            <b>{moveName}.</b> {walletName(h, d.from)} has {formatINR(moveAvailable)} to move. Not counted as spending.
-          </div>
+          {preset === 'keep' && (
+            <Segmented label="Into pot" variant="chips" options={potOptions} value={d.to} onChange={(to) => set({ to })} />
+          )}
+          {preset === 'take' && (
+            <Segmented label="From pot" variant="chips" options={potOptions} value={d.from} onChange={(from) => set({ from })} />
+          )}
+          {preset === 'other' ? (
+            <>
+              <div className="field-row">
+                <span className="lbl">From</span>
+                <Segmented
+                  label="Move from"
+                  variant="chips"
+                  options={walletOptions}
+                  value={d.from}
+                  onChange={(from) => set({ from, to: from === d.to ? otherEnd(from) : d.to })}
+                />
+              </div>
+              <div className="field-row">
+                <span className="lbl">To</span>
+                <Segmented
+                  label="Move to"
+                  variant="chips"
+                  options={walletOptions.filter(([id]) => id !== d.from)}
+                  value={d.to}
+                  onChange={(to) => set({ to })}
+                />
+              </div>
+            </>
+          ) : (
+            <button type="button" className="link" style={{ alignSelf: 'flex-start', paddingLeft: 0 }} onClick={() => setOtherMove(true)}>
+              Other…
+            </button>
+          )}
+          {cashEmptyMove ? (
+            <div className="note grey">
+              {moveAvailable < 0 ? `Cash in hand is short by ${formatINR(-moveAvailable)}. ` : 'Cash in hand is at ₹0.00. '}
+              <Link to="/add?kind=contribution&into=cash" replace>
+                You can add it as money in (cash).
+              </Link>
+            </div>
+          ) : (
+            <div className="note grey">
+              <b>{moveTitle(h, d.from, d.to)}.</b> {walletName(h, d.from)} has {formatINR(moveAvailable)}. Moving money isn’t spending.
+            </div>
+          )}
         </>
       )}
 
-      <div className="row">
-        <input
-          className="in compact"
-          type="date"
-          value={d.date}
-          max={today}
-          onChange={(e) => set({ date: e.target.value })}
-          aria-label="Date"
-          style={{ width: 'auto', flex: 'none' }}
-        />
-        <input className="in compact" value={d.note} onChange={(e) => set({ note: e.target.value })} placeholder="Note (optional)" aria-label="Note (optional)" maxLength={MAX_NOTE_LENGTH} />
-      </div>
+      <input
+        className="in compact"
+        value={d.note}
+        onChange={(e) => set({ note: e.target.value })}
+        placeholder={d.kind === 'contribution' ? 'Note, e.g. salary, from shop, sent from Dubai' : 'Note, e.g. sabzi, Swiggy'}
+        aria-label="Note (optional)"
+        maxLength={MAX_NOTE_LENGTH}
+      />
+      {d.kind === 'contribution' && <div className="note">Money in isn’t spending. The month’s spending comes out of it.</div>}
 
       {error && (
         <p className="err" role="alert">
@@ -301,9 +437,21 @@ function EntryFormInner({
         </p>
       )}
       <div className="grow" />
-      <button className="btn" type="submit" style={{ fontWeight: 700 }} disabled={busy}>
-        {busy ? 'Saving…' : saveLabel}
-      </button>
+      {/* Kept at the bottom of the screen, so Save is always in reach without scrolling. */}
+      <div className="save-bar">
+        <button className="btn save grow" type="submit" disabled={busy}>
+          {busy ? 'Saving…' : saveLabel}
+        </button>
+        {editing ? (
+          <Link to={`/add?again=${encodeURIComponent(editing.id)}`} replace className="btn alt save-second">
+            Add again
+          </Link>
+        ) : (
+          <button type="button" className="btn alt save-second" disabled={busy} onClick={() => submit(true)}>
+            Save &amp; add another
+          </button>
+        )}
+      </div>
     </form>
   );
 }

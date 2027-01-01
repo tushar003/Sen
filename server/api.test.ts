@@ -160,7 +160,7 @@ test('wallets over the API: add, rename, and close with the money moved back', a
   expect((await call('PUT', '/entries/m1', { token: a.token, body: reserve })).status).toBe(200);
   const tooMuch = await call('PUT', '/entries/m2', { token: a.token, body: { ...reserve, id: 'm2', amount: 600_00 } });
   expect(tooMuch.status).toBe(400);
-  expect(tooMuch.body.error).toBe('Household only has ₹500.00 to move.');
+  expect(tooMuch.body.error).toBe('Bank & UPI only has ₹500.00 to move.');
 
   const unsure = await call('POST', `/wallets/${travel.id}/close`, { token: a.token, body: {} });
   expect(unsure.status).toBe(400);

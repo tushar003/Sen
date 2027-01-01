@@ -3,7 +3,7 @@ import { todayIST } from '../domain/dates';
 import { HouseholdError } from '../domain/household';
 import type { AppState, Household, ISODate } from '../domain/types';
 import { SignedOutError, type Store } from '../storage/store';
-import { ActionFailed, AppContext, type AppActions, type AppContextValue, type Toast, type ToastAction } from './appContext';
+import { ActionFailed, AppContext, type AppActions, type AppContextValue, type SavedTick, type Toast, type ToastAction } from './appContext';
 
 interface Props {
   store: Store;
@@ -14,17 +14,21 @@ interface Props {
 }
 
 export const SAVE_FAILED = 'Couldn’t save — check your connection.';
+/** How long the saved tick stays; its CSS animation (pop, draw, fade) fits inside this. */
+export const SAVED_TICK_MS = 1200;
 
 export function AppProvider({ store, today = todayIST, refreshMs = 30_000, children }: Props) {
   const [state, setState] = useState<AppState | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [toast, setToast] = useState<Toast | null>(null);
+  const [saved, setSaved] = useState<SavedTick | null>(null);
   // The latest state, so actions can read it synchronously.
   const ref = useRef<AppState | null>(null);
   // Bumped by every change this phone makes, so a refresh that started earlier can't undo it.
   const changeCount = useRef(0);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const commit = useCallback((next: AppState | null) => {
     changeCount.current++;
@@ -37,6 +41,15 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
     clearTimeout(toastTimer.current);
     setToast({ message, action });
     toastTimer.current = setTimeout(() => setToast(null), action ? 6000 : 3500);
+  }, []);
+
+  /** The tick replaces any toast still showing, e.g. an earlier "Couldn’t save". */
+  const showSaved = useCallback((message: string) => {
+    clearTimeout(toastTimer.current);
+    setToast(null);
+    clearTimeout(savedTimer.current);
+    setSaved((prev) => ({ id: (prev?.id ?? 0) + 1, message }));
+    savedTimer.current = setTimeout(() => setSaved(null), SAVED_TICK_MS);
   }, []);
 
   const refresh = useCallback(async () => {
@@ -73,7 +86,13 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
     };
   }, [refresh, refreshMs]);
 
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(toastTimer.current);
+      clearTimeout(savedTimer.current);
+    },
+    [],
+  );
 
   const actions = useMemo<AppActions>(() => {
     const current = (): AppState => {
@@ -180,13 +199,14 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
       },
       refresh,
       showToast,
+      showSaved,
     };
     return api;
-  }, [commit, refresh, showToast, store]);
+  }, [commit, refresh, showToast, showSaved, store]);
 
   const value = useMemo<AppContextValue>(
-    () => ({ state, loading, loadError, today, toast, actions }),
-    [state, loading, loadError, today, toast, actions],
+    () => ({ state, loading, loadError, today, toast, saved, actions }),
+    [state, loading, loadError, today, toast, saved, actions],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { addMonths, dateLabel, monthKey, monthLabel } from '../domain/dates';
 import { filterEntries, groupByDay, type EntryFilter } from '../domain/ledger';
@@ -5,9 +6,19 @@ import { formatINR } from '../domain/money';
 import type { MonthKey } from '../domain/types';
 import { useHousehold } from '../state/appContext';
 import { EntryRow } from '../ui/EntryRow';
+import { walletName } from '../ui/helpers';
 import { BackIcon, NextIcon } from '../ui/icons';
 
 const ALL = '';
+export const TIP_KEY = 'sen.tipHistory';
+
+function readTip(): boolean {
+  try {
+    return localStorage.getItem(TIP_KEY) !== 'done';
+  } catch {
+    return true;
+  }
+}
 
 /** /history: every entry of a month, grouped by day, filterable by wallet, person and category. */
 export function History() {
@@ -43,15 +54,26 @@ export function History() {
   const days = groupByDay(shown);
   const spent = days.reduce((t, d) => t + d.spent, 0);
   const filtered = Boolean(wallet || member || cat);
+  const hasPots = h.wallets.some((w) => w.kind === 'reserved');
+  const [showTip, setShowTip] = useState(() => readTip());
+  const dismissTip = () => {
+    try {
+      localStorage.setItem(TIP_KEY, 'done');
+    } catch {
+      // Private mode: the tip just comes back next time.
+    }
+    setShowTip(false);
+  };
 
   return (
     <main className="page">
       <title>History · Sen</title>
+      <h1>History</h1>
       <div className="row between">
         <button type="button" className="icon" aria-label="Previous month" onClick={() => update({ m: addMonths(month, -1) })}>
           <BackIcon />
         </button>
-        <h1 style={{ fontSize: 22 }}>{monthLabel(month)}</h1>
+        <h2 style={{ margin: 0, fontSize: 21 }}>{monthLabel(month)}</h2>
         <button
           type="button"
           className="icon"
@@ -64,15 +86,6 @@ export function History() {
       </div>
 
       <div className="filters">
-        <select aria-label="Wallet" value={wallet} onChange={(e) => update({ wallet: e.target.value })}>
-          <option value={ALL}>All wallets</option>
-          {h.wallets.map((w) => (
-            <option key={w.id} value={w.id}>
-              {w.name}
-              {w.closed ? ' (closed)' : ''}
-            </option>
-          ))}
-        </select>
         <select aria-label="Person" value={member} onChange={(e) => update({ who: e.target.value })}>
           <option value={ALL}>Everyone</option>
           {h.members.map((m) => (
@@ -82,18 +95,37 @@ export function History() {
           ))}
         </select>
         <select aria-label="Category" value={cat} onChange={(e) => update({ cat: e.target.value })}>
-          <option value={ALL}>Any category</option>
+          <option value={ALL}>All categories</option>
           {h.categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
         </select>
+        {hasPots && (
+          <select aria-label="Wallet" value={wallet} onChange={(e) => update({ wallet: e.target.value })}>
+            <option value={ALL}>Everywhere</option>
+            {h.wallets.map((w) => (
+              <option key={w.id} value={w.id}>
+                {walletName(h, w.id)}
+                {w.closed ? ' (closed)' : ''}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
+      {showTip && (
+        <div className="note grey row between" role="note">
+          <span>Tap an entry to change it. Swipe left to delete.</span>
+          <button type="button" className="btn sm alt" onClick={dismissTip}>
+            Got it
+          </button>
+        </div>
+      )}
+
       <p className="muted small" style={{ margin: '0 4px' }} aria-live="polite">
-        {shown.length} {shown.length === 1 ? 'entry' : 'entries'} · {formatINR(spent)} spent
-        {shown.length > 0 && ' · swipe left to delete, tap to edit'}
+        {shown.length} {shown.length === 1 ? 'entry' : 'entries'} · spent {formatINR(spent)}
       </p>
 
       {days.length ? (
@@ -101,7 +133,7 @@ export function History() {
           <section key={day.date} aria-label={dateLabel(day.date, todayDate)}>
             <div className="day-head">
               <b>{dateLabel(day.date, todayDate)}</b>
-              {day.spent > 0 && <span className="muted small num">{formatINR(day.spent)} spent</span>}
+              {day.spent > 0 && <span className="muted small num">spent {formatINR(day.spent)}</span>}
             </div>
             <div className="list">
               {day.entries.map((e) => (

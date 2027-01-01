@@ -3,6 +3,7 @@ import { sumPaise } from './money';
 import {
   CASH_WALLET,
   HOUSEHOLD_WALLET,
+  type Contribution,
   type Entry,
   type Expense,
   type ISODate,
@@ -89,7 +90,7 @@ export function totalsByPerson(entries: readonly Entry[], period: Period, scope:
   return totalsBy(expensesIn(entries, period, scope), (e) => e.by);
 }
 
-/** Contributions into Household per member in a period, largest first. */
+/** Money in (into Household or Cash) per member in a period, largest first. */
 export function contributionsByMember(entries: readonly Entry[], period: Period): Total[] {
   return totalsBy(
     entries.filter((e) => e.kind === 'contribution' && inPeriod(e.date, period)),
@@ -97,11 +98,16 @@ export function contributionsByMember(entries: readonly Entry[], period: Period)
   );
 }
 
+/** The wallet money in goes to: Cash when `to` says so, otherwise Household. */
+export function contributionWallet(e: Contribution): string {
+  return e.to === CASH_WALLET ? CASH_WALLET : HOUSEHOLD_WALLET;
+}
+
 /** How an entry changes one wallet's balance. */
 export function walletDelta(e: Entry, walletId: string): Paise {
   switch (e.kind) {
     case 'contribution':
-      return walletId === HOUSEHOLD_WALLET ? e.amount : 0;
+      return walletId === contributionWallet(e) ? e.amount : 0;
     case 'expense':
       return e.from === walletId ? -e.amount : 0;
     case 'move':
@@ -159,7 +165,7 @@ export interface WalletMonth {
   id: string;
   /** Balance carried over from the end of last month. */
   opening: Paise;
-  /** Members' contributions (Household only). */
+  /** Members' money in (Household, or Cash for money in as cash). */
   contributed: Paise;
   spent: Paise;
   /** Money moved in, per wallet it came from. */
@@ -177,7 +183,7 @@ export function walletMonth(entries: readonly Entry[], walletId: string, month: 
   return {
     id: walletId,
     opening: walletBalance(entries, walletId, dayBefore(month)),
-    contributed: walletId === HOUSEHOLD_WALLET ? sumPaise(during.filter((e) => e.kind === 'contribution')) : 0,
+    contributed: sumPaise(during.filter((e) => e.kind === 'contribution' && contributionWallet(e) === walletId)),
     spent: sumPaise(during.filter((e) => e.kind === 'expense' && e.from === walletId)),
     movedIn: totalsBy(moves.filter((m) => m.to === walletId), (m) => m.from),
     movedOut: totalsBy(moves.filter((m) => m.from === walletId), (m) => m.to),
