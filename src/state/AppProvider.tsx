@@ -3,7 +3,7 @@ import { todayIST } from '../domain/dates';
 import { HouseholdError } from '../domain/household';
 import type { AppState, Household, ISODate } from '../domain/types';
 import { SignedOutError, type Store } from '../storage/store';
-import { ActionFailed, AppContext, type AppActions, type AppContextValue } from './appContext';
+import { ActionFailed, AppContext, type AppActions, type AppContextValue, type Toast, type ToastAction } from './appContext';
 
 interface Props {
   store: Store;
@@ -19,7 +19,7 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
   const [state, setState] = useState<AppState | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState<Toast | null>(null);
   // The latest state, so actions can read it synchronously.
   const ref = useRef<AppState | null>(null);
   // Bumped by every change this phone makes, so a refresh that started earlier can't undo it.
@@ -32,10 +32,11 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
     setState(next);
   }, []);
 
-  const showToast = useCallback((message: string) => {
+  /** A toast with an action (Undo) stays a little longer, so there's time to tap it. */
+  const showToast = useCallback((message: string, action?: ToastAction) => {
     clearTimeout(toastTimer.current);
-    setToast(message);
-    toastTimer.current = setTimeout(() => setToast(''), 3500);
+    setToast({ message, action });
+    toastTimer.current = setTimeout(() => setToast(null), action ? 6000 : 3500);
   }, []);
 
   const refresh = useCallback(async () => {
@@ -101,7 +102,7 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
       commit({ ...s, household });
     };
 
-    return {
+    const api: AppActions = {
       async createHousehold(input) {
         commit(await guard(() => store.createHousehold(input)));
       },
@@ -125,6 +126,21 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
         await guard(() => store.deleteEntry(id));
         const s = current();
         commit({ ...s, entries: s.entries.filter((e) => e.id !== id) });
+      },
+      async removeEntry(entry) {
+        await api.deleteEntry(entry.id);
+        showToast('Entry deleted', {
+          label: 'Undo',
+          run: () => {
+            clearTimeout(toastTimer.current);
+            setToast(null);
+            api.saveEntry(entry).then(
+              () => showToast('Entry restored'),
+              // A connection failure has already shown its own toast.
+              (e: unknown) => e instanceof HouseholdError && showToast(`Couldn’t restore it: ${e.message}`),
+            );
+          },
+        });
       },
       async addCategory(name) {
         const household = await guard(() => store.addCategory(name));
@@ -165,6 +181,7 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
       refresh,
       showToast,
     };
+    return api;
   }, [commit, refresh, showToast, store]);
 
   const value = useMemo<AppContextValue>(

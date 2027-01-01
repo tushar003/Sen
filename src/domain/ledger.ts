@@ -289,3 +289,46 @@ export function recentEntries(entries: readonly Entry[], limit = 10): Entry[] {
     .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1))
     .slice(0, limit);
 }
+
+/** What the history list can be narrowed to. Every filter is optional. */
+export interface EntryFilter {
+  period: Period;
+  /** Entries that touched this wallet: paid from it, moved in or out, or contributed (Household). */
+  wallet?: string;
+  /** Only expenses in this category. */
+  cat?: string;
+  /** Who paid, contributed or moved the money. */
+  member?: string;
+}
+
+const touches = (e: Entry, walletId: string) => walletDelta(e, walletId) !== 0;
+
+export function filterEntries(entries: readonly Entry[], f: EntryFilter): Entry[] {
+  return entries.filter(
+    (e) =>
+      inPeriod(e.date, f.period) &&
+      (f.wallet === undefined || touches(e, f.wallet)) &&
+      (f.cat === undefined || (e.kind === 'expense' && e.cat === f.cat)) &&
+      (f.member === undefined || e.by === f.member),
+  );
+}
+
+export interface Day {
+  date: ISODate;
+  /** Newest first, as in recentEntries. */
+  entries: Entry[];
+  /** Spending on the day among these entries (reserved wallets included). */
+  spent: Paise;
+}
+
+/** Entries grouped by date, newest day first. */
+export function groupByDay(entries: readonly Entry[]): Day[] {
+  const days = new Map<ISODate, Day>();
+  for (const e of recentEntries(entries, Infinity)) {
+    const day = days.get(e.date) ?? { date: e.date, entries: [], spent: 0 };
+    day.entries.push(e);
+    if (e.kind === 'expense') day.spent += e.amount;
+    days.set(e.date, day);
+  }
+  return [...days.values()];
+}

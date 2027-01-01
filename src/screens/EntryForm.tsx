@@ -78,7 +78,6 @@ function EntryFormInner({
   const navigate = useNavigate();
   const [d, setD] = useState<EntryDraft>(initial);
   const [error, setError] = useState('');
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [addingCat, setAddingCat] = useState(false);
   const [newCat, setNewCat] = useState('');
   // While a save or delete is on its way to the server.
@@ -140,10 +139,12 @@ function EntryFormInner({
     });
   };
 
-  const remove = (id: string) =>
+  /** Delete straight away; the toast offers Undo instead of asking first. */
+  const remove = () =>
     void run(async () => {
-      await actions.deleteEntry(id);
-      actions.showToast('Entry deleted');
+      const entry = state.entries.find((e) => e.id === editing?.id);
+      if (!entry) return;
+      await actions.removeEntry(entry);
       close();
     });
 
@@ -185,27 +186,13 @@ function EntryFormInner({
         </button>
         <b style={{ fontSize: 17 }}>{editing ? 'Edit entry' : 'New entry'}</b>
         {editing ? (
-          <button type="button" className="link danger" style={{ paddingRight: 0 }} onClick={() => setConfirmDelete(true)}>
+          <button type="button" className="link danger" style={{ paddingRight: 0 }} disabled={busy} onClick={() => remove()}>
             Delete
           </button>
         ) : (
           <span style={{ width: 60 }} />
         )}
       </div>
-
-      {confirmDelete && editing && (
-        <div className="confirm" role="alertdialog" aria-label="Delete this entry?">
-          <b>Delete this entry?</b>
-          <div className="row">
-            <button type="button" className="btn sm alt grow" onClick={() => setConfirmDelete(false)}>
-              Keep
-            </button>
-            <button type="button" className="btn sm danger grow" disabled={busy} onClick={() => remove(editing.id)}>
-              Delete
-            </button>
-          </div>
-        </div>
-      )}
 
       <Segmented label="Kind of entry" options={KIND_OPTIONS} value={d.kind} onChange={setKind} />
 

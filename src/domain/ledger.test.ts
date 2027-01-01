@@ -2,6 +2,8 @@ import {
   averageEveryday,
   availableToMove,
   dailyBars,
+  filterEntries,
+  groupByDay,
   lastDay,
   monthlyBars,
   monthSummary,
@@ -190,4 +192,33 @@ test('recentEntries: newest date first, then most recently added, limited', () =
   const d = expense('2026-11-03', 1, 'upi'); // added after b, same date
   expect(recentEntries([a, b, c, d]).map((e) => e.id)).toEqual([d.id, b.id, c.id, a.id]);
   expect(recentEntries([a, b, c, d], 2)).toHaveLength(2);
+});
+
+describe('history filters', () => {
+  const entries = [
+    topUp('2026-11-01', 1000, 'a'),
+    move('2026-11-02', 300, 'household', 'cash'),
+    expense('2026-11-02', 50, 'cash', 'cash', 'groc'),
+    expense('2026-11-03', 70, 'upi', 'household', 'rent'),
+    expense('2026-11-03', 90, 'card', 'travel', 'rent'),
+    expense('2026-12-01', 5, 'upi'),
+  ];
+
+  test('by period, wallet, category and person', () => {
+    expect(filterEntries(entries, { period: '2026-11' })).toHaveLength(5);
+    expect(filterEntries(entries, { period: '2026-11', wallet: 'cash' }).map((e) => e.kind)).toEqual(['move', 'expense']);
+    expect(filterEntries(entries, { period: '2026-11', wallet: 'household' })).toHaveLength(3); // contribution, move, rent
+    expect(filterEntries(entries, { period: '2026-11', cat: 'rent' })).toHaveLength(2);
+    expect(filterEntries(entries, { period: '2026-11', member: 'a' }).map((e) => e.kind)).toEqual(['contribution']);
+    expect(filterEntries(entries, { period: '2026-11-03', wallet: 'travel' })).toHaveLength(1);
+  });
+
+  test('grouped by day, newest first, with each day’s spending', () => {
+    const days = groupByDay(filterEntries(entries, { period: '2026-11' }));
+    expect(days.map((d) => [d.date, d.entries.length, d.spent])).toEqual([
+      ['2026-11-03', 2, 160],
+      ['2026-11-02', 2, 50],
+      ['2026-11-01', 1, 0],
+    ]);
+  });
 });

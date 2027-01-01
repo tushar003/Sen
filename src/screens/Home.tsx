@@ -10,7 +10,7 @@ import { memberName } from '../ui/helpers';
 const money = (paise: number) => <span className={`num ${paise < 0 ? 'neg' : ''}`}>{formatINR(paise)}</span>;
 
 export function Home() {
-  const { state, today } = useHousehold();
+  const { state, today, actions } = useHousehold();
   const { household: h, entries, me } = state;
   const todayDate = today();
   const month = monthKey(todayDate);
@@ -18,7 +18,7 @@ export function Home() {
   const s = monthSummary(entries, h.wallets, month);
   const daysLeft = daysBetween(todayDate, lastDay(month));
   const reserved = h.wallets.filter((w) => !w.closed && !isEveryday(w.id));
-  const recent = recentEntries(entries, 40);
+  const recent = recentEntries(entries, 10);
   const myName = memberName(h, me);
   const percent = s.ratio === null ? 0 : Math.max(0, Math.min(100, Math.round(s.ratio * 100)));
 
@@ -140,12 +140,16 @@ export function Home() {
 
       <div className="row between" style={{ alignItems: 'baseline' }}>
         <h2>Recent</h2>
-        {recent.length > 0 && <span className="muted small">Tap to edit</span>}
+        {recent.length > 0 && (
+          <Link to="/history" className="link">
+            See all
+          </Link>
+        )}
       </div>
       {recent.length ? (
         <div className="list">
           {recent.map((e) => (
-            <EntryRow key={e.id} entry={e} household={h} today={todayDate} />
+            <EntryRow key={e.id} entry={e} household={h} today={todayDate} onDelete={actions.removeEntry} />
           ))}
         </div>
       ) : (

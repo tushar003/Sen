@@ -22,6 +22,8 @@
   --amber: #a15c07;
   --ambersoft: #fbecd3;
   --negsoft: #fde4e1;
+  /* Action text on the toast, which is dark in light mode and light in dark mode. */
+  --toastacc: #6fdbb9;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -45,6 +47,7 @@
     --amber: #f2b33d;
     --ambersoft: #3a2a0c;
     --negsoft: #3d1612;
+    --toastacc: #0d5e4b;
   }
 }
 
@@ -185,3 +188,15 @@ nav.tabs a[aria-current='page'] { color: var(--acctext); }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips-wrap .chip { text-decoration: none; color: inherit; display: inline-flex; align-items: center; }
 .av.in { background: var(--accsoft); color: var(--acctext); }
+.toast { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.toast-action { border: 0; background: none; color: var(--toastacc); font-weight: 700; padding: 4px 6px; }
+
+/* Swipe left to delete: the row slides over a red strip. */
+.swipe { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+.swipe:last-child { border-bottom: 0; }
+.swipe .entry { position: relative; background: var(--surf); border-bottom: 0; touch-action: pan-y; transition: transform 0.2s ease-out; user-select: none; -webkit-user-select: none; }
+.swipe-bg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 20px; background: var(--negsoft); color: var(--neg); font-weight: 700; }
+.swipe.past .swipe-bg { background: var(--neg); color: var(--onneg); }
+.day-head { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 4px 6px; }
+.filters { display: flex; gap: 8px; }
+.filters select { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surf); color: var(--ink); padding: 0 8px; font: inherit; font-size: 15px; }

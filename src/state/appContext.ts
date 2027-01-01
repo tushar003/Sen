@@ -14,6 +14,8 @@ export interface AppActions {
   join(code: string, as: JoinAs): Promise<void>;
   saveEntry(entry: Entry): Promise<void>;
   deleteEntry(id: string): Promise<void>;
+  /** Delete an entry now and offer Undo in the toast, which saves it back as it was. */
+  removeEntry(entry: Entry): Promise<void>;
   /** Resolves to the new (or re-shown) category's id. */
   addCategory(name: string): Promise<string>;
   renameCategory(id: string, name: string): Promise<void>;
@@ -28,7 +30,18 @@ export interface AppActions {
   leaveHousehold(): Promise<void>;
   /** Fetch the latest from the server, e.g. other members' new entries. */
   refresh(): Promise<void>;
-  showToast(message: string): void;
+  showToast(message: string, action?: ToastAction): void;
+}
+
+/** A button in the toast, e.g. Undo. */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
+export interface Toast {
+  message: string;
+  action?: ToastAction;
 }
 
 /** An action failed and the user has already been told (by a toast). */
@@ -47,7 +60,7 @@ export interface AppContextValue {
   loadError: string;
   /** Today in IST. A function so tests can fix the date. */
   today: () => ISODate;
-  toast: string;
+  toast: Toast | null;
   actions: AppActions;
 }
 

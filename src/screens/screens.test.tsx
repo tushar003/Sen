@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { entries as monthEntries, household as fixtureHousehold } from '../domain/__fixtures__/testMonth';
 import type { AppState, Entry } from '../domain/types';
 import { ConnectionError } from '../storage/store';
@@ -276,6 +276,41 @@ describe('Remaining this month with the confirmed test month', () => {
   });
 });
 
+describe('History', () => {
+  test('See all lists the month by day, with filters for wallet, person and category', async () => {
+    const { user } = await renderApp({ state: baseState(monthEntries) });
+    await user.click(screen.getByRole('link', { name: 'See all' }));
+    expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument();
+    expect(screen.getByText('38 entries · ₹99,051.00 spent · swipe left to delete, tap to edit')).toBeInTheDocument();
+    const first = screen.getByRole('region', { name: 'Today' });
+    expect(within(first).getByRole('link', { name: /Courier/ })).toBeInTheDocument();
+    expect(within(first).getByText('₹500.00 spent')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Wallet'), 'travel');
+    // The move in, the train tickets, and the move back.
+    expect(screen.getByText(/^3 entries · ₹6,500.00 spent/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Person'), 'a');
+    expect(screen.getByText(/^1 entry · ₹0.00 spent/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Category'), 'rent');
+    expect(screen.getByText('Nothing matches these filters this month.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(screen.getByText(/^38 entries/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(screen.getByRole('heading', { name: 'October 2026' })).toBeInTheDocument();
+    expect(screen.getByText(/^2 entries · ₹999.00 spent/)).toBeInTheDocument();
+  });
+
+  test('a move can be deleted from history and put back with Undo', async () => {
+    const { user, store } = await renderApp({ state: baseState(monthEntries), path: '/history?wallet=travel' });
+    await user.click(screen.getByRole('link', { name: /Travel → Household/ }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect((await store.load())!.entries.find((e) => e.id === 'back1')).toBeUndefined();
+    await user.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(async () => expect((await store.load())!.entries.find((e) => e.id === 'back1')).toBeDefined());
+  });
+});
+
 describe('Wallets', () => {
   test('make a wallet, then close it with its money moved back to Household', async () => {
     const topUp: Entry = { id: 'c1', createdAt: 1, kind: 'contribution', amount: 5000_00, date: '2026-11-01', by: 't' };
@@ -334,18 +369,37 @@ describe('Edit and delete', () => {
     expect((await store.load())?.entries).toEqual([{ ...existing, amount: 72000 }]);
   });
 
-  test('delete asks for confirmation first', async () => {
+  test('delete removes it straight away, and Undo puts it back as it was', async () => {
     const { user, store } = await renderApp({ state: baseState([existing]), path: '/entry/e1' });
     await user.click(screen.getByRole('button', { name: 'Delete' }));
-    const dialog = screen.getByRole('alertdialog', { name: 'Delete this entry?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Keep' }));
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
-    expect((await store.load())?.entries).toHaveLength(1);
-
-    await user.click(screen.getByRole('button', { name: 'Delete' }));
-    await user.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Delete' }));
     expect(await screen.findByText('Entry deleted')).toBeInTheDocument();
     expect((await store.load())?.entries).toEqual([]);
+    expect(screen.queryByRole('link', { name: /Vegetables/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('Entry restored')).toBeInTheDocument();
+    expect((await store.load())?.entries).toEqual([existing]);
+    expect(screen.getByRole('link', { name: /Vegetables/ })).toBeInTheDocument();
+  });
+
+  test('swiping a row left far enough deletes it; a short swipe springs back and opens nothing', async () => {
+    const { store } = await renderApp({ state: baseState([existing]) });
+    const row = screen.getByRole('link', { name: /Vegetables/ });
+    const swipe = (to: number) => {
+      fireEvent.pointerDown(row, { clientX: 300, clientY: 20, pointerId: 1 });
+      fireEvent.pointerMove(row, { clientX: 280, clientY: 21, pointerId: 1 });
+      fireEvent.pointerMove(row, { clientX: to, clientY: 22, pointerId: 1 });
+      fireEvent.pointerUp(row, { clientX: to, clientY: 22, pointerId: 1 });
+      fireEvent.click(row);
+    };
+    swipe(250); // 50 px: not far enough
+    expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument(); // still on Home
+    expect((await store.load())?.entries).toHaveLength(1);
+
+    swipe(150); // 150 px
+    expect(await screen.findByText('Entry deleted')).toBeInTheDocument();
+    expect((await store.load())?.entries).toEqual([]);
+    expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument();
   });
 
   test('an unknown entry address goes back Home', async () => {

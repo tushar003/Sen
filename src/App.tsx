@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { EntryForm } from './screens/EntryForm';
 import { Home } from './screens/Home';
+import { History } from './screens/History';
 import { Household } from './screens/Household';
 import { Layout } from './screens/Layout';
 import { Create, Join, Ready, Start } from './screens/Onboarding';
@@ -42,6 +43,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="report" element={<Report />} />
+              <Route path="history" element={<History />} />
               <Route path="household" element={<Household />} />
             </Route>
             <Route path="wallet/:id" element={<WalletScreen />} />
@@ -64,7 +66,16 @@ export default function App() {
         )}
       </Routes>
       <div className="toast-region" role="status" aria-live="polite">
-        {toast && <div className="toast">{toast}</div>}
+        {toast && (
+          <div className="toast">
+            <span>{toast.message}</span>
+            {toast.action && (
+              <button type="button" className="toast-action" onClick={toast.action.run}>
+                {toast.action.label}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
