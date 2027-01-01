@@ -55,3 +55,8 @@ export function dateLabel(date: ISODate, today: ISODate): string {
   const mon = MONTH_NAMES[Number(date.slice(5, 7)) - 1].slice(0, 3);
   return date.slice(0, 4) === today.slice(0, 4) ? `${day} ${mon}` : `${day} ${mon} ${date.slice(0, 4)}`;
 }
+
+/** Whole days from one date to a later one: 2026-11-21 → 2026-11-30 is 9. */
+export function daysBetween(from: ISODate, to: ISODate): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}

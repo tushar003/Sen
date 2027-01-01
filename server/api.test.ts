@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { monthTotal } from '../src/domain/ledger';
+import { spent, walletBalance } from '../src/domain/ledger';
 import type { Entry } from '../src/domain/types';
 import { handle } from './api';
 import type { Snapshot } from './db/repo';
@@ -43,7 +43,7 @@ async function newHousehold() {
 }
 
 const expense = (s: Snapshot, over: Partial<Entry> = {}): Entry =>
-  ({ id: 'e1', kind: 'expense', date: '2026-11-05', amount: 125000, cat: s.household.categories[0].id, mode: 'upi', by: s.me, createdAt: 1, ...over }) as Entry;
+  ({ id: 'e1', kind: 'expense', date: '2026-11-05', amount: 125000, cat: s.household.categories[0].id, mode: 'upi', from: 'household', by: s.me, createdAt: 1, ...over }) as Entry;
 
 test('two phones share one household: create, join with the code, and see each other’s entries', async () => {
   const phoneA = await newHousehold();
@@ -69,7 +69,7 @@ test('two phones share one household: create, join with the code, and see each o
     const state = await call('GET', '/state', { token });
     expect(state.status).toBe(200);
     expect(state.body.entries.map((e: Entry) => e.id)).toEqual(['e1', 'e2']);
-    expect(monthTotal(state.body.entries, '2026-11')).toBe(175050);
+    expect(spent(state.body.entries, '2026-11')).toBe(175050);
   }
   expect((await call('GET', '/state', { token: phoneA.token })).headers.get('cache-control')).toBe('no-store');
 });
@@ -143,6 +143,31 @@ test('categories: add, rename and hide over the API', async () => {
     name: 'Doctor',
     hidden: true,
   });
+});
+
+test('wallets over the API: add, rename, and close with the money moved back', async () => {
+  const a = await newHousehold();
+  const added = await call('POST', '/wallets', { token: a.token, body: { name: 'Travel' } });
+  expect(added.status).toBe(200);
+  const travel = added.body.household.wallets.find((w: { name: string }) => w.name === 'Travel');
+  const renamed = await call('PATCH', `/wallets/${travel.id}`, { token: a.token, body: { name: 'Goa' } });
+  expect(renamed.body.household.wallets.find((w: { id: string }) => w.id === travel.id).name).toBe('Goa');
+  expect((await call('PATCH', `/wallets/${travel.id}`, { token: a.token, body: {} })).status).toBe(400);
+
+  const topUp = { id: 'c1', kind: 'contribution', date: '2026-11-01', amount: 900_00, by: a.snapshot.me, createdAt: 1 };
+  const reserve = { id: 'm1', kind: 'move', date: '2026-11-02', amount: 400_00, by: a.snapshot.me, from: 'household', to: travel.id, createdAt: 2 };
+  expect((await call('PUT', '/entries/c1', { token: a.token, body: topUp })).status).toBe(200);
+  expect((await call('PUT', '/entries/m1', { token: a.token, body: reserve })).status).toBe(200);
+  const tooMuch = await call('PUT', '/entries/m2', { token: a.token, body: { ...reserve, id: 'm2', amount: 600_00 } });
+  expect(tooMuch.status).toBe(400);
+  expect(tooMuch.body.error).toBe('Household only has ₹500.00 to move.');
+
+  const unsure = await call('POST', `/wallets/${travel.id}/close`, { token: a.token, body: {} });
+  expect(unsure.status).toBe(400);
+  const closed = await call('POST', `/wallets/${travel.id}/close`, { token: a.token, body: { to: 'household' } });
+  expect(closed.status).toBe(200);
+  expect(closed.body.household.wallets.find((w: { id: string }) => w.id === travel.id).closed).toBe(true);
+  expect(walletBalance(closed.body.entries, 'household')).toBe(900_00);
 });
 
 test('unknown addresses are 404, and server faults are 500 without details', async () => {

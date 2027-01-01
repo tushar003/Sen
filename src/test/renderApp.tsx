@@ -25,9 +25,9 @@ export async function renderApp({
   /** e.g. to make one call fail like a dropped connection. */
   wrapStore?: (s: Store) => Store;
 } = {}) {
-  const store = wrapStore(createMemoryStore(state, joinable));
-  const user = userEvent.setup();
   const fixedToday = () => today;
+  const store = wrapStore(createMemoryStore(state, joinable, fixedToday));
+  const user = userEvent.setup();
   render(
     <MemoryRouter initialEntries={[path]}>
       <AppProvider store={store} today={fixedToday} refreshMs={0}>

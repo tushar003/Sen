@@ -19,6 +19,11 @@ export interface AppActions {
   renameCategory(id: string, name: string): Promise<void>;
   setCategoryHidden(id: string, hidden: boolean): Promise<void>;
   newCode(): Promise<void>;
+  /** Resolves to the new wallet's id. */
+  addWallet(name: string): Promise<string>;
+  renameWallet(id: string, name: string): Promise<void>;
+  /** Close a reserved wallet; money left in it moves to `to` first (or a shortfall is covered from it). */
+  closeWallet(id: string, to: string | null): Promise<void>;
   /** Sign this phone out. The household stays for the other members. */
   leaveHousehold(): Promise<void>;
   /** Fetch the latest from the server, e.g. other members' new entries. */

@@ -72,7 +72,7 @@ describe('Join with a code', () => {
     await user.click(screen.getByRole('button', { name: 'Join Agarwal Family' }));
 
     expect(await screen.findByText('Agarwal Family · Maa')).toBeInTheDocument();
-    expect((await store.load())!.entries).toHaveLength(35);
+    expect((await store.load())!.entries).toHaveLength(40);
     expect((await store.load())!.household.members.find((m) => m.id === 'p')!.joined).toBe(true);
   });
 
@@ -139,12 +139,12 @@ describe('Add an expense', () => {
     expect(await screen.findByText(/Saved in \d+\.\d s/)).toBeInTheDocument();
     const saved = await store.load();
     expect(saved?.entries).toEqual([
-      expect.objectContaining({ kind: 'expense', amount: 284050, cat: 'groceries', mode: 'upi', by: 'p', date: '2026-11-30', note: 'BigBasket' }),
+      expect.objectContaining({ kind: 'expense', amount: 284050, cat: 'groceries', mode: 'upi', from: 'household', by: 'p', date: '2026-11-30', note: 'BigBasket' }),
     ]);
     expect(saved?.lastMode).toBe('upi');
 
-    const spent = screen.getByRole('region', { name: 'This month’s spending' });
-    expect(within(spent).getAllByText('₹2,840.50')).toHaveLength(2); // the total and Maa's line
+    const remaining = screen.getByRole('region', { name: 'Remaining this month' });
+    expect(within(remaining).getByText('Spent this month').nextSibling).toHaveTextContent('₹2,840.50');
     expect(screen.getByRole('link', { name: /BigBasket/ })).toHaveTextContent('Groceries · Maa · UPI');
   });
 
@@ -172,24 +172,155 @@ describe('Add an expense', () => {
   });
 });
 
-test('money handed to a member defaults to cash, and expense keeps the last-used mode', async () => {
-  const { user, store } = await renderApp({ state: baseState(), path: '/add' });
-  await user.type(screen.getByLabelText('Amount in rupees'), '2000');
-  await user.click(screen.getByRole('button', { name: 'Transfer' }));
-  await user.click(screen.getByRole('button', { name: 'To a member' }));
-  pressed(within(screen.getByRole('group', { name: 'Given as' })).getByRole('button', { name: 'Cash' }));
-  expect(screen.getByText(/Cash moves from Asha’s wallet to Tushar’s/)).toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: 'Expense' }));
-  pressed(within(screen.getByRole('group', { name: 'Payment mode' })).getByRole('button', { name: 'Card' }));
-  await user.click(screen.getByRole('button', { name: 'Transfer' }));
-  await user.click(screen.getByRole('button', { name: 'Save transfer' }));
-  expect((await store.load())?.entries[0]).toEqual(
-    expect.objectContaining({ kind: 'transfer', tkind: 'member', by: 'a', to: 't', mode: 'cash', amount: 200000 }),
-  );
+describe('Where an expense is paid from', () => {
+  test('cash is always paid from the Cash wallet; switching back goes to Household', async () => {
+    const { user, store } = await renderApp({ state: baseState(), path: '/add' });
+    await user.type(screen.getByLabelText('Amount in rupees'), '80');
+    await user.click(screen.getByRole('button', { name: 'Transport' }));
+    pressed(within(screen.getByRole('group', { name: 'From wallet' })).getByRole('button', { name: 'Household' }));
+    expect(within(screen.getByRole('group', { name: 'From wallet' })).queryByRole('button', { name: 'Cash' })).not.toBeInTheDocument();
+    await user.click(within(screen.getByRole('group', { name: 'Payment mode' })).getByRole('button', { name: 'Cash' }));
+    expect(screen.queryByRole('group', { name: 'From wallet' })).not.toBeInTheDocument();
+    expect(screen.getByText(/cash is always paid from Cash/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save expense' }));
+    expect((await store.load())?.entries[0]).toEqual(expect.objectContaining({ mode: 'cash', from: 'cash' }));
+  });
+
+  test('an expense can be paid from a reserved wallet, and stays out of Spent this month', async () => {
+    const { user, store } = await renderApp({ state: baseState(), path: '/add' });
+    await user.type(screen.getByLabelText('Amount in rupees'), '12000');
+    await user.click(screen.getByRole('button', { name: 'Transport' }));
+    await user.click(within(screen.getByRole('group', { name: 'From wallet' })).getByRole('button', { name: 'Travel' }));
+    await user.click(screen.getByRole('button', { name: 'Save expense' }));
+    expect((await store.load())?.entries[0]).toEqual(expect.objectContaining({ from: 'travel', amount: 1200000 }));
+    const remaining = await screen.findByRole('region', { name: 'Remaining this month' });
+    expect(within(remaining).getByText('Spent this month').nextSibling).toHaveTextContent('₹0.00');
+    expect(screen.getByRole('link', { name: /Transport/ })).toHaveTextContent('from Travel');
+  });
+});
+
+describe('Contributions and moves', () => {
+  test('an empty month asks for contributions; contributing fills Household', async () => {
+    const { user, store } = await renderApp({ state: baseState() });
+    const remaining = screen.getByRole('region', { name: 'Remaining this month' });
+    expect(within(remaining).getByText(/Nothing in Household yet/)).toBeInTheDocument();
+    await user.click(within(remaining).getByRole('link', { name: '+ Contribute' }));
+    pressed(screen.getByRole('button', { name: 'Contribute' }));
+    await user.type(screen.getByLabelText('Amount in rupees'), '70000');
+    await user.click(within(screen.getByRole('group', { name: 'Who contributed' })).getByRole('button', { name: 'Tushar' }));
+    expect(screen.getByText(/Goes into Household, on top of the ₹0.00 already there/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save contribution' }));
+
+    expect((await store.load())?.entries[0]).toEqual(expect.objectContaining({ kind: 'contribution', by: 't', amount: 7000000 }));
+    const after = await screen.findByRole('region', { name: 'Remaining this month' });
+    expect(within(after).getByText('₹70,000.00', { selector: '.remaining-amount' })).toBeInTheDocument();
+    expect(within(after).getByText('100% left')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Contribution/ })).toHaveTextContent('Tushar · into Household');
+  });
+
+  test('an ATM withdrawal moves money from Household to Cash, and can’t take more than Household has', async () => {
+    const topUp: Entry = { id: 'c1', createdAt: 1, kind: 'contribution', amount: 10000_00, date: '2026-11-01', by: 't' };
+    const { user, store } = await renderApp({ state: baseState([topUp]) });
+    await user.click(screen.getByRole('link', { name: 'ATM withdrawal' }));
+    pressed(screen.getByRole('button', { name: 'Move' }));
+    expect(screen.getByText(/Household has ₹10,000.00 to move/)).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Amount in rupees'), '12000');
+    await user.click(screen.getByRole('button', { name: 'Save ATM withdrawal' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Household only has ₹10,000.00 to move.');
+
+    await user.clear(screen.getByLabelText('Amount in rupees'));
+    await user.type(screen.getByLabelText('Amount in rupees'), '4000');
+    await user.click(screen.getByRole('button', { name: 'Save ATM withdrawal' }));
+    expect((await store.load())?.entries[1]).toEqual(expect.objectContaining({ kind: 'move', from: 'household', to: 'cash', amount: 400000 }));
+    const wallets = await screen.findByRole('region', { name: 'Wallets' });
+    expect(within(wallets).getByRole('link', { name: /Household/ })).toHaveTextContent('₹6,000.00');
+    expect(within(wallets).getByRole('link', { name: /Cash/ })).toHaveTextContent('₹4,000.00');
+    // Just money changing pockets: still all of it left.
+    expect(screen.getByText('100% left')).toBeInTheDocument();
+  });
+
+  test('moving money to Travel sets it aside', async () => {
+    const topUp: Entry = { id: 'c1', createdAt: 1, kind: 'contribution', amount: 10000_00, date: '2026-11-01', by: 't' };
+    const { user } = await renderApp({ state: baseState([topUp]), path: '/add?kind=move&to=travel' });
+    pressed(within(screen.getByRole('group', { name: 'Move from' })).getByRole('button', { name: 'Household' }));
+    pressed(within(screen.getByRole('group', { name: 'Move to' })).getByRole('button', { name: 'Travel' }));
+    await user.type(screen.getByLabelText('Amount in rupees'), '7000');
+    await user.click(screen.getByRole('button', { name: 'Move money' }));
+    const aside = await screen.findByRole('region', { name: 'Set aside' });
+    expect(within(aside).getByRole('link', { name: /Travel/ })).toHaveTextContent('₹7,000.00');
+    expect(screen.getByText('30% left')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Remaining this month' })).toHaveClass('level-amber');
+  });
+});
+
+describe('Remaining this month with the confirmed test month', () => {
+  test('₹39,450.00 left of ₹1,52,001.00 is 26%, shown amber', async () => {
+    await renderApp({ state: baseState(monthEntries) });
+    const card = screen.getByRole('region', { name: 'Remaining this month' });
+    expect(card).toHaveClass('level-amber');
+    expect(within(card).getByText('₹39,450.00')).toBeInTheDocument();
+    expect(within(card).getByText('26% left')).toBeInTheDocument();
+    expect(within(card).getByText(/last day of the month/)).toBeInTheDocument();
+    expect(within(card).getByText('Spent this month').nextSibling).toHaveTextContent('₹92,551.00');
+    expect(within(card).getByText('Available this month').nextSibling).toHaveTextContent('₹1,52,001.00');
+    expect(within(card).getByText('Includes ₹49,001.00 carried over from last month.')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Set aside' })).getByRole('link', { name: /Travel/ })).toHaveTextContent('₹10,500.00');
+  });
+
+  test('a Household overspent below zero is shown in red', async () => {
+    const spend: Entry = { id: 'x', createdAt: 1, kind: 'expense', amount: 25000, date: '2026-11-13', by: 'a', cat: 'misc', mode: 'upi', from: 'household' };
+    await renderApp({ state: baseState([spend]) });
+    const wallets = screen.getByRole('region', { name: 'Wallets' });
+    expect(within(wallets).getByText('−₹250.00')).toHaveClass('neg');
+    expect(screen.getByRole('region', { name: 'Remaining this month' })).toHaveClass('level-red');
+  });
+});
+
+describe('Wallets', () => {
+  test('make a wallet, then close it with its money moved back to Household', async () => {
+    const topUp: Entry = { id: 'c1', createdAt: 1, kind: 'contribution', amount: 5000_00, date: '2026-11-01', by: 't' };
+    const noTravel = { ...household, wallets: household.wallets.filter((w) => w.id !== 'travel') };
+    const { user, store } = await renderApp({ state: baseState([topUp], { household: noTravel }) });
+    await user.click(screen.getByRole('link', { name: '+ New wallet' }));
+    await user.type(screen.getByLabelText('Wallet name'), 'Goa trip');
+    await user.click(screen.getByRole('button', { name: 'Make wallet' }));
+    expect(await screen.findByRole('heading', { name: 'Goa trip' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Move money in' }));
+    await user.type(screen.getByLabelText('Amount in rupees'), '2000');
+    await user.click(screen.getByRole('button', { name: 'Move money' }));
+    await user.click(within(await screen.findByRole('region', { name: 'Set aside' })).getByRole('link', { name: /Goa trip/ }));
+
+    await user.click(screen.getByRole('button', { name: 'Close wallet' }));
+    const dialog = screen.getByRole('alertdialog', { name: 'Close Goa trip?' });
+    expect(within(dialog).getByText('Where should the ₹2,000.00 left in Goa trip go?')).toBeInTheDocument();
+    expect(within(dialog).getByRole('radio', { name: 'Household' })).toBeChecked();
+    await user.click(within(dialog).getByRole('button', { name: 'Close wallet' }));
+
+    expect(await screen.findByText('Goa trip closed. ₹2,000.00 moved to Household.')).toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Set aside' })).queryByRole('link', { name: /Goa trip/ })).not.toBeInTheDocument();
+    const saved = (await store.load())!;
+    expect(saved.household.wallets.find((w) => w.name === 'Goa trip')!.closed).toBe(true);
+    expect(saved.entries.at(-1)).toEqual(expect.objectContaining({ kind: 'move', amount: 200000, to: 'household', note: 'Closing Goa trip' }));
+  });
+
+  test('Household and Cash can’t be renamed or closed', async () => {
+    await renderApp({ state: baseState(), path: '/wallet/cash' });
+    expect(screen.getByRole('heading', { name: 'Cash' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close wallet' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Rename wallet' })).not.toBeInTheDocument();
+  });
+
+  test('a wallet name that is taken is refused', async () => {
+    const { user } = await renderApp({ state: baseState(), path: '/wallet/new' });
+    await user.type(screen.getByLabelText('Wallet name'), 'travel');
+    await user.click(screen.getByRole('button', { name: 'Make wallet' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('There is already a wallet called “travel”.');
+  });
 });
 
 describe('Edit and delete', () => {
-  const existing: Entry = { id: 'e1', createdAt: 1, kind: 'expense', amount: 64000, date: '2026-11-08', by: 't', cat: 'groceries', mode: 'cash', note: 'Vegetables' };
+  const existing: Entry = { id: 'e1', createdAt: 1, kind: 'expense', amount: 64000, date: '2026-11-08', by: 't', cat: 'groceries', mode: 'cash', from: 'cash', note: 'Vegetables' };
 
   test('editing keeps the entry and updates it', async () => {
     const { user, store } = await renderApp({ state: baseState([existing]) });
@@ -223,42 +354,19 @@ describe('Edit and delete', () => {
   });
 });
 
-describe('Cash wallet', () => {
-  test('ATM withdrawal adds to the wallet and is not spending', async () => {
-    const { user } = await renderApp({ state: baseState() });
-    await user.click(screen.getByRole('link', { name: '+ ATM withdrawal' }));
-    pressed(screen.getByRole('button', { name: 'ATM' }));
-    await user.type(screen.getByLabelText('Amount in rupees'), '5000');
-    expect(screen.getByText(/Adds ₹5,000.00 to Asha’s cash wallet/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Save ATM withdrawal' }));
-
-    const wallet = await screen.findByRole('region', { name: 'Your cash wallet' });
-    expect(within(wallet).getByText('₹5,000.00')).toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'This month’s spending' })).getAllByText('₹0.00').length).toBeGreaterThan(0);
-  });
-
-  test('a negative wallet is flagged', async () => {
-    const cash: Entry = { id: 'c', createdAt: 1, kind: 'expense', amount: 25000, date: '2026-11-13', by: 'a', cat: 'misc', mode: 'cash' };
-    await renderApp({ state: baseState([cash]) });
-    const wallet = screen.getByRole('region', { name: 'Your cash wallet' });
-    expect(within(wallet).getByText('−₹250.00')).toHaveClass('neg');
-    expect(within(wallet).getByText('Below zero: was an ATM withdrawal missed?')).toBeInTheDocument();
-  });
-});
-
 describe('Report with the confirmed test month', () => {
   test('shows the hand-checked totals by category and by person', async () => {
     const { user } = await renderApp({ state: baseState(monthEntries), path: '/report' });
     expect(screen.getByRole('heading', { name: 'November 2026' })).toBeInTheDocument();
-    expect(screen.getByText('₹92,551.00')).toBeInTheDocument();
-    expect(screen.getByText('30 expenses')).toBeInTheDocument();
+    // Until the report is rebuilt (M5) it shows all spending, Travel included.
+    expect(screen.getByText('₹99,051.00')).toBeInTheDocument();
+    expect(screen.getByText('31 expenses')).toBeInTheDocument();
     const bars = screen.getByRole('region', { name: 'Spending by category' });
     expect(within(bars).getByText('₹8,607.00')).toBeInTheDocument();
-    expect(screen.getByText('₹24,310.00')).toBeInTheDocument(); // card bill, not counted
 
     await user.click(screen.getByRole('button', { name: 'By person' }));
     const people = screen.getByRole('region', { name: 'Spending by person' });
-    expect(within(people).getByText('₹50,169.00')).toBeInTheDocument();
+    expect(within(people).getByText('₹56,669.00')).toBeInTheDocument();
     expect(within(people).getByText('₹41,313.00')).toBeInTheDocument();
     expect(within(people).getByText('₹1,069.00')).toBeInTheDocument();
 
@@ -295,7 +403,7 @@ describe('Household', () => {
   test('leaving asks first, then signs this phone out', async () => {
     const { user, store } = await renderApp({ state: baseState(monthEntries), path: '/household' });
     await user.click(screen.getByRole('button', { name: 'Leave household' }));
-    expect(screen.getByText(/its 35 entries stay for the other members/)).toBeInTheDocument();
+    expect(screen.getByText(/its 40 entries stay for the other members/)).toBeInTheDocument();
     expect(screen.getByText(/join again with the code 482 913/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Leave' }));
     expect(await screen.findByRole('link', { name: 'Create a household' })).toBeInTheDocument();

@@ -1,29 +1,49 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
-import { draftFromEntry, draftToEntry, newDraft, type EntryDraft, type EntryKind } from '../domain/entryDraft';
-import { newId, visibleCategories } from '../domain/household';
+import { draftFromEntry, draftToEntry, newDraft, walletForMode, type EntryDraft, type EntryKind } from '../domain/entryDraft';
+import { newId, openWallets, visibleCategories } from '../domain/household';
+import { availableToMove } from '../domain/ledger';
 import { formatINR, parsePaise, sanitizeAmountInput } from '../domain/money';
-import type { AppState, PaymentMode } from '../domain/types';
+import { CASH_WALLET, HOUSEHOLD_WALLET, type AppState, type PaymentMode } from '../domain/types';
 import { MAX_NOTE_LENGTH } from '../domain/validate';
 import { formMessage, useHousehold } from '../state/appContext';
-import { MODE_LABEL, memberName } from '../ui/helpers';
+import { MODE_LABEL, moveTitle, walletName } from '../ui/helpers';
 import { Segmented } from '../ui/Segmented';
 
-const KIND_OPTIONS = [['expense', 'Expense'], ['atm', 'ATM'], ['transfer', 'Transfer']] as const;
+const KIND_OPTIONS = [['expense', 'Expense'], ['contribution', 'Contribute'], ['move', 'Move']] as const;
 const MODE_OPTIONS = (['upi', 'card', 'bank', 'cash'] as const).map((m) => [m, MODE_LABEL[m]] as const);
-const GIVE_OPTIONS = (['cash', 'upi', 'bank'] as const).map((m) => [m, MODE_LABEL[m]] as const);
 
-function explain(d: EntryDraft, state: AppState): string {
-  const h = state.household;
-  if (d.kind === 'atm') {
-    const p = parsePaise(d.amount);
-    return `Adds ${p ? formatINR(p) : 'this amount'} to ${memberName(h, d.by)}’s cash wallet. It isn’t counted as spending; what you spend in cash is.`;
+/** The other end of a move when only one end is known: Household, or Cash when leaving Household. */
+const otherEnd = (wallet: string) => (wallet === HOUSEHOLD_WALLET ? CASH_WALLET : HOUSEHOLD_WALLET);
+
+/**
+ * How /add?kind=… opens: an expense (default), a contribution, or a move. ATM
+ * and deposit are moves between Household and Cash; `from` and `to` pick any pair.
+ */
+function initialFromParams(state: AppState, today: string, params: URLSearchParams): EntryDraft {
+  const open = new Set(openWallets(state.household).map((w) => w.id));
+  const param = (name: string) => {
+    const v = params.get(name);
+    return v !== null && open.has(v) ? v : null;
+  };
+  switch (params.get('kind')) {
+    case 'contribution':
+      return newDraft(state, today, 'contribution');
+    case 'atm':
+      return newDraft(state, today, 'move', { from: HOUSEHOLD_WALLET, to: CASH_WALLET });
+    case 'deposit':
+      return newDraft(state, today, 'move', { from: CASH_WALLET, to: HOUSEHOLD_WALLET });
+    case 'move': {
+      const from = param('from') ?? (param('to') === HOUSEHOLD_WALLET ? CASH_WALLET : HOUSEHOLD_WALLET);
+      const to = param('to');
+      return newDraft(state, today, 'move', { from, to: to && to !== from ? to : otherEnd(from) });
+    }
+    default:
+      return newDraft(state, today, 'expense');
   }
-  if (d.tkind === 'card') return 'Not counted as spending. The purchases on the card are what count, so add those as expenses.';
-  return `Not counted as spending.${d.mode === 'cash' ? ` Cash moves from ${memberName(h, d.by)}’s wallet to ${memberName(h, d.to)}’s.` : ''}`;
 }
 
-/** Add a new entry (/add, /add?kind=atm) or edit one (/entry/:id). */
+/** Add a new entry (/add, /add?kind=atm …) or edit one (/entry/:id). */
 export function EntryForm() {
   const { state, today, actions } = useHousehold();
   const { id } = useParams();
@@ -32,10 +52,10 @@ export function EntryForm() {
   if (id && !editing) return <Navigate to="/" replace />;
   return (
     <EntryFormInner
-      key={id ?? 'new'}
+      key={id ?? `new-${params.toString()}`}
       state={state}
       today={today()}
-      initial={editing ? draftFromEntry(editing, state) : newDraft(state, today(), params.get('kind') === 'atm' ? 'atm' : 'expense')}
+      initial={editing ? draftFromEntry(editing, state) : initialFromParams(state, today(), params)}
       editing={editing ? { id: editing.id, createdAt: editing.createdAt } : undefined}
       actions={actions}
     />
@@ -68,17 +88,28 @@ function EntryFormInner({
   const h = state.household;
   const members = h.members.map((m) => [m.id, m.name] as const);
 
+  // Open wallets, plus a closed one this entry already used (so an old entry stays editable).
+  const used = new Set(editing ? [initial.from, initial.kind === 'move' ? initial.to : ''] : []);
+  const pickable = h.wallets.filter((w) => !w.closed || used.has(w.id));
+
   const set = (patch: Partial<EntryDraft>) => {
     setD((prev) => ({ ...prev, ...patch }));
     setError('');
   };
 
-  // Expenses default to the last-used payment mode; money handed to a member defaults to cash.
-  const expenseMode: PaymentMode = initial.kind === 'expense' ? initial.mode : state.lastMode;
-  const modeFor = (kind: EntryKind, tkind: EntryDraft['tkind']): PaymentMode =>
-    kind === 'transfer' && tkind === 'member' ? (initial.kind === 'transfer' && initial.tkind === 'member' ? initial.mode : 'cash') : expenseMode;
-  const setKind = (kind: EntryKind) => set({ kind, mode: modeFor(kind, d.tkind) });
-  const setTransferKind = (tkind: EntryDraft['tkind']) => set({ tkind, mode: modeFor('transfer', tkind) });
+  /** Switching kind keeps the amount, date and note. An expense goes back to its payment mode's wallet. */
+  const setKind = (kind: EntryKind) => {
+    if (kind === d.kind) return;
+    if (kind === 'move') set({ kind, from: HOUSEHOLD_WALLET, to: CASH_WALLET });
+    else if (kind === 'expense') set({ kind, from: walletForMode(d.mode) });
+    else set({ kind });
+  };
+
+  /** Cash always comes out of the Cash wallet; switching away from cash goes back to Household. */
+  const setMode = (mode: PaymentMode) => {
+    if (mode === 'cash') set({ mode, from: CASH_WALLET });
+    else set({ mode, from: d.from === CASH_WALLET ? HOUSEHOLD_WALLET : d.from });
+  };
 
   const close = () => navigate('/', { replace: true });
 
@@ -129,7 +160,21 @@ function EntryFormInner({
   const current = d.cat ? h.categories.find((c) => c.id === d.cat) : undefined;
   if (current?.hidden) categories.push(current); // editing an entry whose category was hidden later
 
-  const saveLabel = editing ? 'Save changes' : { expense: 'Save expense', atm: 'Save ATM withdrawal', transfer: 'Save transfer' }[d.kind];
+  // UPI, card and bank come out of Household or a reserved wallet; cash only out of Cash.
+  const expenseWallets = pickable.filter((w) => w.id !== CASH_WALLET).map((w) => [w.id, w.name] as const);
+  const walletOptions = pickable.map((w) => [w.id, w.name] as const);
+  const amount = parsePaise(d.amount);
+  const moveName = moveTitle(h, d.from, d.to);
+  const moveAvailable = d.kind === 'move' ? availableToMove(state.entries, d.from, d.date || today, editing?.id) : 0;
+  const householdNow = availableToMove(state.entries, HOUSEHOLD_WALLET, today, editing?.id);
+
+  let saveLabel: string;
+  if (editing) saveLabel = 'Save changes';
+  else if (d.kind === 'expense') saveLabel = 'Save expense';
+  else if (d.kind === 'contribution') saveLabel = 'Save contribution';
+  else if (moveName === 'ATM withdrawal') saveLabel = 'Save ATM withdrawal';
+  else if (moveName === 'Cash deposit') saveLabel = 'Save cash deposit';
+  else saveLabel = 'Move money';
 
   return (
     <form className="sheet" onSubmit={save} noValidate>
@@ -155,12 +200,7 @@ function EntryFormInner({
             <button type="button" className="btn sm alt grow" onClick={() => setConfirmDelete(false)}>
               Keep
             </button>
-            <button
-              type="button"
-              className="btn sm danger grow"
-              disabled={busy}
-              onClick={() => remove(editing.id)}
-            >
+            <button type="button" className="btn sm danger grow" disabled={busy} onClick={() => remove(editing.id)}>
               Delete
             </button>
           </div>
@@ -203,55 +243,55 @@ function EntryFormInner({
               + New
             </button>
           </div>
-          <Segmented label="Payment mode" options={MODE_OPTIONS} value={d.mode} onChange={(mode) => set({ mode })} />
+          <Segmented label="Payment mode" options={MODE_OPTIONS} value={d.mode} onChange={setMode} />
           <div className="labelled-row">
-            <span className="lbl" style={{ width: 'auto' }}>
-              Paid by
-            </span>
+            <span className="lbl">From</span>
+            {d.mode === 'cash' ? (
+              <span className="muted small">Cash wallet (cash is always paid from Cash)</span>
+            ) : (
+              <Segmented label="From wallet" variant="chips" options={expenseWallets} value={d.from} onChange={(from) => set({ from })} />
+            )}
+          </div>
+          <div className="labelled-row">
+            <span className="lbl">Paid by</span>
             <Segmented label="Paid by" variant="chips" options={members} value={d.by} onChange={(by) => set({ by })} />
           </div>
         </>
       )}
 
-      {d.kind === 'atm' && (
+      {d.kind === 'contribution' && (
         <>
-          <div className="lbl">Who withdrew?</div>
-          <Segmented label="Who withdrew" options={members} value={d.by} onChange={(by) => set({ by })} />
-          <div className="note">{explain(d, state)}</div>
+          <div className="lbl">Who is putting money in?</div>
+          <Segmented label="Who contributed" options={members} value={d.by} onChange={(by) => set({ by })} />
+          <div className="note">Goes into Household, on top of the {formatINR(householdNow)} already there. Not counted as spending.</div>
         </>
       )}
 
-      {d.kind === 'transfer' && (
+      {d.kind === 'move' && (
         <>
-          <Segmented
-            label="Kind of transfer"
-            options={[['card', 'Credit card bill'], ['member', 'To a member']] as const}
-            value={d.tkind}
-            onChange={setTransferKind}
-          />
           <div className="labelled-row">
-            <span className="lbl">{d.tkind === 'member' ? 'From' : 'Paid by'}</span>
-            <div className="grow">
-              <Segmented label={d.tkind === 'member' ? 'From' : 'Paid by'} options={members} value={d.by} onChange={(by) => set({ by })} />
-            </div>
+            <span className="lbl">From</span>
+            <Segmented
+              label="Move from"
+              variant="chips"
+              options={walletOptions}
+              value={d.from}
+              onChange={(from) => set({ from, to: from === d.to ? otherEnd(from) : d.to })}
+            />
           </div>
-          {d.tkind === 'member' && (
-            <>
-              <div className="labelled-row">
-                <span className="lbl">To</span>
-                <div className="grow">
-                  <Segmented label="To" options={members} value={d.to} onChange={(to) => set({ to })} />
-                </div>
-              </div>
-              <div className="labelled-row">
-                <span className="lbl">Given as</span>
-                <div className="grow">
-                  <Segmented label="Given as" options={GIVE_OPTIONS} value={d.mode === 'card' ? 'cash' : d.mode} onChange={(mode) => set({ mode })} />
-                </div>
-              </div>
-            </>
-          )}
-          <div className="note grey">{explain(d, state)}</div>
+          <div className="labelled-row">
+            <span className="lbl">To</span>
+            <Segmented
+              label="Move to"
+              variant="chips"
+              options={walletOptions.filter(([id]) => id !== d.from)}
+              value={d.to}
+              onChange={(to) => set({ to })}
+            />
+          </div>
+          <div className={`note ${amount !== null && amount > moveAvailable ? 'grey' : ''}`}>
+            <b>{moveName}.</b> {walletName(h, d.from)} has {formatINR(moveAvailable)} to move. Not counted as spending.
+          </div>
         </>
       )}
 

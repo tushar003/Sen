@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router';
 import { addMonths, monthKey, monthLabel } from '../domain/dates';
-import { expensesInMonth, monthTotal, nonSpendingTotals, totalsByCategory, totalsByPerson } from '../domain/ledger';
+import { expensesIn, spent, totalsByCategory, totalsByPerson } from '../domain/ledger';
 import { formatINR } from '../domain/money';
 import type { MonthKey } from '../domain/types';
 import { useHousehold } from '../state/appContext';
@@ -35,12 +35,12 @@ export function Report() {
     setParams({ ...(p.m !== thisMonth ? { m: p.m } : {}), ...(p.view !== 'cat' ? { view: p.view } : {}), ...(p.who !== 'all' ? { who: p.who } : {}) }, { replace: true });
   };
 
-  const total = monthTotal(entries, month, memberId);
-  const count = expensesInMonth(entries, month, memberId).length;
+  const total = spent(entries, month, 'all', memberId);
+  const count = expensesIn(entries, month, 'all', memberId).length;
 
   let rows: BarRow[];
   if (view === 'cat') {
-    rows = totalsByCategory(entries, month, memberId).map((t) => ({ id: t.id, name: categoryName(h, t.id), total: t.total, color: 'var(--acc)' }));
+    rows = totalsByCategory(entries, month, 'all', memberId).map((t) => ({ id: t.id, name: categoryName(h, t.id), total: t.total, color: 'var(--acc)' }));
   } else {
     const byPerson = new Map(totalsByPerson(entries, month).map((t) => [t.id, t.total]));
     rows = h.members
@@ -49,7 +49,6 @@ export function Report() {
       .sort((a, b) => b.total - a.total);
   }
   const max = rows.length ? Math.max(...rows.map((r) => r.total)) : 0;
-  const other = nonSpendingTotals(entries, month, memberId);
   const atNow = month >= thisMonth;
 
   return (
@@ -101,21 +100,6 @@ export function Report() {
         )}
       </section>
 
-      <section className="card">
-        <b style={{ fontSize: 15 }}>Not counted as spending</b>
-        {(
-          [
-            ['ATM withdrawals (moved to cash)', other.atm],
-            ['Credit card bills paid', other.cardBills],
-            ['Money between members', other.memberTransfers],
-          ] as const
-        ).map(([label, amount]) => (
-          <div className="row between small muted" key={label}>
-            <span>{label}</span>
-            <span className="num">{formatINR(amount)}</span>
-          </div>
-        ))}
-      </section>
     </main>
   );
 }

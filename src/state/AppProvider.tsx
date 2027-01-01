@@ -143,6 +143,21 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
       async newCode() {
         setHousehold(await guard(() => store.newCode()));
       },
+      async addWallet(name) {
+        const before = new Set(current().household.wallets.map((w) => w.id));
+        const household = await guard(() => store.addWallet(name));
+        setHousehold(household);
+        const made = household.wallets.find((w) => !before.has(w.id));
+        if (!made) throw new ActionFailed('Wallet missing after adding it');
+        return made.id;
+      },
+      async renameWallet(id, name) {
+        setHousehold(await guard(() => store.renameWallet(id, name)));
+      },
+      async closeWallet(id, to) {
+        const { household, entries } = await guard(() => store.closeWallet(id, to));
+        commit({ ...current(), household, entries });
+      },
       async leaveHousehold() {
         await guard(() => store.leave());
         commit(null);

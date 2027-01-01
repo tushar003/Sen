@@ -1,4 +1,4 @@
-import { addDays, addMonths, dateLabel, isISODate, monthKey, monthLabel, todayIST } from './dates';
+import { addDays, addMonths, dateLabel, daysBetween, isISODate, monthKey, monthLabel, todayIST } from './dates';
 
 describe('todayIST', () => {
   test('31 Dec 23:59 IST is still December', () => {
@@ -54,4 +54,10 @@ test('dateLabel', () => {
   expect(dateLabel('2026-11-05', today)).toBe('5 Nov');
   expect(dateLabel('2025-11-05', today)).toBe('5 Nov 2025');
   expect(dateLabel('2026-12-31', '2027-01-01')).toBe('Yesterday');
+});
+
+test('daysBetween counts whole days, across months', () => {
+  expect(daysBetween('2026-11-21', '2026-11-30')).toBe(9);
+  expect(daysBetween('2026-11-30', '2026-11-30')).toBe(0);
+  expect(daysBetween('2026-02-28', '2026-03-01')).toBe(1);
 });

@@ -1,4 +1,4 @@
-import type { Household, PaymentMode } from '../domain/types';
+import { CASH_WALLET, HOUSEHOLD_WALLET, type Household, type PaymentMode } from '../domain/types';
 
 export const MODE_LABEL: Record<PaymentMode, string> = { upi: 'UPI', card: 'Card', bank: 'Bank', cash: 'Cash' };
 
@@ -33,4 +33,15 @@ export async function copyText(text: string): Promise<void> {
   } catch {
     // Clipboard can be blocked (e.g. insecure context); the code stays visible on screen.
   }
+}
+
+export function walletName(h: Household, walletId: string): string {
+  return h.wallets.find((w) => w.id === walletId)?.name ?? 'Former wallet';
+}
+
+/** What a move is called: Household → Cash is an ATM withdrawal, Cash → Household a cash deposit. */
+export function moveTitle(h: Household, from: string, to: string): string {
+  if (from === HOUSEHOLD_WALLET && to === CASH_WALLET) return 'ATM withdrawal';
+  if (from === CASH_WALLET && to === HOUSEHOLD_WALLET) return 'Cash deposit';
+  return `${walletName(h, from)} → ${walletName(h, to)}`;
 }

@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { HouseholdError } from '../../src/domain/household';
-import { cashWallet, monthTotal } from '../../src/domain/ledger';
+import { monthSummary, spent, walletBalance } from '../../src/domain/ledger';
 import * as fx from '../../src/domain/__fixtures__/testMonth';
 import type { Entry } from '../../src/domain/types';
 import { createTestDb } from '../test/testDb';
@@ -29,7 +29,11 @@ async function device(token: string) {
 }
 
 const expense = (over: Partial<Entry> & Record<string, unknown>, cat: string, by: string) =>
-  ({ id: 'e1', kind: 'expense', date: '2026-11-05', amount: 1250, cat, mode: 'upi', by, createdAt: 1, ...over }) as Entry;
+  ({ id: 'e1', kind: 'expense', date: '2026-11-05', amount: 1250, cat, mode: 'upi', from: 'household', by, createdAt: 1, ...over }) as Entry;
+const contribution = (id: string, amount: number, by: string, date = '2026-11-01') =>
+  ({ id, kind: 'contribution', date, amount, by, createdAt: 1 }) as Entry;
+const move = (id: string, amount: number, by: string, from: string, to: string, date = '2026-11-05') =>
+  ({ id, kind: 'move', date, amount, by, from, to, createdAt: 1 }) as Entry;
 
 describe('creating a household', () => {
   test('stores the household, members and 11 default categories, and returns a device token', async () => {
@@ -41,6 +45,7 @@ describe('creating a household', () => {
       ['Maa', false],
     ]);
     expect(snapshot.household.categories).toHaveLength(11);
+    expect(snapshot.household.wallets.map((w) => w.id)).toEqual(['household', 'cash']);
     expect(snapshot.me).toBe(snapshot.household.members[0].id);
     expect(snapshot.entries).toEqual([]);
     expect(token.length).toBeGreaterThanOrEqual(40);
@@ -160,12 +165,12 @@ describe('entries', () => {
     const cat = snapshot.household.categories[0].id;
     await repo.saveEntry(sql, d, expense({ amount: 284050, note: 'BigBasket' }, cat, t.id), TODAY);
     expect((await repo.loadSnapshot(sql, d)).entries).toEqual([
-      { id: 'e1', kind: 'expense', date: '2026-11-05', amount: 284050, cat, mode: 'upi', by: t.id, note: 'BigBasket', createdAt: 1 },
+      { id: 'e1', kind: 'expense', date: '2026-11-05', amount: 284050, cat, mode: 'upi', from: 'household', by: t.id, note: 'BigBasket', createdAt: 1 },
     ]);
-    await repo.saveEntry(sql, d, expense({ amount: 100, mode: 'cash' }, cat, t.id), TODAY);
+    await repo.saveEntry(sql, d, expense({ amount: 100, mode: 'cash', from: 'cash' }, cat, t.id), TODAY);
     const after = (await repo.loadSnapshot(sql, d)).entries;
     expect(after).toHaveLength(1);
-    expect(after[0]).toMatchObject({ amount: 100, mode: 'cash' });
+    expect(after[0]).toMatchObject({ amount: 100, mode: 'cash', from: 'cash' });
     expect(after[0]).not.toHaveProperty('note');
     expect(await repo.deleteEntry(sql, d, 'e1')).toBe(true);
     expect(await repo.deleteEntry(sql, d, 'e1')).toBe(false);
@@ -183,6 +188,9 @@ describe('entries', () => {
     ['a future date', { date: '2026-12-01' }, 'can’t be in the future'],
     ['a bad date', { date: '2026-02-30' }, 'Pick a date.'],
     ['an unknown kind', { kind: 'refund' }, 'Unknown kind'],
+    ['an old card bill payment', { kind: 'transfer', tkind: 'card' }, 'Unknown kind'],
+    ['a cash expense from Household', { mode: 'cash' }, 'Cash payments come out of the Cash wallet.'],
+    ['an unknown wallet', { from: 'nope' }, 'Pick which wallet paid.'],
     ['a long note', { note: 'x'.repeat(201) }, 'too long'],
   ])('refuses %s', async (_name, over, message) => {
     const { token, snapshot } = await create();
@@ -197,15 +205,49 @@ describe('entries', () => {
     const { snapshot } = await create();
     const [{ id }] = await sql.query<{ id: string }>('SELECT id FROM households');
     const insert = (cols: string) =>
-      sql.query(`INSERT INTO entries (household_id, id, kind, date, amount_paise, by_member, cat, mode, tkind, to_member, created_at) VALUES ${cols}`, [id]);
+      sql.query(`INSERT INTO entries (household_id, id, kind, date, amount_paise, by_member, cat, mode, from_wallet, to_wallet, created_at) VALUES ${cols}`, [id]);
     const me = snapshot.me;
     const cat = snapshot.household.categories[0].id;
-    await expect(insert(`($1, 'a', 'expense', '2026-11-01', 0, '${me}', '${cat}', 'upi', NULL, NULL, 1)`)).rejects.toThrow(/check/i);
-    await expect(insert(`($1, 'c', 'expense', '2026-11-01', 99999999999, '${me}', '${cat}', 'upi', NULL, NULL, 1)`)).rejects.toThrow(/check/i);
-    await expect(insert(`($1, 'd', 'expense', '2026-11-01', 100, '${me}', NULL, 'upi', NULL, NULL, 1)`)).rejects.toThrow(/check/i);
-    await expect(insert(`($1, 'e', 'expense', '2026-11-01', 100, 'ghost', '${cat}', 'upi', NULL, NULL, 1)`)).rejects.toThrow(/foreign key/i);
-    await expect(insert(`($1, 'f', 'transfer', '2026-11-01', 100, '${me}', NULL, 'cash', 'member', '${me}', 1)`)).rejects.toThrow(/check/i);
-    await expect(insert(`($1, 'g', 'atm', '2026-11-01', 100, '${me}', NULL, 'cash', NULL, NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'a', 'expense', '2026-11-01', 0, '${me}', '${cat}', 'upi', 'household', NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'c', 'expense', '2026-11-01', 99999999999, '${me}', '${cat}', 'upi', 'household', NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'd', 'expense', '2026-11-01', 100, '${me}', NULL, 'upi', 'household', NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'e', 'expense', '2026-11-01', 100, 'ghost', '${cat}', 'upi', 'household', NULL, 1)`)).rejects.toThrow(/foreign key/i);
+    await expect(insert(`($1, 'f', 'expense', '2026-11-01', 100, '${me}', '${cat}', 'cash', 'household', NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'g', 'expense', '2026-11-01', 100, '${me}', '${cat}', 'upi', 'cash', NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'h', 'move', '2026-11-01', 100, '${me}', NULL, NULL, 'cash', 'cash', 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'i', 'move', '2026-11-01', 100, '${me}', NULL, NULL, 'cash', 'ghost', 1)`)).rejects.toThrow(/foreign key/i);
+    await expect(insert(`($1, 'j', 'contribution', '2026-11-01', 100, '${me}', NULL, NULL, 'household', NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(insert(`($1, 'k', 'atm', '2026-11-01', 100, '${me}', NULL, NULL, NULL, NULL, 1)`)).rejects.toThrow(/check/i);
+    await expect(
+      sql.query(`INSERT INTO wallets (household_id, id, name, kind, position) VALUES ($1, 'w', 'cash', 'reserved', 5)`, [id]),
+    ).rejects.toThrow(/unique/i);
+  });
+
+  test('a move can’t spend money its wallet doesn’t have; an expense can', async () => {
+    const { token, snapshot } = await create();
+    const d = await device(token);
+    const me = snapshot.me;
+    await repo.saveEntry(sql, d, contribution('c1', 10000_00, me), TODAY);
+    await expect(repo.saveEntry(sql, d, move('m1', 10000_01, me, 'household', 'cash'), TODAY)).rejects.toThrow(
+      'Household only has ₹10,000.00 to move.',
+    );
+    await repo.saveEntry(sql, d, move('m1', 10000_00, me, 'household', 'cash'), TODAY);
+    await repo.saveEntry(sql, d, expense({ id: 'x1', amount: 500_00 }, snapshot.household.categories[0].id, me), TODAY);
+    const { entries } = await repo.loadSnapshot(sql, d);
+    expect(walletBalance(entries, 'household')).toBe(-500_00);
+    expect(walletBalance(entries, 'cash')).toBe(10000_00);
+  });
+
+  test('two phones moving the same money at once: only one move is saved', async () => {
+    const { token, snapshot } = await create();
+    const d = await device(token);
+    await repo.saveEntry(sql, d, contribution('c1', 1000, snapshot.me), TODAY);
+    const results = await Promise.allSettled([
+      repo.saveEntry(sql, d, move('m1', 800, snapshot.me, 'household', 'cash'), TODAY),
+      repo.saveEntry(sql, d, move('m2', 800, snapshot.me, 'household', 'cash'), TODAY),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect(walletBalance((await repo.loadSnapshot(sql, d)).entries, 'household')).toBe(200);
   });
 
   test('one household can never read, edit or delete another household’s entries', async () => {
@@ -248,6 +290,62 @@ describe('categories', () => {
   });
 });
 
+describe('wallets', () => {
+  test('add and rename a reserved wallet; Household and Cash stay fixed', async () => {
+    const { token } = await create();
+    const d = await device(token);
+    let h = await repo.addWallet(sql, d, 'Travel', () => 'w1');
+    expect(h.wallets[2]).toEqual({ id: 'w1', name: 'Travel', kind: 'reserved', closed: false });
+    h = await repo.renameWallet(sql, d, 'w1', 'Goa trip');
+    expect(h.wallets[2].name).toBe('Goa trip');
+    await expect(repo.addWallet(sql, d, 'goa TRIP')).rejects.toThrow('already a wallet');
+    await expect(repo.renameWallet(sql, d, 'cash', 'Purse')).rejects.toThrow('Cash can’t be renamed.');
+  });
+
+  test('closing moves what is left to the chosen wallet, dated today, then closes it', async () => {
+    const { token, snapshot } = await create();
+    const d = await device(token);
+    const me = snapshot.me;
+    await repo.addWallet(sql, d, 'Travel', () => 'w1');
+    await repo.saveEntry(sql, d, contribution('c1', 5000_00, me), TODAY);
+    await repo.saveEntry(sql, d, move('m1', 2000_00, me, 'household', 'w1'), TODAY);
+
+    await expect(repo.closeWallet(sql, d, 'w1', null, TODAY)).rejects.toThrow('Pick where the ₹2,000.00 left in Travel should go.');
+    const after = await repo.closeWallet(sql, d, 'w1', 'household', TODAY, () => 'close1');
+    expect(after.household.wallets.find((w) => w.id === 'w1')!.closed).toBe(true);
+    expect(after.entries.find((e) => e.id === 'close1')).toMatchObject({
+      kind: 'move', amount: 2000_00, from: 'w1', to: 'household', date: TODAY, by: me, note: 'Closing Travel',
+    });
+    expect(walletBalance(after.entries, 'household')).toBe(5000_00);
+    // The name is free again, and the closed wallet's entries stay.
+    const h = await repo.addWallet(sql, d, 'Travel', () => 'w2');
+    expect(h.wallets.map((w) => [w.id, w.closed])).toEqual([['household', false], ['cash', false], ['w1', true], ['w2', false]]);
+  });
+
+  test('a wallet that went negative is covered from the chosen wallet before closing', async () => {
+    const { token, snapshot } = await create();
+    const d = await device(token);
+    const me = snapshot.me;
+    await repo.addWallet(sql, d, 'Travel', () => 'w1');
+    await repo.saveEntry(sql, d, contribution('c1', 5000_00, me), TODAY);
+    await repo.saveEntry(sql, d, expense({ from: 'w1', amount: 300_00 }, snapshot.household.categories[0].id, me), TODAY);
+    const after = await repo.closeWallet(sql, d, 'w1', 'household', TODAY, () => 'close1');
+    expect(after.entries.find((e) => e.id === 'close1')).toMatchObject({ amount: 300_00, from: 'household', to: 'w1' });
+    expect(walletBalance(after.entries, 'w1')).toBe(0);
+    expect(walletBalance(after.entries, 'household')).toBe(4700_00);
+  });
+
+  test('a closed wallet can’t be picked for a new entry', async () => {
+    const { token, snapshot } = await create();
+    const d = await device(token);
+    await repo.addWallet(sql, d, 'Travel', () => 'w1');
+    await repo.closeWallet(sql, d, 'w1', null, TODAY);
+    await expect(
+      repo.saveEntry(sql, d, expense({ from: 'w1' }, snapshot.household.categories[0].id, snapshot.me), TODAY),
+    ).rejects.toThrow('Pick which wallet paid.');
+  });
+});
+
 describe('acceptance: the confirmed November 2026 test month through the database', () => {
   test('totals read back from the database match docs/test-month.md', async () => {
     const ids = [...fx.members.map((m) => m.id), ...fx.categories.map((c) => c.id)];
@@ -257,19 +355,24 @@ describe('acceptance: the confirmed November 2026 test month through the databas
       { makeId: () => ids.shift()! },
     );
     const d = await device(token);
+    await repo.addWallet(sql, d, 'Travel', () => 'travel');
     for (const e of fx.entries) await repo.saveEntry(sql, d, e, TODAY);
 
-    const { entries } = await repo.loadSnapshot(sql, d);
-    expect(entries).toHaveLength(35);
-    expect(monthTotal(entries, fx.MONTH)).toBe(92551_00);
-    expect(cashWallet(entries, 't')).toBe(1140_00);
-    expect(cashWallet(entries, 'a')).toBe(4014_50);
-    expect(cashWallet(entries, 'p')).toBe(-670_00);
+    const { entries, household } = await repo.loadSnapshot(sql, d);
+    expect(entries).toHaveLength(40);
+    expect(spent(entries, fx.MONTH, 'everyday')).toBe(92551_00);
+    const s = monthSummary(entries, household.wallets, fx.MONTH);
+    expect(s.wallets.map((w) => [w.id, w.opening, w.closing])).toEqual([
+      ['household', 49001_00, 35965_50],
+      ['cash', 0, 3484_50],
+      ['travel', 0, 10500_00],
+    ]);
+    expect([s.available, s.remaining, s.level]).toEqual([152001_00, 39450_00, 'amber']);
 
     // The same month total straight from SQL.
     const [{ total }] = await sql.query<{ total: string }>(
       `SELECT sum(amount_paise)::text AS total FROM entries
-        WHERE kind = 'expense' AND date >= '2026-11-01' AND date < '2026-12-01'`,
+        WHERE kind = 'expense' AND from_wallet IN ('household', 'cash') AND date >= '2026-11-01' AND date < '2026-12-01'`,
     );
     expect(total).toBe('9255100');
   });

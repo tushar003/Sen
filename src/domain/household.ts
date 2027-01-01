@@ -1,6 +1,15 @@
-import type { Category, Household, Member } from './types';
+import { CASH_WALLET, HOUSEHOLD_WALLET, type Category, type Household, type Member, type Wallet } from './types';
 
 export const MAX_MEMBERS = 6;
+
+/** Reserved wallets open at once (Household and Cash not counted). */
+export const MAX_OPEN_WALLETS = 10;
+
+/** The two wallets every household starts with. */
+export const FIXED_WALLETS: readonly Wallet[] = [
+  { id: HOUSEHOLD_WALLET, name: 'Household', kind: 'household', closed: false },
+  { id: CASH_WALLET, name: 'Cash', kind: 'cash', closed: false },
+];
 
 export const DEFAULT_CATEGORY_NAMES = [
   'Groceries', 'Rent', 'House help', 'Utilities', 'School fees', 'Shopping',
@@ -68,7 +77,7 @@ export function createHousehold(
   const members: Member[] = names.map((n, i) => ({ id: makeId(), name: n, joined: i === 0 }));
   const categories: Category[] = DEFAULT_CATEGORY_NAMES.map((n) => ({ id: makeId(), name: n, hidden: false }));
   return {
-    household: { name, code: newHouseholdCode(random), members, categories },
+    household: { name, code: newHouseholdCode(random), members, categories, wallets: FIXED_WALLETS.map((w) => ({ ...w })) },
     me: members[0].id,
   };
 }
@@ -119,4 +128,58 @@ export function regenerateCode(h: Household, random: () => number = Math.random)
   // Guarantee it differs from the old one.
   while (code === h.code) code = newHouseholdCode();
   return { ...h, code };
+}
+
+// ---------- wallets ----------
+
+/** Wallets that can be picked for new entries: Household, Cash and open reserved wallets. */
+export function openWallets(h: Household): Wallet[] {
+  return h.wallets.filter((w) => !w.closed);
+}
+
+function findWallet(h: Household, id: string): Wallet {
+  const w = h.wallets.find((x) => x.id === id);
+  if (!w) throw new HouseholdError('That wallet no longer exists.');
+  return w;
+}
+
+/** Open wallets' names, so a closed wallet's name can be used again. */
+const openNames = (h: Household, exceptId?: string) =>
+  openWallets(h).filter((w) => w.id !== exceptId).map((w) => w.name);
+
+/** Make a reserved wallet, e.g. Travel. */
+export function addWallet(h: Household, rawName: string, makeId: IdMaker = newId): Household {
+  const name = cleanName(rawName, 'Wallet name');
+  if (openWallets(h).filter((w) => w.kind === 'reserved').length >= MAX_OPEN_WALLETS) {
+    throw new HouseholdError(`You can have at most ${MAX_OPEN_WALLETS} wallets besides Household and Cash.`);
+  }
+  assertUnique(openNames(h), name, 'wallet');
+  return { ...h, wallets: [...h.wallets, { id: makeId(), name, kind: 'reserved', closed: false }] };
+}
+
+/** Rename a reserved wallet. Household and Cash keep their names. */
+export function renameWallet(h: Household, id: string, rawName: string): Household {
+  const current = findWallet(h, id);
+  if (current.kind !== 'reserved') throw new HouseholdError(`${current.name} can’t be renamed.`);
+  if (current.closed) throw new HouseholdError('That wallet is closed.');
+  const name = cleanName(rawName, 'Wallet name');
+  if (name === current.name) return h;
+  assertUnique(openNames(h, id), name, 'wallet');
+  return { ...h, wallets: h.wallets.map((w) => (w.id === id ? { ...w, name } : w)) };
+}
+
+/**
+ * Close a reserved wallet. It must be empty: move its balance to another
+ * wallet first (the screen asks where it should go). Its entries stay.
+ */
+export function closeWallet(h: Household, id: string, balance: number): Household {
+  const current = findWallet(h, id);
+  if (current.kind !== 'reserved') throw new HouseholdError(`${current.name} can’t be closed.`);
+  if (current.closed) return h;
+  if (balance !== 0) throw new HouseholdError(`Move the money out of ${current.name} before closing it.`);
+  return { ...h, wallets: h.wallets.map((w) => (w.id === id ? { ...w, closed: true } : w)) };
+}
+
+export function walletName(h: Household, id: string): string {
+  return h.wallets.find((w) => w.id === id)?.name ?? 'Unknown wallet';
 }

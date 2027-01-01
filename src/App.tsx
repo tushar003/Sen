@@ -5,6 +5,7 @@ import { Household } from './screens/Household';
 import { Layout } from './screens/Layout';
 import { Create, Join, Ready, Start } from './screens/Onboarding';
 import { Report } from './screens/Report';
+import { NewWallet, WalletScreen } from './screens/Wallet';
 import { useApp } from './state/appContext';
 
 export default function App() {
@@ -43,6 +44,8 @@ export default function App() {
               <Route path="report" element={<Report />} />
               <Route path="household" element={<Household />} />
             </Route>
+            <Route path="wallet/:id" element={<WalletScreen />} />
+            <Route path="wallet/new" element={<NewWallet />} />
             <Route path="add" element={<EntryForm />} />
             <Route path="entry/:id" element={<EntryForm />} />
             <Route path="ready" element={<Ready />} />

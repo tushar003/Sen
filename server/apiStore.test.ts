@@ -41,7 +41,7 @@ function phone(storage = fakeStorage()) {
 }
 
 const entry = (id: string, cat: string, by: string, amount = 1250): Entry => ({
-  id, kind: 'expense', date: '2026-11-05', amount, cat, mode: 'cash', by, createdAt: 1,
+  id, kind: 'expense', date: '2026-11-05', amount, cat, mode: 'cash', from: 'cash', by, createdAt: 1,
 });
 
 test('a phone with no household loads nothing, and old v1 local data is removed', async () => {
@@ -89,6 +89,18 @@ test('category and code changes come back as the updated household', async () =>
   expect((await store.renameCategory(med.id, 'Doctor')).categories.find((c) => c.id === med.id)!.name).toBe('Doctor');
   expect((await store.setCategoryHidden(med.id, true)).categories.find((c) => c.id === med.id)!.hidden).toBe(true);
   expect((await store.newCode()).code).not.toBe(s.household.code);
+});
+
+test('wallets: add, rename and close come back from the server', async () => {
+  const { store } = phone();
+  const s = await store.createHousehold({ householdName: 'Home', myName: 'Tushar', otherNames: [] });
+  const travel = (await store.addWallet('Travel')).wallets.find((w) => w.name === 'Travel')!;
+  expect((await store.renameWallet(travel.id, 'Goa')).wallets.find((w) => w.id === travel.id)!.name).toBe('Goa');
+  await store.saveEntry({ id: 'c1', kind: 'contribution', date: '2026-11-01', amount: 500, by: s.me, createdAt: 1 });
+  await store.saveEntry({ id: 'm1', kind: 'move', date: '2026-11-02', amount: 200, by: s.me, from: 'household', to: travel.id, createdAt: 2 });
+  const closed = await store.closeWallet(travel.id, 'household');
+  expect(closed.household.wallets.find((w) => w.id === travel.id)!.closed).toBe(true);
+  expect(closed.entries).toHaveLength(3);
 });
 
 test('server messages arrive as HouseholdError, for the screen to show', async () => {

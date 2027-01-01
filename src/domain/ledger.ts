@@ -1,29 +1,58 @@
-import { monthKey } from './dates';
+import { addDays, addMonths, monthKey } from './dates';
 import { sumPaise } from './money';
-import type { Entry, Expense, ISODate, Member, MonthKey, Paise } from './types';
+import {
+  CASH_WALLET,
+  HOUSEHOLD_WALLET,
+  type Entry,
+  type Expense,
+  type ISODate,
+  type MonthKey,
+  type Paise,
+  type Wallet,
+} from './types';
+
+/**
+ * A period is a month (`2026-11`) or a single day (`2026-11-05`). An entry is
+ * in it when its date starts with it.
+ */
+export type Period = MonthKey | ISODate;
+
+const inPeriod = (date: ISODate, period: Period) => date.startsWith(period);
 
 export function isExpense(e: Entry): e is Expense {
   return e.kind === 'expense';
 }
 
+/** Household and Cash: the money for daily life. Every other wallet is reserved. */
+export function isEveryday(walletId: string): boolean {
+  return walletId === HOUSEHOLD_WALLET || walletId === CASH_WALLET;
+}
+
 /**
- * Expenses dated in the given IST calendar month, optionally only one member's.
- * ATM withdrawals and transfers are never spending, so they are never included.
+ * Which spending to count. Everyday is what Household and Cash paid for (the
+ * home screen's "Spent this month"); reserved is what Travel and the like paid for.
  */
-export function expensesInMonth(
+export type SpendScope = 'all' | 'everyday' | 'reserved';
+
+const inScope = (e: Expense, scope: SpendScope) =>
+  scope === 'all' || (scope === 'everyday') === isEveryday(e.from);
+
+/** Expenses in a period, optionally only one member's. Contributions and moves are never spending. */
+export function expensesIn(
   entries: readonly Entry[],
-  month: MonthKey,
+  period: Period,
+  scope: SpendScope = 'all',
   memberId?: string,
 ): Expense[] {
   return entries.filter(
     (e): e is Expense =>
-      isExpense(e) && monthKey(e.date) === month && (memberId === undefined || e.by === memberId),
+      isExpense(e) && inPeriod(e.date, period) && inScope(e, scope) && (memberId === undefined || e.by === memberId),
   );
 }
 
-/** Total spending in a month (expenses only). */
-export function monthTotal(entries: readonly Entry[], month: MonthKey, memberId?: string): Paise {
-  return sumPaise(expensesInMonth(entries, month, memberId));
+/** Total spending in a period. */
+export function spent(entries: readonly Entry[], period: Period, scope: SpendScope = 'all', memberId?: string): Paise {
+  return sumPaise(expensesIn(entries, period, scope, memberId));
 }
 
 export interface Total {
@@ -32,9 +61,9 @@ export interface Total {
   count: number;
 }
 
-function totalsBy(expenses: readonly Expense[], key: (e: Expense) => string): Total[] {
+function totalsBy<T extends { amount: Paise }>(items: readonly T[], key: (e: T) => string): Total[] {
   const map = new Map<string, Total>();
-  for (const e of expenses) {
+  for (const e of items) {
     const id = key(e);
     const t = map.get(id) ?? { id, total: 0, count: 0 };
     t.total += e.amount;
@@ -45,91 +74,213 @@ function totalsBy(expenses: readonly Expense[], key: (e: Expense) => string): To
   return [...map.values()].sort((a, b) => b.total - a.total);
 }
 
-/** Spending per category id in a month, largest first. Categories with no spending are left out. */
+/** Spending per category id in a period, largest first. Categories with no spending are left out. */
 export function totalsByCategory(
   entries: readonly Entry[],
-  month: MonthKey,
+  period: Period,
+  scope: SpendScope = 'all',
   memberId?: string,
 ): Total[] {
-  return totalsBy(expensesInMonth(entries, month, memberId), (e) => e.cat);
+  return totalsBy(expensesIn(entries, period, scope, memberId), (e) => e.cat);
 }
 
-/** Spending per paying member id in a month, largest first. Members with no spending are left out. */
-export function totalsByPerson(entries: readonly Entry[], month: MonthKey): Total[] {
-  return totalsBy(expensesInMonth(entries, month), (e) => e.by);
+/** Spending per paying member id in a period, largest first. */
+export function totalsByPerson(entries: readonly Entry[], period: Period, scope: SpendScope = 'all'): Total[] {
+  return totalsBy(expensesIn(entries, period, scope), (e) => e.by);
+}
+
+/** Contributions into Household per member in a period, largest first. */
+export function contributionsByMember(entries: readonly Entry[], period: Period): Total[] {
+  return totalsBy(
+    entries.filter((e) => e.kind === 'contribution' && inPeriod(e.date, period)),
+    (e) => e.by,
+  );
+}
+
+/** How an entry changes one wallet's balance. */
+export function walletDelta(e: Entry, walletId: string): Paise {
+  switch (e.kind) {
+    case 'contribution':
+      return walletId === HOUSEHOLD_WALLET ? e.amount : 0;
+    case 'expense':
+      return e.from === walletId ? -e.amount : 0;
+    case 'move':
+      return (e.to === walletId ? e.amount : 0) - (e.from === walletId ? e.amount : 0);
+  }
 }
 
 /**
- * A member's Cash wallet balance: ATM withdrawals − cash expenses − cash handed to
- * others + cash received from others. It starts at ₹0 and may go negative.
- * Pass `upTo` to get the balance at the end of that date (inclusive).
+ * A wallet's balance: everything ever put in minus everything taken out. It
+ * may be negative when expenses ran past it. Pass `upTo` for the balance at
+ * the end of that date (inclusive), and `exceptId` to leave one entry out
+ * (the one being edited).
  */
-export function cashWallet(entries: readonly Entry[], memberId: string, upTo?: ISODate): Paise {
+export function walletBalance(
+  entries: readonly Entry[],
+  walletId: string,
+  upTo?: ISODate,
+  exceptId?: string,
+): Paise {
   let balance = 0;
   for (const e of entries) {
-    if (upTo !== undefined && e.date > upTo) continue;
-    switch (e.kind) {
-      case 'atm':
-        if (e.by === memberId) balance += e.amount;
-        break;
-      case 'expense':
-        if (e.mode === 'cash' && e.by === memberId) balance -= e.amount;
-        break;
-      case 'transfer':
-        if (e.tkind === 'member' && e.mode === 'cash') {
-          if (e.by === memberId) balance -= e.amount;
-          if (e.to === memberId) balance += e.amount;
-        }
-        break;
-    }
+    if ((upTo !== undefined && e.date > upTo) || e.id === exceptId) continue;
+    balance += walletDelta(e, walletId);
   }
   return balance;
 }
 
-/** Cash wallet balance of every member, in member order. */
-export function cashWallets(
+/** Balance of every wallet, in wallet order. */
+export function walletBalances(
   entries: readonly Entry[],
-  members: readonly Member[],
+  wallets: readonly Wallet[],
   upTo?: ISODate,
 ): { id: string; balance: Paise }[] {
-  return members.map((m) => ({ id: m.id, balance: cashWallet(entries, m.id, upTo) }));
-}
-
-/** A member's cash movements in one month: ATM withdrawals and cash spent. */
-export function cashActivity(
-  entries: readonly Entry[],
-  memberId: string,
-  month: MonthKey,
-): { withdrawn: Paise; cashSpent: Paise } {
-  let withdrawn = 0;
-  let cashSpent = 0;
-  for (const e of entries) {
-    if (e.by !== memberId || monthKey(e.date) !== month) continue;
-    if (e.kind === 'atm') withdrawn += e.amount;
-    else if (e.kind === 'expense' && e.mode === 'cash') cashSpent += e.amount;
-  }
-  return { withdrawn, cashSpent };
+  return wallets.map((w) => ({ id: w.id, balance: walletBalance(entries, w.id, upTo) }));
 }
 
 /**
- * Money that moved in a month but is not spending, so the report can show it
- * separately. With `memberId`, only entries that member made (withdrew or sent).
+ * For a move (or ATM withdrawal, or deposit): how much its source wallet holds
+ * at the end of the move's date, without the move itself. A move may not take
+ * a wallet below ₹0; expenses may, and later ones can still push it negative.
  */
-export function nonSpendingTotals(
-  entries: readonly Entry[],
-  month: MonthKey,
-  memberId?: string,
-): { atm: Paise; cardBills: Paise; memberTransfers: Paise } {
-  const t = { atm: 0, cardBills: 0, memberTransfers: 0 };
-  for (const e of entries) {
-    if (monthKey(e.date) !== month || (memberId !== undefined && e.by !== memberId)) continue;
-    if (e.kind === 'atm') t.atm += e.amount;
-    else if (e.kind === 'transfer') {
-      if (e.tkind === 'card') t.cardBills += e.amount;
-      else t.memberTransfers += e.amount;
-    }
-  }
-  return t;
+export function availableToMove(entries: readonly Entry[], from: string, date: ISODate, exceptId?: string): Paise {
+  return walletBalance(entries, from, date, exceptId);
+}
+
+/** The last day of a month: `2026-11` → `2026-11-30`. */
+export function lastDay(month: MonthKey): ISODate {
+  return addDays(`${addMonths(month, 1)}-01`, -1);
+}
+
+/** The last day of the month before: `2026-11` → `2026-10-31`. */
+const dayBefore = (month: MonthKey): ISODate => addDays(`${month}-01`, -1);
+
+export interface WalletMonth {
+  id: string;
+  /** Balance carried over from the end of last month. */
+  opening: Paise;
+  /** Members' contributions (Household only). */
+  contributed: Paise;
+  spent: Paise;
+  /** Money moved in, per wallet it came from. */
+  movedIn: Total[];
+  /** Money moved out, per wallet it went to. */
+  movedOut: Total[];
+  /** Balance at the end of the month. It becomes next month's opening. */
+  closing: Paise;
+}
+
+/** One wallet's month: its opening, everything that went in and out, and its closing. */
+export function walletMonth(entries: readonly Entry[], walletId: string, month: MonthKey): WalletMonth {
+  const during = entries.filter((e) => monthKey(e.date) === month);
+  const moves = during.filter((e) => e.kind === 'move');
+  return {
+    id: walletId,
+    opening: walletBalance(entries, walletId, dayBefore(month)),
+    contributed: walletId === HOUSEHOLD_WALLET ? sumPaise(during.filter((e) => e.kind === 'contribution')) : 0,
+    spent: sumPaise(during.filter((e) => e.kind === 'expense' && e.from === walletId)),
+    movedIn: totalsBy(moves.filter((m) => m.to === walletId), (m) => m.from),
+    movedOut: totalsBy(moves.filter((m) => m.from === walletId), (m) => m.to),
+    closing: walletBalance(entries, walletId, lastDay(month)),
+  };
+}
+
+/** Green while plenty is left, amber at 40% or less, red at 20% or less; empty before any money came in. */
+export type RemainingLevel = 'green' | 'amber' | 'red' | 'empty';
+
+export const AMBER_AT = 0.4;
+export const RED_AT = 0.2;
+
+export function remainingLevel(remaining: Paise, available: Paise): { ratio: number | null; level: RemainingLevel } {
+  if (available <= 0) return { ratio: null, level: remaining < 0 ? 'red' : 'empty' };
+  const ratio = remaining / available;
+  const level = ratio <= RED_AT ? 'red' : ratio <= AMBER_AT ? 'amber' : 'green';
+  return { ratio, level };
+}
+
+export interface MonthSummary {
+  month: MonthKey;
+  wallets: WalletMonth[];
+  contributions: Total[];
+  /** Household + Cash at the start of the month. */
+  opening: Paise;
+  /**
+   * Everything available for daily life this month: the opening, the
+   * contributions, and money moved back into Household or Cash from reserved
+   * wallets. The 40% and 20% levels are measured against it.
+   */
+  available: Paise;
+  /** Spending from Household and Cash: the home screen's "Spent this month". */
+  spent: Paise;
+  /** Spending from reserved wallets, kept out of `spent`. */
+  reservedSpent: Paise;
+  /** Household + Cash at the end of the month (today, for the current month). */
+  remaining: Paise;
+  /** remaining ÷ available, or null when nothing was available. */
+  ratio: number | null;
+  level: RemainingLevel;
+}
+
+/** The month's statement: every wallet, plus the home screen's Remaining and Spent. */
+export function monthSummary(entries: readonly Entry[], wallets: readonly Wallet[], month: MonthKey): MonthSummary {
+  const perWallet = wallets.map((w) => walletMonth(entries, w.id, month));
+  const everyday = perWallet.filter((w) => isEveryday(w.id));
+  const sum = (f: (w: WalletMonth) => Paise) => everyday.reduce((t, w) => t + f(w), 0);
+  const opening = sum((w) => w.opening);
+  // Moves between Household and Cash are money changing pockets, so only moves from reserved wallets count.
+  const fromReserved = sum((w) => w.movedIn.filter((m) => !isEveryday(m.id)).reduce((t, m) => t + m.total, 0));
+  const available = opening + sum((w) => w.contributed) + fromReserved;
+  const remaining = sum((w) => w.closing);
+  return {
+    month,
+    wallets: perWallet,
+    contributions: contributionsByMember(entries, month),
+    opening,
+    available,
+    spent: spent(entries, month, 'everyday'),
+    reservedSpent: spent(entries, month, 'reserved'),
+    remaining,
+    ...remainingLevel(remaining, available),
+  };
+}
+
+export interface Bar {
+  period: Period;
+  everyday: Paise;
+  reserved: Paise;
+}
+
+const bar = (entries: readonly Entry[], period: Period): Bar => ({
+  period,
+  everyday: spent(entries, period, 'everyday'),
+  reserved: spent(entries, period, 'reserved'),
+});
+
+/** One bar per month, oldest first, ending with `lastMonth`. */
+export function monthlyBars(entries: readonly Entry[], lastMonth: MonthKey, count = 12): Bar[] {
+  return Array.from({ length: count }, (_, i) => bar(entries, addMonths(lastMonth, i - count + 1)));
+}
+
+/** One bar per day of the month, the 1st first. */
+export function dailyBars(entries: readonly Entry[], month: MonthKey): Bar[] {
+  const days = Number(lastDay(month).slice(8, 10));
+  return Array.from({ length: days }, (_, i) => bar(entries, `${month}-${String(i + 1).padStart(2, '0')}`));
+}
+
+/**
+ * The dashed average line: average everyday spending per bar, rounded to the
+ * paisa. Bars before the household's first entry don't count, nor bars after
+ * `last` (e.g. days still to come this month).
+ */
+export function averageEveryday(bars: readonly Bar[], entries: readonly Entry[], last?: Period): Paise {
+  let first: ISODate | null = null;
+  for (const e of entries) if (first === null || e.date < first) first = e.date;
+  if (first === null) return 0;
+  const start = first;
+  const counted = bars.filter(
+    (b) => b.period >= start.slice(0, b.period.length) && (last === undefined || b.period <= last),
+  );
+  return counted.length ? Math.round(counted.reduce((t, b) => t + b.everyday, 0) / counted.length) : 0;
 }
 
 /** Newest entries first (by date, then by when they were added), at most `limit`. */

@@ -1,7 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { MAX_MEMBERS } from '../domain/household';
-import { cashWallets } from '../domain/ledger';
-import { formatINR } from '../domain/money';
 import { formMessage, useHousehold } from '../state/appContext';
 import { copyText, formatCode, memberColor } from '../ui/helpers';
 
@@ -14,7 +12,6 @@ export function Household() {
   const [newCat, setNewCat] = useState('');
   const [error, setError] = useState('');
   const [confirmLeave, setConfirmLeave] = useState(false);
-  const wallets = new Map(cashWallets(entries, h.members).map((w) => [w.id, w.balance]));
 
   /** Run a server action. Resolves true if it worked; otherwise shows why. */
   const attempt = async (f: () => Promise<unknown>) => {
@@ -80,16 +77,12 @@ export function Household() {
       </h2>
       <div className="list">
         {h.members.map((m) => {
-          const cash = wallets.get(m.id) ?? 0;
           return (
             <div className="lrow" key={m.id}>
               <span className="dot" style={{ background: memberColor(h, m.id), width: 12, height: 12 }} />
               <span className="grow">
                 <b style={{ fontWeight: 600 }}>{m.name}</b>{' '}
                 <span className="muted small">{m.id === me ? '(you)' : m.joined ? '' : 'Not joined yet'}</span>
-              </span>
-              <span className={`small num ${cash < 0 ? 'neg' : 'muted'}`} style={{ paddingRight: 8 }}>
-                Cash {formatINR(cash)}
               </span>
             </div>
           );

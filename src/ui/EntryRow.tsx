@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { dateLabel } from '../domain/dates';
+import { isEveryday } from '../domain/ledger';
 import { formatINR } from '../domain/money';
 import type { Entry, Household, ISODate } from '../domain/types';
-import { categoryName, MODE_LABEL, memberName } from './helpers';
+import { categoryName, MODE_LABEL, memberName, moveTitle, walletName } from './helpers';
 
-/** One line in the Recent list. Tapping it opens the entry for editing. */
+/** One line in an entry list. Tapping it opens the entry for editing. */
 export function EntryRow({ entry: e, household: h, today }: { entry: Entry; household: Household; today: ISODate }) {
   let avatar: string;
   let avatarClass = '';
@@ -17,25 +18,21 @@ export function EntryRow({ entry: e, household: h, today }: { entry: Entry; hous
     const cat = categoryName(h, e.cat);
     avatar = cat.charAt(0);
     title = e.note || cat;
-    detail = `${e.note ? `${cat} · ` : ''}${memberName(h, e.by)} · ${MODE_LABEL[e.mode]}`;
-  } else if (e.kind === 'atm') {
-    avatar = '₹';
-    avatarClass = 'atm';
-    title = 'ATM withdrawal';
-    detail = `Into ${memberName(h, e.by)}’s cash · not spending`;
+    const wallet = isEveryday(e.from) ? '' : ` · from ${walletName(h, e.from)}`;
+    detail = `${e.note ? `${cat} · ` : ''}${memberName(h, e.by)} · ${MODE_LABEL[e.mode]}${wallet}`;
+  } else if (e.kind === 'contribution') {
+    avatar = '+';
+    avatarClass = 'in';
+    title = e.note || 'Contribution';
+    detail = `${memberName(h, e.by)} · into Household`;
     amount = `+${amount}`;
     amountClass = 'in-cash';
   } else {
     avatar = '⇄';
     avatarClass = 'tr';
     amountClass = 'not-spend';
-    if (e.tkind === 'card') {
-      title = e.note || 'Card bill payment';
-      detail = `Card bill · ${memberName(h, e.by)} · not spending`;
-    } else {
-      title = `${memberName(h, e.by)} → ${memberName(h, e.to)}`;
-      detail = `${e.note || 'Between members'} · ${MODE_LABEL[e.mode]} · not spending`;
-    }
+    title = moveTitle(h, e.from, e.to);
+    detail = `${e.note ? `${e.note} · ` : ''}${memberName(h, e.by)} · not spending`;
   }
 
   return (
