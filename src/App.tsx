@@ -1,14 +1,18 @@
 import { Navigate, Route, Routes } from 'react-router';
+import { About } from './screens/About';
 import { EntryForm } from './screens/EntryForm';
 import { Home } from './screens/Home';
+import { History } from './screens/History';
 import { Household } from './screens/Household';
 import { Layout } from './screens/Layout';
 import { Create, Join, Ready, Start } from './screens/Onboarding';
 import { Report } from './screens/Report';
+import { NewWallet, WalletScreen } from './screens/Wallet';
 import { useApp } from './state/appContext';
+import { SavedTick } from './ui/SavedTick';
 
 export default function App() {
-  const { state, loading, loadError, toast } = useApp();
+  const { state, loading, loadError, toast, saved } = useApp();
 
   if (loading) {
     return (
@@ -40,9 +44,15 @@ export default function App() {
           <>
             <Route element={<Layout />}>
               <Route index element={<Home />} />
-              <Route path="report" element={<Report />} />
-              <Route path="household" element={<Household />} />
+              <Route path="month" element={<Report />} />
+              <Route path="history" element={<History />} />
+              <Route path="family" element={<Household />} />
             </Route>
+            <Route path="report" element={<Navigate to="/month" replace />} />
+            <Route path="household" element={<Navigate to="/family" replace />} />
+            <Route path="about" element={<About />} />
+            <Route path="wallet/:id" element={<WalletScreen />} />
+            <Route path="wallet/new" element={<NewWallet />} />
             <Route path="add" element={<EntryForm />} />
             <Route path="entry/:id" element={<EntryForm />} />
             <Route path="ready" element={<Ready />} />
@@ -56,12 +66,23 @@ export default function App() {
             <Route path="start" element={<Start />} />
             <Route path="create" element={<Create />} />
             <Route path="join" element={<Join />} />
+            <Route path="about" element={<About />} />
             <Route path="*" element={<Navigate to="/start" replace />} />
           </>
         )}
       </Routes>
       <div className="toast-region" role="status" aria-live="polite">
-        {toast && <div className="toast">{toast}</div>}
+        {saved && <SavedTick key={saved.id} message={saved.message} />}
+        {toast && (
+          <div className="toast">
+            <span>{toast.message}</span>
+            {toast.action && (
+              <button type="button" className="toast-action" onClick={toast.action.run}>
+                {toast.action.label}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

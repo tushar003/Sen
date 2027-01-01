@@ -1,4 +1,4 @@
-import { formatINR, MAX_PAISE, paiseToInput, parsePaise, sanitizeAmountInput, sumPaise } from './money';
+import { formatCompactINR, formatINR, MAX_PAISE, paiseToInput, parsePaise, sanitizeAmountInput, sumPaise } from './money';
 
 describe('parsePaise', () => {
   test.each([
@@ -86,4 +86,15 @@ test('paiseToInput', () => {
   expect(paiseToInput(125000)).toBe('1250');
   expect(paiseToInput(5)).toBe('0.05');
   for (const p of [1, 50, 99, 100, 284050, 999999999]) expect(parsePaise(paiseToInput(p))).toBe(p);
+});
+
+test('formatCompactINR shortens for chart labels, the Indian way', () => {
+  expect(formatCompactINR(0)).toBe('₹0');
+  expect(formatCompactINR(850_00)).toBe('₹850');
+  expect(formatCompactINR(3085_03)).toBe('₹3.1k');
+  expect(formatCompactINR(92551_00)).toBe('₹92.6k');
+  expect(formatCompactINR(1_00_000_00)).toBe('₹1L');
+  expect(formatCompactINR(1_52_001_00)).toBe('₹1.5L');
+  expect(formatCompactINR(2_10_00_000_00)).toBe('₹2.1Cr');
+  expect(formatCompactINR(-3000_00)).toBe('−₹3k');
 });

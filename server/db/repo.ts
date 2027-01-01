@@ -3,9 +3,10 @@
  * touches rows of that device's household.
  */
 import { createHash, randomBytes } from 'node:crypto';
+import { closeWalletWithBalance } from '../../src/domain/closeWallet';
 import * as hh from '../../src/domain/household';
 import { HouseholdError, type CreateHouseholdInput, type IdMaker } from '../../src/domain/household';
-import type { Category, Entry, Household, ISODate, Member, PaymentMode } from '../../src/domain/types';
+import type { Category, Entry, Household, ISODate, Member, PaymentMode, Wallet, WalletKind } from '../../src/domain/types';
 import { validateEntry } from '../../src/domain/validate';
 import { pgCode, type Sql } from './sql';
 
@@ -78,11 +79,16 @@ async function readHousehold(sql: Sql, householdId: string): Promise<Household> 
     'SELECT id, name, hidden FROM categories WHERE household_id = $1 ORDER BY position',
     [householdId],
   );
+  const wallets = await sql.query<{ id: string; name: string; kind: WalletKind; closed: boolean }>(
+    'SELECT id, name, kind, closed FROM wallets WHERE household_id = $1 ORDER BY position',
+    [householdId],
+  );
   return {
     name: h.name,
     code: h.code,
     members: members.map((m): Member => ({ id: m.id, name: m.name, joined: m.joined })),
     categories: categories.map((c): Category => ({ id: c.id, name: c.name, hidden: c.hidden })),
+    wallets: wallets.map((w): Wallet => ({ id: w.id, name: w.name, kind: w.kind, closed: w.closed })),
   };
 }
 
@@ -95,8 +101,8 @@ interface EntryRow {
   by_member: string;
   cat: string | null;
   mode: PaymentMode | null;
-  tkind: 'card' | 'member' | null;
-  to_member: string | null;
+  from_wallet: string | null;
+  to_wallet: string | null;
   note: string | null;
   created_at: string | number | bigint;
 }
@@ -110,16 +116,15 @@ function rowToEntry(r: EntryRow): Entry {
     createdAt: Number(r.created_at),
     ...(r.note ? { note: r.note } : {}),
   };
-  if (r.kind === 'expense') return { ...base, kind: 'expense', cat: r.cat!, mode: r.mode! };
-  if (r.kind === 'atm') return { ...base, kind: 'atm' };
-  if (r.tkind === 'member') return { ...base, kind: 'transfer', tkind: 'member', to: r.to_member!, mode: r.mode! };
-  return { ...base, kind: 'transfer', tkind: 'card' };
+  if (r.kind === 'expense') return { ...base, kind: 'expense', cat: r.cat!, mode: r.mode!, from: r.from_wallet! };
+  if (r.kind === 'move') return { ...base, kind: 'move', from: r.from_wallet!, to: r.to_wallet! };
+  return { ...base, kind: 'contribution', ...(r.to_wallet === 'cash' ? { to: 'cash' as const } : {}) };
 }
 
 export async function loadEntries(sql: Sql, householdId: string): Promise<Entry[]> {
   const rows = await sql.query<EntryRow>(
-    `SELECT id, kind, date::text AS date, amount_paise::text AS amount_paise, by_member, cat, mode, tkind,
-            to_member, note, created_at::text AS created_at
+    `SELECT id, kind, date::text AS date, amount_paise::text AS amount_paise, by_member, cat, mode, from_wallet,
+            to_wallet, note, created_at::text AS created_at
        FROM entries WHERE household_id = $1 ORDER BY date, created_at, id`,
     [householdId],
   );
@@ -190,6 +195,7 @@ export async function createHousehold(
           id, c.id, c.name, c.hidden, i,
         ]);
       }
+      for (const [i, w] of made.household.wallets.entries()) await insertWallet(tx, id, w, i);
       const { token, device } = await addDevice(tx, id, made.me);
       return { token, snapshot: await loadSnapshot(tx, device) };
     }),
@@ -263,35 +269,46 @@ export async function joinHousehold(
 
 // ---------- entries ----------
 
-/** Add or replace an entry. Validated with the same rules as the add/edit form. */
-export async function saveEntry(sql: Sql, device: Device, raw: unknown, today: ISODate): Promise<Entry> {
-  const household = await readHousehold(sql, device.householdId);
-  const result = validateEntry(raw, household, today);
-  if (!result.ok) throw new HouseholdError(result.error);
-  const e = result.entry;
+async function writeEntry(sql: Sql, householdId: string, e: Entry): Promise<void> {
   await sql.query(
-    `INSERT INTO entries (household_id, id, kind, date, amount_paise, by_member, cat, mode, tkind, to_member, note, created_at)
+    `INSERT INTO entries (household_id, id, kind, date, amount_paise, by_member, cat, mode, from_wallet, to_wallet, note, created_at)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
      ON CONFLICT (household_id, id) DO UPDATE SET
        kind = EXCLUDED.kind, date = EXCLUDED.date, amount_paise = EXCLUDED.amount_paise,
-       by_member = EXCLUDED.by_member, cat = EXCLUDED.cat, mode = EXCLUDED.mode, tkind = EXCLUDED.tkind,
-       to_member = EXCLUDED.to_member, note = EXCLUDED.note, updated_at = now()`,
+       by_member = EXCLUDED.by_member, cat = EXCLUDED.cat, mode = EXCLUDED.mode, from_wallet = EXCLUDED.from_wallet,
+       to_wallet = EXCLUDED.to_wallet, note = EXCLUDED.note, updated_at = now()`,
     [
-      device.householdId,
+      householdId,
       e.id,
       e.kind,
       e.date,
       e.amount,
       e.by,
       e.kind === 'expense' ? e.cat : null,
-      e.kind === 'expense' || (e.kind === 'transfer' && e.tkind === 'member') ? e.mode : null,
-      e.kind === 'transfer' ? e.tkind : null,
-      e.kind === 'transfer' && e.tkind === 'member' ? e.to : null,
+      e.kind === 'expense' ? e.mode : null,
+      e.kind === 'contribution' ? null : e.from,
+      e.kind === 'move' ? e.to : e.kind === 'contribution' ? (e.to ?? null) : null,
       e.note ?? null,
       e.createdAt,
     ],
   );
-  return e;
+}
+
+/**
+ * Add or replace an entry. Validated with the same rules as the add/edit form,
+ * against the household's current entries. The household row is locked, so
+ * two phones moving money at once can't both spend the same balance.
+ */
+export async function saveEntry(sql: Sql, device: Device, raw: unknown, today: ISODate): Promise<Entry> {
+  return sql.transaction(async (tx) => {
+    await tx.query('SELECT 1 FROM households WHERE id = $1 FOR UPDATE', [device.householdId]);
+    const household = await readHousehold(tx, device.householdId);
+    const entries = await loadEntries(tx, device.householdId);
+    const result = validateEntry(raw, household, entries, today);
+    if (!result.ok) throw new HouseholdError(result.error);
+    await writeEntry(tx, device.householdId, result.entry);
+    return result.entry;
+  });
 }
 
 /** Returns false if this household has no such entry (e.g. someone else already deleted it). */
@@ -305,9 +322,15 @@ export async function deleteEntry(sql: Sql, device: Device, id: string): Promise
 
 // ---------- household settings ----------
 
+async function insertWallet(sql: Sql, householdId: string, w: Wallet, position: number): Promise<void> {
+  await sql.query('INSERT INTO wallets (household_id, id, name, kind, closed, position) VALUES ($1, $2, $3, $4, $5, $6)', [
+    householdId, w.id, w.name, w.kind, w.closed, position,
+  ]);
+}
+
 /**
  * Apply a domain change (src/domain/household.ts) to the household and save
- * what changed: categories and the code. Locks the household row so two
+ * what changed: categories, wallets and the code. Locks the household row so two
  * phones changing categories at once can't lose either change.
  */
 async function updateHousehold(sql: Sql, device: Device, change: (h: Household) => Household): Promise<Household> {
@@ -329,6 +352,15 @@ async function updateHousehold(sql: Sql, device: Device, change: (h: Household) 
         } else if (old.name !== c.name || old.hidden !== c.hidden) {
           await tx.query('UPDATE categories SET name = $3, hidden = $4 WHERE household_id = $1 AND id = $2', [
             device.householdId, c.id, c.name, c.hidden,
+          ]);
+        }
+      }
+      for (const [i, w] of after.wallets.entries()) {
+        const old = before.wallets.find((x) => x.id === w.id);
+        if (!old) await insertWallet(tx, device.householdId, w, i);
+        else if (old.name !== w.name || old.closed !== w.closed) {
+          await tx.query('UPDATE wallets SET name = $3, closed = $4 WHERE household_id = $1 AND id = $2', [
+            device.householdId, w.id, w.name, w.closed,
           ]);
         }
       }
@@ -356,4 +388,40 @@ export function setCategoryHidden(sql: Sql, device: Device, id: string, hidden: 
 /** A new join code. The old one stops working; phones that already joined keep access. */
 export function regenerateCode(sql: Sql, device: Device) {
   return updateHousehold(sql, device, (h) => hh.regenerateCode(h));
+}
+
+// ---------- wallets ----------
+
+/** Make a reserved wallet, e.g. Travel. */
+export function addWallet(sql: Sql, device: Device, name: string, makeId?: IdMaker) {
+  return updateHousehold(sql, device, (h) => hh.addWallet(h, name, makeId));
+}
+
+export function renameWallet(sql: Sql, device: Device, id: string, name: string) {
+  return updateHousehold(sql, device, (h) => hh.renameWallet(h, id, name));
+}
+
+/**
+ * Close a reserved wallet. Any money left in it moves to the wallet `to` (or a
+ * shortfall is covered from it) as a move dated today, then the wallet closes.
+ * Returns the whole household and its entries, since both changed.
+ */
+export async function closeWallet(
+  sql: Sql,
+  device: Device,
+  id: string,
+  to: string | null,
+  today: ISODate,
+  makeId: IdMaker = hh.newId,
+): Promise<Snapshot> {
+  return sql.transaction(async (tx) => {
+    await tx.query('SELECT 1 FROM households WHERE id = $1 FOR UPDATE', [device.householdId]);
+    const household = await readHousehold(tx, device.householdId);
+    const entries = await loadEntries(tx, device.householdId);
+    const state = { v: 1 as const, household, me: device.memberId, lastMode: 'upi' as const, entries };
+    const { household: after, entry } = closeWalletWithBalance(state, id, to, today, { id: makeId(), createdAt: Date.now() });
+    if (entry) await writeEntry(tx, device.householdId, entry);
+    await updateHousehold(tx, device, () => after);
+    return loadSnapshot(tx, device);
+  });
 }

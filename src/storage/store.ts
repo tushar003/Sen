@@ -31,6 +31,13 @@ export interface Store {
   renameCategory(id: string, name: string): Promise<Household>;
   setCategoryHidden(id: string, hidden: boolean): Promise<Household>;
   newCode(): Promise<Household>;
+  addWallet(name: string): Promise<Household>;
+  renameWallet(id: string, name: string): Promise<Household>;
+  /**
+   * Close a reserved wallet. Money left in it moves to the wallet `to` (or a
+   * shortfall is covered from it) first, so both the household and the entries change.
+   */
+  closeWallet(id: string, to: string | null): Promise<{ household: Household; entries: Entry[] }>;
   /** Remembered on this phone only: the default mode for the next expense. */
   setLastMode(mode: PaymentMode): Promise<void>;
   /** Sign this phone out. The household stays for the other members. */

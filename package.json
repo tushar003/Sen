@@ -15,8 +15,8 @@
     "test:e2e": "playwright test",
     "preview": "vite preview",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",
-    "deploy": "npm run check && netlify deploy --prod --no-build --dir=dist --message \"$(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo \"+uncommitted\")\"",
-    "deploy:preview": "npm run check && netlify deploy --no-build --dir=dist --message \"preview $(git rev-parse --short HEAD)\""
+    "deploy": "npm run check && netlify deploy --prod --message \"$(git rev-parse --short HEAD)$(git diff --quiet HEAD || echo \"+uncommitted\")\"",
+    "deploy:preview": "npm run check && netlify deploy --message \"preview $(git rev-parse --short HEAD)\""
   },
   "dependencies": {
     "@netlify/database": "^2.0.6",

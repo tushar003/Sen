@@ -4,7 +4,7 @@
  *
  * Amounts are integer paise written as rupees_paise, so 2840_50 is ₹2,840.50.
  */
-import type { Category, Entry, Household, Member, PaymentMode } from '../types';
+import type { Category, Entry, Household, Member, PaymentMode, Wallet } from '../types';
 
 export const MONTH = '2026-11';
 
@@ -28,17 +28,31 @@ export const categories: Category[] = [
   { id: 'misc', name: 'Misc', hidden: false },
 ];
 
-export const household: Household = { name: 'Agarwal Family', code: '482913', members, categories };
+export const wallets: Wallet[] = [
+  { id: 'household', name: 'Household', kind: 'household', closed: false },
+  { id: 'cash', name: 'Cash', kind: 'cash', closed: false },
+  { id: 'travel', name: 'Travel', kind: 'reserved', closed: false },
+];
+
+export const household: Household = { name: 'Agarwal Family', code: '482913', members, categories, wallets };
 
 let n = 0;
 const next = () => ++n;
-const E = (day: string, cat: string, amount: number, mode: PaymentMode, by: string, note: string): Entry => {
+/** An expense. Cash ones come out of the Cash wallet, the rest out of Household unless `from` says otherwise. */
+const E = (day: string, cat: string, amount: number, mode: PaymentMode, by: string, note: string, from?: string): Entry => {
   const i = next();
-  return { id: `x${i}`, kind: 'expense', date: day, cat, amount, mode, by, note, createdAt: i };
+  return { id: `x${i}`, kind: 'expense', date: day, cat, amount, mode, by, note, from: from ?? (mode === 'cash' ? 'cash' : 'household'), createdAt: i };
 };
+const C = (id: string, day: string, amount: number, by: string): Entry => ({
+  id, kind: 'contribution', date: day, amount, by, createdAt: next(),
+});
+const M = (id: string, day: string, amount: number, by: string, from: string, to: string, note: string): Entry => ({
+  id, kind: 'move', date: day, amount, by, from, to, note, createdAt: next(),
+});
 
 export const entries: Entry[] = [
-  // Previous month: must not count in November.
+  // October: its closing (Household ₹49,001.00) carries into November.
+  C('oct1', '2026-10-01', 50000_00, 't'),
   E('2026-10-31', 'groceries', 999_00, 'upi', 'a', 'October groceries (outside the month)'),
 
   // The 30 November expenses (numbered as in docs/test-month.md).
@@ -73,9 +87,13 @@ export const entries: Entry[] = [
   E('2026-11-28', 'eatingout', 2300_00, 'card', 't', 'Birthday dinner'), // 29
   E('2026-11-30', 'misc', 500_00, 'cash', 't', 'Courier'), //              30
 
-  // Not spending.
-  { id: 'atm1', kind: 'atm', date: '2026-11-01', amount: 10000_00, by: 'a', note: 'ATM', createdAt: next() },
-  { id: 'atm2', kind: 'atm', date: '2026-11-12', amount: 5000_00, by: 't', note: 'ATM', createdAt: next() },
-  { id: 'card1', kind: 'transfer', tkind: 'card', date: '2026-11-15', amount: 24310_00, by: 't', note: 'HDFC card bill', createdAt: next() },
-  { id: 'give1', kind: 'transfer', tkind: 'member', date: '2026-11-16', amount: 2000_00, by: 't', to: 'a', mode: 'cash', note: 'Cash for groceries', createdAt: next() },
+  // Money in, and money moving between wallets. None of it is spending.
+  C('in1', '2026-11-01', 70000_00, 't'),
+  C('in2', '2026-11-01', 30000_00, 'a'),
+  M('atm1', '2026-11-01', 10000_00, 'a', 'household', 'cash', 'ATM'),
+  M('atm2', '2026-11-12', 5000_00, 't', 'household', 'cash', 'ATM'),
+  M('res1', '2026-11-15', 20000_00, 't', 'household', 'travel', 'For the Jaipur trip'),
+  E('2026-11-18', 'transport', 6500_00, 'card', 't', 'Train tickets to Jaipur', 'travel'), // reserved spending
+  M('back1', '2026-11-25', 3000_00, 'a', 'travel', 'household', 'Left over from the trip'),
+  M('dep1', '2026-11-29', 1000_00, 'a', 'cash', 'household', 'Cash deposited'),
 ];

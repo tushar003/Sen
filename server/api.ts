@@ -134,6 +134,20 @@ export async function handle(req: Request, deps: ApiDeps): Promise<Response> {
       if (!household) throw new HttpError(400, 'Nothing to change.');
       return json(200, { household });
     }
+    if (path === '/wallets' && method === 'POST') {
+      const b = await readJson(req);
+      return json(200, { household: await repo.addWallet(sql, device, str(b.name)) });
+    }
+    if (parts[0] === 'wallets' && parts.length === 2 && method === 'PATCH') {
+      const b = await readJson(req);
+      if (typeof b.name !== 'string') throw new HttpError(400, 'Nothing to change.');
+      return json(200, { household: await repo.renameWallet(sql, device, parts[1], b.name) });
+    }
+    if (parts[0] === 'wallets' && parts.length === 3 && parts[2] === 'close' && method === 'POST') {
+      const b = await readJson(req);
+      const to = typeof b.to === 'string' ? b.to : null;
+      return json(200, await repo.closeWallet(sql, device, parts[1], to, today()));
+    }
     if (path === '/code' && method === 'POST') {
       return json(200, { household: await repo.regenerateCode(sql, device) });
     }

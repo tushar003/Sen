@@ -62,3 +62,17 @@ export function paiseToInput(paise: Paise): string {
   const frac = paise % 100;
   return frac === 0 ? String(rupees) : `${rupees}.${String(frac).padStart(2, '0')}`;
 }
+
+/**
+ * A short amount for chart labels, the Indian way: ₹850, ₹3.1k, ₹92.6k,
+ * ₹1.5L (lakh), ₹2.1Cr (crore). Rounded to one decimal, trailing .0 dropped.
+ */
+export function formatCompactINR(paise: Paise): string {
+  const rupees = Math.abs(paise) / 100;
+  const sign = paise < 0 ? '−' : '';
+  const short = (n: number, unit: string) => `${sign}₹${(Math.round(n * 10) / 10).toString()}${unit}`;
+  if (rupees >= 1_00_00_000) return short(rupees / 1_00_00_000, 'Cr');
+  if (rupees >= 1_00_000) return short(rupees / 1_00_000, 'L');
+  if (rupees >= 1_000) return short(rupees / 1_000, 'k');
+  return `${sign}₹${Math.round(rupees)}`;
+}

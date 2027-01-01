@@ -120,6 +120,12 @@ export function createApiStore({
     setCategoryHidden: async (id, hidden) =>
       householdOf(await request('PATCH', `/categories/${encodeURIComponent(id)}`, { hidden })),
     newCode: async () => householdOf(await request('POST', '/code')),
+    addWallet: async (name) => householdOf(await request('POST', '/wallets', { name })),
+    renameWallet: async (id, name) => householdOf(await request('PATCH', `/wallets/${encodeURIComponent(id)}`, { name })),
+    async closeWallet(id, to) {
+      const snap = await request<Snapshot>('POST', `/wallets/${encodeURIComponent(id)}/close`, { to });
+      return { household: snap.household, entries: snap.entries };
+    },
     async setLastMode(mode) {
       const s = readSession();
       if (s) writeSession({ ...s, lastMode: mode });

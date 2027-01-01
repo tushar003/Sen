@@ -14,16 +14,42 @@ export interface AppActions {
   join(code: string, as: JoinAs): Promise<void>;
   saveEntry(entry: Entry): Promise<void>;
   deleteEntry(id: string): Promise<void>;
+  /** Delete an entry now and offer Undo in the toast, which saves it back as it was. */
+  removeEntry(entry: Entry): Promise<void>;
   /** Resolves to the new (or re-shown) category's id. */
   addCategory(name: string): Promise<string>;
   renameCategory(id: string, name: string): Promise<void>;
   setCategoryHidden(id: string, hidden: boolean): Promise<void>;
   newCode(): Promise<void>;
+  /** Resolves to the new wallet's id. */
+  addWallet(name: string): Promise<string>;
+  renameWallet(id: string, name: string): Promise<void>;
+  /** Close a reserved wallet; money left in it moves to `to` first (or a shortfall is covered from it). */
+  closeWallet(id: string, to: string | null): Promise<void>;
   /** Sign this phone out. The household stays for the other members. */
   leaveHousehold(): Promise<void>;
   /** Fetch the latest from the server, e.g. other members' new entries. */
   refresh(): Promise<void>;
-  showToast(message: string): void;
+  showToast(message: string, action?: ToastAction): void;
+  /** Show the big green tick for a moment, and tell screen readers `message` (e.g. "Saved"). */
+  showSaved(message: string): void;
+}
+
+/** The "saved" tick on screen. `id` changes each time, so a second save replays the animation. */
+export interface SavedTick {
+  id: number;
+  message: string;
+}
+
+/** A button in the toast, e.g. Undo. */
+export interface ToastAction {
+  label: string;
+  run: () => void;
+}
+
+export interface Toast {
+  message: string;
+  action?: ToastAction;
 }
 
 /** An action failed and the user has already been told (by a toast). */
@@ -42,7 +68,8 @@ export interface AppContextValue {
   loadError: string;
   /** Today in IST. A function so tests can fix the date. */
   today: () => ISODate;
-  toast: string;
+  toast: Toast | null;
+  saved: SavedTick | null;
   actions: AppActions;
 }
 

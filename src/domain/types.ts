@@ -25,53 +25,72 @@ export interface Category {
   hidden: boolean;
 }
 
+/** Household and Cash always exist; reserved wallets (Travel, Savings…) are made by the family. */
+export type WalletKind = 'household' | 'cash' | 'reserved';
+
+/** Fixed ids of the two wallets every household has. */
+export const HOUSEHOLD_WALLET = 'household';
+export const CASH_WALLET = 'cash';
+
+export interface Wallet {
+  id: string;
+  name: string;
+  kind: WalletKind;
+  /** Closed wallets keep their past entries but can't be picked for new ones. Only reserved wallets close. */
+  closed: boolean;
+}
+
 export interface Household {
   name: string;
   /** 6-digit join code. */
   code: string;
   members: Member[];
   categories: Category[];
+  /** Household first, then Cash, then reserved wallets in the order they were made. */
+  wallets: Wallet[];
 }
 
 interface EntryBase {
   id: string;
   date: ISODate;
   amount: Paise;
-  /** Member who paid (expense), withdrew (atm) or sent the money (transfer). */
+  /** Member who paid (expense), contributed (contribution) or moved the money (move). */
   by: string;
   note?: string;
   /** Milliseconds since epoch; orders entries on the same date. */
   createdAt: number;
 }
 
+/** Spending. Cash mode is always paid from the Cash wallet, and the Cash wallet only pays in cash. */
 export interface Expense extends EntryBase {
   kind: 'expense';
   cat: string;
   mode: PaymentMode;
+  /** Wallet id the money came out of. */
+  from: string;
 }
 
-/** ATM withdrawal: moves money into the member's Cash wallet. Not spending. */
-export interface AtmWithdrawal extends EntryBase {
-  kind: 'atm';
+/**
+ * Money in: a member putting money into the Household wallet, or straight into
+ * Cash (`to: 'cash'`, e.g. cash handed over from the shop). Money only enters Sen this way.
+ */
+export interface Contribution extends EntryBase {
+  kind: 'contribution';
+  /** Absent means Household. */
+  to?: typeof CASH_WALLET;
 }
 
-/** Credit card bill payment. Not spending (the card expenses already counted). */
-export interface CardBillPayment extends EntryBase {
-  kind: 'transfer';
-  tkind: 'card';
-}
-
-/** Money handed from one member to another. Not spending. */
-export interface MemberTransfer extends EntryBase {
-  kind: 'transfer';
-  tkind: 'member';
+/**
+ * Money moving between two wallets. Not spending. Household → Cash is an ATM
+ * withdrawal and Cash → Household is a cash deposit.
+ */
+export interface Move extends EntryBase {
+  kind: 'move';
+  from: string;
   to: string;
-  mode: PaymentMode;
 }
 
-export type Transfer = CardBillPayment | MemberTransfer;
-
-export type Entry = Expense | AtmWithdrawal | Transfer;
+export type Entry = Expense | Contribution | Move;
 
 /** Everything one device keeps. Versioned so storage can migrate it later. */
 export interface AppState {

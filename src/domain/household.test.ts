@@ -1,6 +1,11 @@
 import {
   addCategory,
   addMember,
+  addWallet,
+  closeWallet,
+  MAX_OPEN_WALLETS,
+  openWallets,
+  renameWallet,
   createHousehold,
   DEFAULT_CATEGORY_NAMES,
   HouseholdError,
@@ -33,6 +38,10 @@ describe('createHousehold', () => {
     expect(me).toBe('id1');
     expect(h.categories.map((c) => c.name)).toEqual([...DEFAULT_CATEGORY_NAMES]);
     expect(h.categories.every((c) => !c.hidden)).toBe(true);
+    expect(h.wallets).toEqual([
+      { id: 'household', name: 'Household', kind: 'household', closed: false },
+      { id: 'cash', name: 'Cash', kind: 'cash', closed: false },
+    ]);
   });
 
   test('ignores blank member rows', () => {
@@ -115,5 +124,52 @@ describe('categories', () => {
     setCategoryHidden(h, groceries.id, true);
     addMember(h, 'Z');
     expect(JSON.stringify(h)).toBe(before);
+  });
+});
+
+describe('wallets', () => {
+  const h = make().household;
+
+  test('add a reserved wallet', () => {
+    const next = addWallet(h, ' Travel ', () => 'w1');
+    expect(next.wallets[2]).toEqual({ id: 'w1', name: 'Travel', kind: 'reserved', closed: false });
+  });
+
+  test('names are unique among open wallets, ignoring case', () => {
+    const withTravel = addWallet(h, 'Travel', () => 'w1');
+    expect(() => addWallet(withTravel, 'travel')).toThrow('There is already a pot called “travel”.');
+    expect(() => addWallet(h, 'cash')).toThrow(HouseholdError);
+    // A closed wallet's name can be used again.
+    const closed = closeWallet(withTravel, 'w1', 0);
+    expect(addWallet(closed, 'Travel', () => 'w2').wallets.map((w) => [w.id, w.closed])).toEqual([
+      ['household', false],
+      ['cash', false],
+      ['w1', true],
+      ['w2', false],
+    ]);
+  });
+
+  test(`at most ${MAX_OPEN_WALLETS} reserved wallets open at once`, () => {
+    let x = h;
+    for (let i = 0; i < MAX_OPEN_WALLETS; i++) x = addWallet(x, `W${i}`, () => `w${i}`);
+    expect(() => addWallet(x, 'One more')).toThrow(HouseholdError);
+    expect(addWallet(closeWallet(x, 'w0', 0), 'One more', () => 'new').wallets).toHaveLength(MAX_OPEN_WALLETS + 3);
+  });
+
+  test('rename a reserved wallet; Household and Cash keep their names', () => {
+    const withTravel = addWallet(h, 'Travel', () => 'w1');
+    expect(renameWallet(withTravel, 'w1', 'Goa trip').wallets[2].name).toBe('Goa trip');
+    expect(() => renameWallet(withTravel, 'household', 'Main')).toThrow('Household can’t be renamed.');
+    expect(() => renameWallet(withTravel, 'w1', 'Cash')).toThrow(HouseholdError);
+  });
+
+  test('close only an empty reserved wallet; it stays in the list, closed', () => {
+    const withTravel = addWallet(h, 'Travel', () => 'w1');
+    expect(() => closeWallet(withTravel, 'w1', 500)).toThrow('Move the money out of Travel before closing it.');
+    expect(() => closeWallet(withTravel, 'cash', 0)).toThrow('Cash can’t be closed.');
+    const closed = closeWallet(withTravel, 'w1', 0);
+    expect(closed.wallets[2].closed).toBe(true);
+    expect(openWallets(closed).map((w) => w.id)).toEqual(['household', 'cash']);
+    expect(() => renameWallet(closed, 'w1', 'X')).toThrow('That pot is closed.');
   });
 });

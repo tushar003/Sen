@@ -34,7 +34,8 @@ Sen is a household expense tracker for Indian families. As of 2026-12-18 this fo
 - `npm run build`: runs `tsc -b` and then builds with Vite.
 - `npm run test:e2e`: Playwright. It runs two phones against `netlify dev`, which it starts or reuses. Set `SEN_URL=https://…` to run it against a deployed site.
 - `npm run check`: runs typecheck, lint, tests and build. Every deploy runs it first.
-- `npm run deploy`: runs the check, then publishes `dist/` to Netlify production. `npm run deploy:preview` publishes to a draft URL instead.
+- `npm run deploy`: runs the check, then `netlify deploy --prod`, which runs Netlify Build on the Mac and publishes. `npm run deploy:preview` publishes to a draft URL, with its own database branch.
+  - Never add `--no-build`. Netlify Build's "Netlify Database setup" step creates the database, sets `NETLIFY_DB_URL` and bundles the migrations. Without it the API has no database (503).
 
 TypeScript is pinned to 6.x because ts-jest doesn't support TypeScript 7 yet. Don't upgrade it until ts-jest does.
 

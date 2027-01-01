@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { MAX_MEMBERS } from '../domain/household';
 import { formMessage, useApp, useHousehold } from '../state/appContext';
 import type { JoinInfo } from '../storage/store';
+import { monthKey, monthLabel } from '../domain/dates';
 import { copyText, formatCode, joinNames } from '../ui/helpers';
 import { BackIcon, CloseIcon } from '../ui/icons';
 
@@ -25,7 +26,10 @@ export function Start() {
         <Link to="/join" className="btn alt" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>
           Join with a 6-digit code
         </Link>
-        <p className="muted small center">No sign-up. Everyone at home sees the same spending.</p>
+        <p className="muted small center">No sign-up. Everyone in the family sees every entry.</p>
+        <Link to="/about" className="link" style={{ alignSelf: 'center' }}>
+          About your data
+        </Link>
       </div>
     </main>
   );
@@ -70,11 +74,11 @@ export function Create() {
       </div>
       <div className="field">
         <label htmlFor="my-name">Your name</label>
-        <input id="my-name" className="in" value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="e.g. Tushar" autoComplete="given-name" />
+        <input id="my-name" className="in" value={myName} onChange={(e) => setMyName(e.target.value)} placeholder="e.g. Priya" autoComplete="given-name" />
       </div>
       <div className="field">
-        <span className="label">Other members</span>
-        <p className="muted small">Add everyone whose spending you’ll track. You can pick any of them as the one who paid.</p>
+        <span className="label">Who else spends on the house?</span>
+        <p className="muted small">Add Dadi even without a phone. You can mark that she paid.</p>
         {others.map((v, i) => (
           <div className="row" key={i}>
             <input
@@ -111,25 +115,35 @@ export function Create() {
 
 /** Shown once, right after creating the household. */
 export function Ready() {
-  const { state } = useHousehold();
+  const { state, today } = useHousehold();
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
   const h = state.household;
   const others = h.members.filter((m) => m.id !== state.me).map((m) => m.name);
 
+  const month = monthLabel(monthKey(today())).split(' ')[0];
+  const shareText = `Join ${h.name} on Sen: code ${formatCode(h.code)}`;
   return (
     <main className="flow">
       <h1>{h.name} is ready</h1>
-      <p className="muted">
-        {others.length
-          ? `Add spending for ${joinNames(others)} from this phone and pick who paid. `
-          : 'Add your spending from this phone. '}
-        Family members join with this code on their own phones, and everyone sees the same spending.
-      </p>
       <div className="card code-card">
-        <div className="lbl">Household code</div>
+        <div className="lbl">Family code</div>
         <div className="code large num">{formatCode(h.code)}</div>
       </div>
+      <a
+        className="btn"
+        href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+        target="_blank"
+        rel="noreferrer"
+        onClick={(e) => {
+          if (navigator.share) {
+            e.preventDefault();
+            navigator.share({ text: shareText }).catch(() => {});
+          }
+        }}
+      >
+        Share on WhatsApp
+      </a>
       <button
         type="button"
         className="btn alt"
@@ -140,9 +154,14 @@ export function Ready() {
       >
         {copied ? 'Code copied' : 'Copy code'}
       </button>
+      <ol className="steps">
+        <li>Add the money the house has for {month}</li>
+        <li>Add spends as they happen, or at night</li>
+        <li>Send the code to the family{others.length ? ` (${joinNames(others)})` : ''}</li>
+      </ol>
       <div className="grow" />
-      <button type="button" className="btn" onClick={() => navigate('/', { replace: true })}>
-        Start using Sen
+      <button type="button" className="btn alt" onClick={() => navigate('/', { replace: true })}>
+        Go to Home
       </button>
     </main>
   );
@@ -198,9 +217,9 @@ export function Join() {
       <form className="flow" onSubmit={findHousehold} noValidate>
         <BackLink />
         <h1>Join a household</h1>
-        <p className="muted">Ask someone in the household for its code. They’ll find it on the Household tab.</p>
+        <p className="muted">Ask someone in the family for the code. They’ll find it on the Family tab.</p>
         <div className="field">
-          <label htmlFor="join-code">Household code</label>
+          <label htmlFor="join-code">Family code</label>
           <input
             id="join-code"
             className="in code-input num"
@@ -245,7 +264,7 @@ export function Join() {
         {!full && (
           <label className="lrow">
             <input type="radio" name="who" value="new" checked={who === 'new'} onChange={() => setWho('new')} />
-            <span className="grow">Someone new</span>
+            <span className="grow">I’m not on the list</span>
           </label>
         )}
       </div>

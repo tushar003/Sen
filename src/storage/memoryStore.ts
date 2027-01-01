@@ -1,6 +1,9 @@
+import { closeWalletWithBalance } from '../domain/closeWallet';
+import { todayIST } from '../domain/dates';
+import { validateEntry } from '../domain/validate';
 import * as hh from '../domain/household';
 import { HouseholdError } from '../domain/household';
-import type { AppState, Household } from '../domain/types';
+import type { AppState, Household, ISODate } from '../domain/types';
 import type { Store } from './store';
 
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -10,7 +13,11 @@ const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
  * domain rules as the server. `joinable` is a household another phone created,
  * which this phone can join with its code.
  */
-export function createMemoryStore(initial: AppState | null = null, joinable: AppState | null = null): Store {
+export function createMemoryStore(
+  initial: AppState | null = null,
+  joinable: AppState | null = null,
+  today: () => ISODate = todayIST,
+): Store {
   let saved: AppState | null = initial ? copy(initial) : null;
 
   const current = (): AppState => {
@@ -56,8 +63,12 @@ export function createMemoryStore(initial: AppState | null = null, joinable: App
       saved = { ...j, me, lastMode: 'upi' };
       return copy(saved);
     },
-    async saveEntry(entry) {
+    async saveEntry(raw) {
       const s = current();
+      // The same check the server runs, so tests see the server's refusals.
+      const result = validateEntry(raw, s.household, s.entries, today());
+      if (!result.ok) throw new HouseholdError(result.error);
+      const entry = result.entry;
       const i = s.entries.findIndex((e) => e.id === entry.id);
       if (i >= 0) s.entries[i] = copy(entry);
       else s.entries.push(copy(entry));
@@ -74,6 +85,15 @@ export function createMemoryStore(initial: AppState | null = null, joinable: App
     renameCategory: (id, name) => updateHousehold((h) => hh.renameCategory(h, id, name)),
     setCategoryHidden: (id, hidden) => updateHousehold((h) => hh.setCategoryHidden(h, id, hidden)),
     newCode: () => updateHousehold((h) => hh.regenerateCode(h)),
+    addWallet: (name) => updateHousehold((h) => hh.addWallet(h, name)),
+    renameWallet: (id, name) => updateHousehold((h) => hh.renameWallet(h, id, name)),
+    async closeWallet(id, to) {
+      const s = current();
+      const { household, entry } = closeWalletWithBalance(s, id, to, today(), { id: hh.newId(), createdAt: Date.now() });
+      s.household = household;
+      if (entry) s.entries.push(entry);
+      return copy({ household: s.household, entries: s.entries });
+    },
     async setLastMode(mode) {
       if (saved) saved.lastMode = mode;
     },

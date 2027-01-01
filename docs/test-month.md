@@ -2,9 +2,9 @@
 
 This is the acceptance check from CLAUDE.md. Sen's totals must match the totals on this page, which were worked out by hand.
 
-**Status: confirmed by the user on 18 December 2026.** These are the official expected answers. Change them only with the user's agreement.
+**Status: confirmed by the user on 1 January 2027** for the wallets redesign. The 30 expenses and the everyday spending totals are the ones first confirmed on 18 December 2026; every cash expense is paid from the shared Cash wallet and every other one from Household. These are the official expected answers. Change them only with the user's agreement.
 
-The household is Agarwal Family. Its members are Tushar, Asha, and Maa, who has not joined yet. The same data is in `src/domain/__fixtures__/testMonth.ts`, and `src/domain/acceptance.test.ts` asserts the totals below.
+The household is Agarwal Family. Its members are Tushar, Asha, and Maa, who has not joined yet. Its wallets are Household, Cash and Travel. The same data is in `src/domain/__fixtures__/testMonth.ts`, and `src/domain/acceptance.test.ts` asserts the totals below.
 
 ## The 30 expenses
 
@@ -41,21 +41,40 @@ The household is Agarwal Family. Its members are Tushar, Asha, and Maa, who has 
 | 29 | 28 Nov | Eating out | ₹2,300.00 | Card | Tushar | Birthday dinner |
 | 30 | 30 Nov | Misc | ₹500.00 | Cash | Tushar | Courier |
 
-## Entries that are not spending
+## October 2026 (the month before)
 
-| Date | Kind | Amount | Who | Effect |
-|------|------|-------:|-----|--------|
-| 1 Nov | ATM withdrawal | ₹10,000.00 | Asha | Adds to Asha's cash |
-| 12 Nov | ATM withdrawal | ₹5,000.00 | Tushar | Adds to Tushar's cash |
-| 15 Nov | Card bill payment | ₹24,310.00 | Tushar | None (the card expenses are already counted) |
-| 16 Nov | Cash handed over | ₹2,000.00 | Tushar → Asha | Moves cash from Tushar's wallet to Asha's |
-| 31 Oct | Groceries expense, UPI | ₹999.00 | Asha | October spending, so it is left out of November |
+| Date | Entry | Amount | Who | Wallet |
+|------|-------|-------:|-----|--------|
+| 1 Oct | Contribution | ₹50,000.00 | Tushar | Into Household |
+| 31 Oct | Groceries expense, UPI | ₹999.00 | Asha | From Household |
+
+October closes with **Household ₹49,001.00** and Cash ₹0.00. November opens with those amounts. October had ₹50,000.00 available and ₹49,001.00 left, which is 98%, so green.
+
+## November entries that are not spending
+
+| Date | Entry | Amount | Who | Effect |
+|------|-------|-------:|-----|--------|
+| 1 Nov | Contribution | ₹70,000.00 | Tushar | Into Household |
+| 1 Nov | Contribution | ₹30,000.00 | Asha | Into Household |
+| 1 Nov | ATM withdrawal | ₹10,000.00 | Asha | Household → Cash |
+| 12 Nov | ATM withdrawal | ₹5,000.00 | Tushar | Household → Cash |
+| 15 Nov | Move | ₹20,000.00 | Tushar | Household → Travel ("For the Jaipur trip") |
+| 25 Nov | Move | ₹3,000.00 | Asha | Travel → Household ("Left over from the trip") |
+| 29 Nov | Cash deposit | ₹1,000.00 | Asha | Cash → Household |
+
+## November spending from Travel
+
+| Date | Category | Amount | Mode | Paid by | Note |
+|------|----------|-------:|------|---------|------|
+| 18 Nov | Transport | ₹6,500.00 | Card | Tushar | Train tickets to Jaipur |
+
+This is kept out of "Spent this month" and out of the average, but it is in the report as the lighter part of the bar and in the pie chart.
 
 ## Expected totals for November
 
-**Month total: ₹92,551.00.** This leaves out the ATM withdrawals, the card bill, the cash handover and the October expense. Counting any of them would give a wrong total.
+**Spent this month (Household and Cash): ₹92,551.00.** The same as the confirmed month. Contributions, ATM withdrawals, moves and the October expense are not counted, and neither is the ₹6,500.00 Travel expense. **All spending, Travel included: ₹99,051.00.**
 
-### By category
+### Everyday spending by category
 
 | Category | Entries | Sum | Total |
 |----------|--------:|-----|------:|
@@ -72,7 +91,9 @@ The household is Agarwal Family. Its members are Tushar, Asha, and Maa, who has 
 | Misc | 3 | 250 + 99 + 500 | ₹849.00 |
 | **Total** | **30** | | **₹92,551.00** |
 
-### By person (who paid)
+In the pie chart (all spending), Transport is ₹2,450.00 + ₹6,500.00 = **₹8,950.00** from 5 entries, which puts it third after Rent and School fees. The pie adds up to ₹99,051.00.
+
+### Everyday spending by person (who paid)
 
 | Person | Entries | Expense numbers | Total |
 |--------|--------:|-----------------|------:|
@@ -81,14 +102,42 @@ The household is Agarwal Family. Its members are Tushar, Asha, and Maa, who has 
 | Maa | 3 | 10, 14, 18 | ₹1,069.00 |
 | **Total** | **30** | | **₹92,551.00** |
 
-### Cash wallets at the end of 30 November
+### Contributions
 
-A cash wallet is ATM withdrawals − cash expenses − cash handed over + cash received. Every wallet starts at ₹0.
+Tushar ₹70,000.00 and Asha ₹30,000.00: **₹1,00,000.00**.
 
-| Person | ATM | Cash expenses | Handed over | Received | Balance |
-|--------|----:|---------------|------------:|---------:|--------:|
-| Tushar | ₹5,000.00 | ₹1,860.00 (80 + 640 + 640 + 500) | ₹2,000.00 | ₹0.00 | **₹1,140.00** |
-| Asha | ₹10,000.00 | ₹7,985.50 (6,000 + 120 + 1,500 + 365.50) | ₹0.00 | ₹2,000.00 | **₹4,014.50** |
-| Maa | ₹0.00 | ₹670.00 (250 + 420) | ₹0.00 | ₹0.00 | **−₹670.00** (shown in red) |
+### Cash expenses
 
-**Cross-check:** all ATM withdrawals − all cash expenses = ₹15,000.00 − ₹10,515.50 = ₹4,484.50. The three wallets add up to the same figure: ₹1,140.00 + ₹4,014.50 − ₹670.00 = ₹4,484.50.
+Expenses 2, 4, 9, 12, 14, 18, 21, 22, 28 and 30: 6,000 + 80 + 640 + 120 + 250 + 420 + 1,500 + 640 + 365.50 + 500 = **₹10,515.50**. The other 20 expenses were paid from Household: ₹92,551.00 − ₹10,515.50 = **₹82,035.50**.
+
+### November closing statement
+
+| Wallet | Opening | Contributed | Spent | Moved in | Moved out | **Closing** |
+|--------|--------:|------------:|------:|---------:|----------:|------------:|
+| Household | ₹49,001.00 | ₹1,00,000.00 | ₹82,035.50 | ₹4,000.00 (3,000 from Travel + 1,000 from Cash) | ₹35,000.00 (20,000 to Travel + 15,000 to Cash) | **₹35,965.50** |
+| Cash | ₹0.00 | | ₹10,515.50 | ₹15,000.00 (from Household) | ₹1,000.00 (to Household) | **₹3,484.50** |
+| Travel | ₹0.00 | | ₹6,500.00 | ₹20,000.00 (from Household) | ₹3,000.00 (to Household) | **₹10,500.00** |
+
+Household: 49,001 + 1,00,000 − 82,035.50 + 4,000 − 35,000 = 35,965.50.
+Cash: 0 + 15,000 − 10,515.50 − 1,000 = 3,484.50.
+Travel: 0 + 20,000 − 6,500 − 3,000 = 10,500.
+
+### Remaining and its colour
+
+- **Available this month** = opening (Household + Cash) + contributions + money moved back from reserved wallets = 49,001 + 1,00,000 + 3,000 = **₹1,52,001.00**. ATM withdrawals and the cash deposit only move money between Household and Cash, so they don't change it.
+- **Remaining** = Household + Cash at the end of the month = 35,965.50 + 3,484.50 = **₹39,450.00**.
+- **Cross-check:** available − everyday spending − money moved into Travel = 1,52,001 − 92,551 − 20,000 = ₹39,450.00.
+- 39,450 ÷ 1,52,001 = **26.0% left, so amber** (amber at 40% or less, red at 20% or less).
+- **Reserved, shown separately:** Travel ₹10,500.00.
+
+### Report bars
+
+| Bar | Everyday | Reserved (lighter) |
+|-----|---------:|-------------------:|
+| October | ₹999.00 | ₹0.00 |
+| November | ₹92,551.00 | ₹6,500.00 |
+| 1 November | ₹41,000.00 (Rent 35,000 + Cook 6,000) | ₹0.00 |
+| 18 November | ₹450.00 (Uber) | ₹6,500.00 (train tickets) |
+
+- **Monthly average** (only months from the household's first entry count, so October and November): (999 + 92,551) ÷ 2 = **₹46,775.00**.
+- **Daily average for November** (everyday): 92,551 ÷ 30 = 3,085.033…, rounded to the paisa: **₹3,085.03**.
