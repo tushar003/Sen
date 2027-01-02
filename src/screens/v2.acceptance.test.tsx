@@ -189,10 +189,10 @@ describe('item 6: the Add form', () => {
 });
 
 describe('item 7: four tabs, History rows and the tip', () => {
-  test('the tab bar has Home · History · Month · Family', async () => {
+  test('the tab bar has Home · History · Sen · Month · Family', async () => {
     await renderApp({ state: baseState(monthEntries) });
     const links = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link');
-    expect(links.map((l) => l.textContent)).toEqual(['Home', 'History', 'Month', 'Family']);
+    expect(links.map((l) => l.textContent)).toEqual(['Home', 'History', 'Sen', 'Month', 'Family']);
   });
 
   test('the floating Add button shows on Home and History, not on Month or Family', async () => {

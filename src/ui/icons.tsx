@@ -36,3 +36,24 @@ export const PeopleIcon = () => (
 export const HistoryIcon = () => (
   <svg width="24" height="24" strokeWidth="2" {...base}><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" /></svg>
 );
+/** Sen's tab: a speech bubble with three dots. */
+export const ChatIcon = () => (
+  <svg width="24" height="24" strokeWidth="2" {...base}>
+    <path d="M5.5 3h13A2.5 2.5 0 0 1 21 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 3 13.5v-8A2.5 2.5 0 0 1 5.5 3z" />
+    <path d="M8 9.5h.01M12 9.5h.01M16 9.5h.01" strokeWidth="2.6" />
+  </svg>
+);
+/** Attach a screenshot: a picture. */
+export const PictureIcon = () => (
+  <svg width="24" height="24" strokeWidth="2" {...base}>
+    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+    <circle cx="9" cy="9.5" r="1.8" />
+    <path d="M21 16l-5-5-9 9" />
+  </svg>
+);
+export const SendIcon = () => (
+  <svg width="22" height="22" strokeWidth="2.4" {...base}><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+);
+export const MoreIcon = () => (
+  <svg width="24" height="24" strokeWidth="2.6" {...base}><path d="M12 5h.01M12 12h.01M12 19h.01" /></svg>
+);

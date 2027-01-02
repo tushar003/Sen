@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import App from '../App';
 import type { AppState, ISODate } from '../domain/types';
 import { AppProvider } from '../state/AppProvider';
-import { createMemoryStore } from '../storage/memoryStore';
+import { createMemoryStore, type MemoryStoreBot } from '../storage/memoryStore';
 import type { Store } from '../storage/store';
 
 /**
@@ -17,6 +17,7 @@ export async function renderApp({
   path = '/',
   today = '2026-11-30',
   wrapStore = (s) => s,
+  bot,
 }: {
   state?: AppState | null;
   joinable?: AppState | null;
@@ -24,9 +25,11 @@ export async function renderApp({
   today?: ISODate;
   /** e.g. to make one call fail like a dropped connection. */
   wrapStore?: (s: Store) => Store;
+  /** The fake screenshot reader and whether screenshots are switched on. */
+  bot?: MemoryStoreBot;
 } = {}) {
   const fixedToday = () => today;
-  const store = wrapStore(createMemoryStore(state, joinable, fixedToday));
+  const store = wrapStore(createMemoryStore(state, joinable, fixedToday, bot));
   const user = userEvent.setup();
   render(
     <MemoryRouter initialEntries={[path]}>

@@ -8,6 +8,7 @@ import { Household } from './screens/Household';
 import { Layout } from './screens/Layout';
 import { Create, Join, Ready, Start } from './screens/Onboarding';
 import { Report } from './screens/Report';
+import { Sen } from './screens/Sen';
 import { NewWallet, WalletScreen } from './screens/Wallet';
 import { useApp } from './state/appContext';
 import { takeLaunchRedirect } from './ui/openOnAdd';
@@ -58,6 +59,7 @@ export default function App() {
               <Route index element={<Home />} />
               <Route path="month" element={<Report />} />
               <Route path="history" element={<History />} />
+              <Route path="sen" element={<Sen />} />
               <Route path="family" element={<Household />} />
             </Route>
             <Route path="report" element={<Navigate to="/month" replace />} />

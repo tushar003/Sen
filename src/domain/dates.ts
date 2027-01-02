@@ -60,3 +60,70 @@ export function dateLabel(date: ISODate, today: ISODate): string {
 export function daysBetween(from: ISODate, to: ISODate): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
+
+const MONTH_INDEX: Record<string, number> = {
+  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+};
+
+/** A month name or its first 3–4 letters ("Dec", "december", "Sept") → 1–12, or null. */
+export function monthNumber(word: string): number | null {
+  const w = word.toLowerCase().replace(/\.$/, '');
+  if (w.length < 3) return null;
+  const key = w.startsWith('sept') ? 'sept' : w.slice(0, 3);
+  const n = MONTH_INDEX[key];
+  if (!n) return null;
+  // The whole word must be a prefix of the month's full name: "decx" is not December.
+  return MONTH_NAMES[n - 1].toLowerCase().startsWith(w) || (key === 'sept' && 'september'.startsWith(w)) ? n : null;
+}
+
+/**
+ * A day and month with no year, e.g. "31 Dec": the latest such date that isn't
+ * after `today` (so "31 Dec" on 2 Jan 2027 is 2026-12-31). Null if the day doesn't exist.
+ */
+export function latestDayMonth(day: number, month: number, today: ISODate): ISODate | null {
+  const year = Number(today.slice(0, 4));
+  for (const y of [year, year - 1, year - 2, year - 3, year - 4]) {
+    const iso = `${y}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    if (isISODate(iso) && iso <= today) return iso;
+  }
+  return null;
+}
+
+/**
+ * A date written by a person or printed on a receipt, in IST terms: "yesterday",
+ * "today", "31 Dec", "Dec 31", "31 December 2026", "31/12", "31-12-2026",
+ * "2026-12-31". A time after it ("26 Dec, 12:14 PM") is ignored. Without a
+ * year it is the latest such date not after today. Null when not a date.
+ */
+export function parseDateText(text: string, today: ISODate): ISODate | null {
+  const t = text.trim().toLowerCase().replace(/[,.:]+$/, '').trim();
+  if (t === 'today') return today;
+  if (t === 'yesterday') return addDays(today, -1);
+  const withYear = (y: string | undefined, m: number, d: number): ISODate | null => {
+    if (!y) return latestDayMonth(d, m, today);
+    const year = y.length === 2 ? 2000 + Number(y) : Number(y);
+    const iso = `${year}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    return isISODate(iso) ? iso : null;
+  };
+  // Drop a trailing time: "26 dec, 12:14 pm" → "26 dec".
+  const s = t.replace(/[,|]?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?\s*$/, '').replace(/[,]+$/, '').trim();
+  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (m) return isISODate(s) ? s : null;
+  m = /^(\d{1,2})(?:st|nd|rd|th)?\s*[- ]?\s*([a-z]+)\.?,?\s*(\d{4}|\d{2})?$/.exec(s);
+  if (m) {
+    const mon = monthNumber(m[2]);
+    return mon ? withYear(m[3], mon, Number(m[1])) : null;
+  }
+  m = /^([a-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(\d{4})?$/.exec(s);
+  if (m) {
+    const mon = monthNumber(m[1]);
+    return mon ? withYear(m[3], mon, Number(m[2])) : null;
+  }
+  // Indian order: day first.
+  m = /^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{4}|\d{2}))?$/.exec(s);
+  if (m) {
+    const mon = Number(m[2]);
+    return mon >= 1 && mon <= 12 ? withYear(m[3], mon, Number(m[1])) : null;
+  }
+  return null;
+}

@@ -110,11 +110,12 @@ export const NOTE_KEYWORDS: Readonly<Record<string, string>> = (() => {
     Groceries: [
       'sabzi', 'sabji', 'subzi', 'subji', 'sabzee', 'vegetables', 'veggies', 'fruits', 'doodh', 'dudh', 'milk',
       'kirana', 'ration', 'atta', 'grocery', 'groceries', 'dmart', 'bigbasket', 'zepto', 'blinkit', 'instamart',
+      'dal', 'chawal', 'rice', 'oil', 'paneer', 'eggs', 'anda', 'bread',
     ],
     Transport: ['auto', 'rickshaw', 'ola', 'uber', 'rapido', 'cab', 'taxi', 'metro', 'bus', 'petrol', 'diesel', 'fuel', 'parking', 'toll'],
     'House help': ['bai', 'maid', 'kaamwali', 'kamwali', 'cook', 'driver', 'cleaner', 'nanny', 'maali', 'mali'],
     Utilities: ['bijli', 'electricity', 'recharge', 'wifi', 'broadband', 'internet', 'gas', 'cylinder', 'dth'],
-    'Eating out': ['swiggy', 'zomato', 'restaurant', 'cafe', 'chai', 'chaat', 'dinner'],
+    'Eating out': ['swiggy', 'zomato', 'restaurant', 'cafe', 'chai', 'chaat', 'dinner', 'coffee', 'starbucks', 'ccd'],
     Rent: ['rent', 'kiraya'],
     'School fees': ['fees', 'fee', 'tuition'],
     Gym: ['gym'],
@@ -132,7 +133,7 @@ const STOP_WORDS = new Set([
 ]);
 
 /** The note's words that could say what it was: no stop words, no numbers, at least 3 letters. */
-function significantWords(normalised: string): string[] {
+export function significantWords(normalised: string): string[] {
   return normalised
     .split(/[^\p{L}\p{N}]+/u)
     .filter((w) => w.length >= 3 && !STOP_WORDS.has(w) && !/^\d+$/.test(w));
@@ -147,7 +148,7 @@ export interface NoteGuess {
   source: 'history' | 'keyword';
 }
 
-function findVisibleByName(h: Household, name: string): Category | undefined {
+export function findVisibleByName(h: Household, name: string): Category | undefined {
   const key = name.toLowerCase();
   return h.categories.find((c) => !c.hidden && c.name.trim().toLowerCase() === key);
 }

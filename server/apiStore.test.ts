@@ -141,3 +141,16 @@ test('no network and server faults are ConnectionErrors', async () => {
   // The phone keeps its sign-in through outages.
   expect(storage.getItem(SESSION_KEY)).not.toBeNull();
 });
+
+test('Sen: saveEntries is all or nothing over the API; botStatus and readScreenshot answer without a key', async () => {
+  const { store } = phone();
+  const state = await store.createHousehold({ householdName: 'Sharma Family', myName: 'Sunita', otherNames: ['Rahul'] });
+  const cat = state.household.categories[0].id;
+  const good = (id: string): Entry => ({ id, kind: 'expense', date: '2026-11-05', amount: 1250, cat, mode: 'upi', from: 'household', by: state.me, createdAt: 1 });
+  await expect(store.saveEntries([good('s1'), { ...good('s2'), cat: 'nope' } as Entry])).rejects.toBeInstanceOf(HouseholdError);
+  expect((await store.load())!.entries).toEqual([]);
+  await store.saveEntries([good('s1'), good('s2')]);
+  expect((await store.load())!.entries.map((e) => e.id)).toEqual(['s1', 's2']);
+  expect(await store.botStatus()).toEqual({ screenshots: false });
+  expect(await store.readScreenshot('data:image/jpeg;base64,AAAA')).toEqual({ kind: 'unavailable' });
+});

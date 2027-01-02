@@ -110,6 +110,11 @@ export function createApiStore({
     async saveEntry(entry) {
       await request('PUT', `/entries/${encodeURIComponent(entry.id)}`, entry);
     },
+    async saveEntries(entries) {
+      await request('POST', '/entries/batch', { entries });
+    },
+    botStatus: () => request<{ screenshots: boolean }>('GET', '/bot/status'),
+    readScreenshot: (image) => request('POST', '/bot/read', { image }),
     async deleteEntry(id) {
       // Succeeds even if another phone already deleted it.
       await request('DELETE', `/entries/${encodeURIComponent(id)}`);
