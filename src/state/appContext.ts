@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import { HouseholdError, type CreateHouseholdInput } from '../domain/household';
+import type { ReadResult } from '../domain/receiptRead';
 import type { AppState, Entry, ISODate } from '../domain/types';
 import type { JoinAs, JoinInfo } from '../storage/store';
 
@@ -13,6 +14,15 @@ export interface AppActions {
   lookupCode(code: string): Promise<JoinInfo>;
   join(code: string, as: JoinAs): Promise<void>;
   saveEntry(entry: Entry): Promise<void>;
+  /**
+   * Save several new entries together (Sen's card): all or none. Unlike the
+   * other actions it shows no toast on failure; the card says what happened.
+   */
+  saveEntries(entries: Entry[]): Promise<void>;
+  /** Whether screenshots can be read; false if the server can't be reached. */
+  botStatus(): Promise<{ screenshots: boolean }>;
+  /** Read a payment screenshot. Rejects (ConnectionError) only when the server can't be reached. */
+  readScreenshot(dataUrl: string): Promise<ReadResult>;
   deleteEntry(id: string): Promise<void>;
   /** Delete an entry now and offer Undo in the toast, which saves it back as it was. */
   removeEntry(entry: Entry): Promise<void>;

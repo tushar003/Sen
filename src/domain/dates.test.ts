@@ -1,4 +1,4 @@
-import { addDays, addMonths, dateLabel, daysBetween, isISODate, monthKey, monthLabel, todayIST } from './dates';
+import { addDays, addMonths, dateLabel, daysBetween, isISODate, monthKey, monthLabel, parseDateText, todayIST } from './dates';
 
 describe('todayIST', () => {
   test('31 Dec 23:59 IST is still December', () => {
@@ -60,4 +60,26 @@ test('daysBetween counts whole days, across months', () => {
   expect(daysBetween('2026-11-21', '2026-11-30')).toBe(9);
   expect(daysBetween('2026-11-30', '2026-11-30')).toBe(0);
   expect(daysBetween('2026-02-28', '2026-03-01')).toBe(1);
+});
+
+describe('parseDateText', () => {
+  const T = '2027-01-02';
+  test.each([
+    ['today', T],
+    ['Yesterday', '2027-01-01'],
+    ['31 Dec', '2026-12-31'],
+    ['Dec 31', '2026-12-31'],
+    ['31 December 2025', '2025-12-31'],
+    ['26 Dec, 12:14 PM', '2026-12-26'],
+    ['2 Jan', '2027-01-02'],
+    ['3 Jan', '2026-01-03'],
+    ['31/12', '2026-12-31'],
+    ['31-12-2026', '2026-12-31'],
+    ['2026-12-31', '2026-12-31'],
+  ])('%s → %s', (text, iso) => {
+    expect(parseDateText(text, T)).toBe(iso);
+  });
+  test.each(['Coffee 488', 'Dal 36', '31 Foo', '32 Dec', 'hello'])('%s is not a date', (text) => {
+    expect(parseDateText(text, T)).toBeNull();
+  });
 });

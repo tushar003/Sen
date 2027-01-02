@@ -1,4 +1,5 @@
 import type { CreateHouseholdInput } from '../domain/household';
+import type { ReadResult } from '../domain/receiptRead';
 import type { AppState, Entry, Household, Member, PaymentMode } from '../domain/types';
 
 /** What a join code shows before joining: the household and who is in it. */
@@ -26,6 +27,12 @@ export interface Store {
   lookupCode(code: string): Promise<JoinInfo>;
   join(code: string, as: JoinAs): Promise<AppState>;
   saveEntry(entry: Entry): Promise<void>;
+  /** Save several new entries together (Sen's Save): all of them, or none if any is invalid. */
+  saveEntries(entries: Entry[]): Promise<void>;
+  /** Whether this server can read payment screenshots (an OpenAI key is set and not switched off). */
+  botStatus(): Promise<{ screenshots: boolean }>;
+  /** Read a payment screenshot (a JPEG data URL). Always resolves with a kind, unless the server can't be reached. */
+  readScreenshot(dataUrl: string): Promise<ReadResult>;
   deleteEntry(id: string): Promise<void>;
   addCategory(name: string): Promise<Household>;
   renameCategory(id: string, name: string): Promise<Household>;

@@ -4,6 +4,7 @@
 import { getDatabase } from '@netlify/database';
 import { handle } from '../../server/api';
 import { fromPool, type Sql } from '../../server/db/sql';
+import { aiConfigFromEnv } from '../../server/openai';
 
 let sql: Sql | undefined;
 
@@ -18,7 +19,7 @@ export default async (req: Request) => {
       headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
     });
   }
-  return handle(req, { sql });
+  return handle(req, { sql, ai: aiConfigFromEnv(process.env) });
 };
 
 export const config = { path: '/api/*' };

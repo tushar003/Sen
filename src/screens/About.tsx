@@ -24,7 +24,19 @@ export function About() {
       </section>
       <section>
         <h2>What Sen doesn’t ask for</h2>
-        <p>Phone number, email, bank details or passwords. Sen does not read your SMS or bank accounts.</p>
+        <p>
+          Phone number, email, bank details or passwords. Sen does not read your SMS or bank accounts. If you send Sen a payment
+          screenshot, the picture goes to OpenAI to read the payment. Sen doesn’t keep it.
+        </p>
+      </section>
+      <section>
+        <h2>Who else handles your data</h2>
+        <p>
+          OpenAI reads the payment screenshots you choose to send to Sen, and nothing else. Typed lists are read on your phone.{' '}
+          <a className="link inline" href="https://openai.com/policies/privacy-policy" target="_blank" rel="noreferrer">
+            OpenAI’s privacy policy
+          </a>
+        </p>
       </section>
       <section>
         <h2>Who sees it</h2>

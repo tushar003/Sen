@@ -311,6 +311,30 @@ export async function saveEntry(sql: Sql, device: Device, raw: unknown, today: I
   });
 }
 
+/**
+ * Save several new entries at once (Sen's "Save all"): one transaction, every
+ * entry checked with validateEntry against the household's entries plus the
+ * ones before it in the batch. Any invalid entry → HouseholdError, nothing saved.
+ */
+export async function saveEntries(sql: Sql, device: Device, raws: readonly unknown[], today: ISODate): Promise<Entry[]> {
+  return sql.transaction(async (tx) => {
+    await tx.query('SELECT 1 FROM households WHERE id = $1 FOR UPDATE', [device.householdId]);
+    const household = await readHousehold(tx, device.householdId);
+    const entries = await loadEntries(tx, device.householdId);
+    const saved: Entry[] = [];
+    const ids = new Set<string>();
+    for (const raw of raws) {
+      const result = validateEntry(raw, household, [...entries, ...saved], today);
+      if (!result.ok) throw new HouseholdError(result.error);
+      if (ids.has(result.entry.id)) throw new HouseholdError('Two entries have the same id.');
+      ids.add(result.entry.id);
+      saved.push(result.entry);
+    }
+    for (const entry of saved) await writeEntry(tx, device.householdId, entry);
+    return saved;
+  });
+}
+
 /** Returns false if this household has no such entry (e.g. someone else already deleted it). */
 export async function deleteEntry(sql: Sql, device: Device, id: string): Promise<boolean> {
   const rows = await sql.query('DELETE FROM entries WHERE household_id = $1 AND id = $2 RETURNING id', [

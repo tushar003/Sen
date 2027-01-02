@@ -100,8 +100,8 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
       return ref.current;
     };
 
-    /** Run a server call; turn failures into either a form message or a toast. */
-    async function guard<T>(f: () => Promise<T>): Promise<T> {
+    /** Run a server call; turn failures into either a form message or a toast (none when `quiet`). */
+    async function guard<T>(f: () => Promise<T>, quiet = false): Promise<T> {
       try {
         return await f();
       } catch (e) {
@@ -111,6 +111,7 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
           showToast('This phone was signed out. Join again with the household code.');
           throw new ActionFailed(e.message);
         }
+        if (quiet) throw e;
         showToast(SAVE_FAILED);
         throw new ActionFailed(e instanceof Error ? e.message : String(e));
       }
@@ -141,6 +142,20 @@ export function AppProvider({ store, today = todayIST, refreshMs = 30_000, child
           lastMode,
         });
       },
+      async saveEntries(entries) {
+        await guard(() => store.saveEntries(entries), true);
+        const s = current();
+        const ids = new Set(entries.map((e) => e.id));
+        commit({ ...s, entries: [...s.entries.filter((e) => !ids.has(e.id)), ...entries] });
+      },
+      async botStatus() {
+        try {
+          return await store.botStatus();
+        } catch {
+          return { screenshots: false };
+        }
+      },
+      readScreenshot: (dataUrl) => guard(() => store.readScreenshot(dataUrl), true),
       async deleteEntry(id) {
         await guard(() => store.deleteEntry(id));
         const s = current();

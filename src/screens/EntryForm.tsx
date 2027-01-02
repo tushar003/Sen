@@ -69,6 +69,25 @@ function initialFromParams(state: AppState, today: string, params: URLSearchPara
   }
 }
 
+/**
+ * The add form in "draft mode", for Sen's card: it edits one proposed spend and
+ * returns it with Done, without saving anything. No kind switch, Delete, quick
+ * add or "Save & add another".
+ */
+export function DraftEditor({ initial, onDone, onCancel }: { initial: EntryDraft; onDone: (d: EntryDraft) => void; onCancel: () => void }) {
+  const { state, today, actions } = useHousehold();
+  return (
+    <EntryFormInner
+      state={state}
+      today={today()}
+      initial={initial}
+      fresh={false}
+      actions={actions}
+      draft={{ onDone, onCancel }}
+    />
+  );
+}
+
 /** Add a new entry (/add, /add?kind=atm …) or change one (/entry/:id). */
 export function EntryForm() {
   const { state, today, actions } = useHousehold();
@@ -96,6 +115,7 @@ function EntryFormInner({
   editing,
   fresh,
   actions,
+  draft,
 }: {
   state: AppState;
   today: string;
@@ -104,6 +124,8 @@ function EntryFormInner({
   /** A brand-new entry (not editing, not Add again): offers quick-add chips and guesses the category from the note. */
   fresh: boolean;
   actions: ReturnType<typeof useHousehold>['actions'];
+  /** Draft mode (Sen's card): Done returns the checked draft; nothing is saved. */
+  draft?: { onDone: (d: EntryDraft) => void; onCancel: () => void };
 }) {
   const navigate = useNavigate();
   const [d, setD] = useState<EntryDraft>(initial);
@@ -204,7 +226,7 @@ function EntryFormInner({
     else if (p === 'take' && pot) set({ from: isEveryday(d.from) ? pot : d.from, to: HOUSEHOLD_WALLET });
   };
 
-  const close = () => navigate('/', { replace: true });
+  const close = () => (draft ? draft.onCancel() : navigate('/', { replace: true }));
 
   /** Run a server action; on failure stay on the form and say why (or let the toast say it). */
   const run = async (f: () => Promise<void>) => {
@@ -223,6 +245,10 @@ function EntryFormInner({
     const result = draftToEntry(d, state, today, editing ?? { id: newId(), createdAt: Date.now() });
     if (!result.ok) {
       setError(result.error);
+      return;
+    }
+    if (draft) {
+      draft.onDone(d);
       return;
     }
     void run(async () => {
@@ -284,7 +310,7 @@ function EntryFormInner({
   const cashEmptyMove = d.kind === 'move' && d.from === CASH_WALLET && moveAvailable <= 0;
   const preset = otherMove ? 'other' : presetOf(d.from, d.to);
 
-  const saveLabel = editing ? 'Save changes' : amount !== null && amount > 0 ? `Save ${formatINR(amount)}` : 'Save';
+  const saveLabel = draft ? 'Done' : editing ? 'Save changes' : amount !== null && amount > 0 ? `Save ${formatINR(amount)}` : 'Save';
   const dateChoice = d.date === today ? 'today' : d.date === yesterday ? 'yesterday' : 'other';
 
   const tile = (p: Preset, emoji: string, title: string, sub: string, disabled = false) => (
@@ -301,12 +327,18 @@ function EntryFormInner({
 
   return (
     <form className="sheet" onSubmit={save} noValidate>
-      <title>{editing ? 'Change entry · Sen' : 'Add · Sen'}</title>
+      {!draft && <title>{editing ? 'Change entry · Sen' : 'Add · Sen'}</title>}
       <div className="row between">
         <button type="button" className="icon" style={{ marginLeft: -10 }} aria-label="Close" onClick={close}>
           <CloseIcon />
         </button>
-        {editing ? <b style={{ fontSize: 18 }}>Change entry</b> : <span />}
+        {draft ? (
+          <b style={{ fontSize: 18 }}>Change before saving</b>
+        ) : editing ? (
+          <b style={{ fontSize: 18 }}>Change entry</b>
+        ) : (
+          <span />
+        )}
         {editing ? (
           <button type="button" className="link danger" style={{ paddingRight: 0 }} disabled={busy} onClick={() => remove()}>
             Delete
@@ -332,7 +364,7 @@ function EntryFormInner({
         />
       </label>
 
-      <Segmented label="Kind of entry" options={KIND_OPTIONS} value={d.kind} onChange={setKind} />
+      {!draft && <Segmented label="Kind of entry" options={KIND_OPTIONS} value={d.kind} onChange={setKind} />}
 
       {d.kind === 'expense' && suggestions.length > 0 && (
         <div className="field-row">
@@ -348,6 +380,12 @@ function EntryFormInner({
             ))}
           </div>
         </div>
+      )}
+
+      {fresh && d.kind === 'expense' && (
+        <p className="hint tell-sen">
+          Have a list or a screenshot? <Link to="/sen">Tell Sen</Link>
+        </p>
       )}
 
       <div className="field-row">
@@ -539,7 +577,7 @@ function EntryFormInner({
         <button className="btn save grow" type="submit" disabled={busy}>
           {busy ? 'Saving…' : saveLabel}
         </button>
-        {editing ? (
+        {draft ? null : editing ? (
           <Link to={`/add?again=${encodeURIComponent(editing.id)}`} replace className="btn alt save-second">
             Add again
           </Link>

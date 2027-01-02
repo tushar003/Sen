@@ -3,8 +3,20 @@ import { todayIST } from '../domain/dates';
 import { validateEntry } from '../domain/validate';
 import * as hh from '../domain/household';
 import { HouseholdError } from '../domain/household';
+import type { ReadResult } from '../domain/receiptRead';
 import type { AppState, Household, ISODate } from '../domain/types';
 import type { Store } from './store';
+
+/** A stand-in for the server's screenshot reader, for tests and screenshots. */
+export type FakeReader = (dataUrl: string) => Promise<ReadResult>;
+
+/** What tests can change on a memory store. */
+export interface MemoryStoreBot {
+  /** Whether screenshots are "switched on". Default true. */
+  screenshots: boolean;
+  /** Answers readScreenshot. Default: unreadable. */
+  reader: FakeReader;
+}
 
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 
@@ -17,6 +29,7 @@ export function createMemoryStore(
   initial: AppState | null = null,
   joinable: AppState | null = null,
   today: () => ISODate = todayIST,
+  bot: MemoryStoreBot = { screenshots: true, reader: async () => ({ kind: 'unreadable' }) },
 ): Store {
   let saved: AppState | null = initial ? copy(initial) : null;
 
@@ -73,6 +86,25 @@ export function createMemoryStore(
       if (i >= 0) s.entries[i] = copy(entry);
       else s.entries.push(copy(entry));
     },
+    async saveEntries(raws) {
+      const s = current();
+      // All or nothing, with the same per-entry check as the server.
+      const saved: typeof s.entries = [];
+      for (const raw of raws) {
+        const result = validateEntry(raw, s.household, [...s.entries, ...saved], today());
+        if (!result.ok) throw new HouseholdError(result.error);
+        saved.push(copy(result.entry));
+      }
+      for (const entry of saved) {
+        const i = s.entries.findIndex((e) => e.id === entry.id);
+        if (i >= 0) s.entries[i] = entry;
+        else s.entries.push(entry);
+      }
+    },
+    async botStatus() {
+      return { screenshots: bot.screenshots };
+    },
+    readScreenshot: (dataUrl) => (bot.screenshots ? bot.reader(dataUrl) : Promise.resolve({ kind: 'unavailable' })),
     async deleteEntry(id) {
       const s = current();
       s.entries = s.entries.filter((e) => e.id !== id);
