@@ -315,3 +315,8 @@ html[data-text='large'] .fab .fab-label { display: none; }
 /* Large text: a section heading and its link go on two lines rather than squeezing the link. */
 html[data-text='large'] main .row.between:has(> h2) { flex-wrap: wrap; }
 html[data-text='large'] main .row.between:has(> h2) > .link { white-space: nowrap; padding-left: 0; }
+/* Quick add: one row of chips that scrolls sideways inside the sheet, never the page. */
+.quick { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+.quick::-webkit-scrollbar { display: none; }
+.quick .chip { flex: none; white-space: nowrap; padding: 0 14px; }
+.guessed { flex-wrap: wrap; }
