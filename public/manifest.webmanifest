@@ -1,7 +1,7 @@
 {
   "name": "Sen: household expenses",
   "short_name": "Sen",
-  "description": "Track your household's spending in rupees: by category, by person, and each member's cash.",
+  "description": "Your household's spending in one place: by category, by person, with cash in hand.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -13,5 +13,28 @@
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Add spend",
+      "short_name": "Add spend",
+      "description": "Add a spend",
+      "url": "/add",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Got cash",
+      "short_name": "Got cash",
+      "description": "Cash from an ATM or the bank",
+      "url": "/add?kind=atm",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Money in",
+      "short_name": "Money in",
+      "description": "Money put into the household",
+      "url": "/add?kind=contribution",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

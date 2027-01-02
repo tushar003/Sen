@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { About } from './screens/About';
 import { EntryForm } from './screens/EntryForm';
 import { Home } from './screens/Home';
@@ -9,10 +10,21 @@ import { Create, Join, Ready, Start } from './screens/Onboarding';
 import { Report } from './screens/Report';
 import { NewWallet, WalletScreen } from './screens/Wallet';
 import { useApp } from './state/appContext';
+import { takeLaunchRedirect } from './ui/openOnAdd';
 import { SavedTick } from './ui/SavedTick';
 
 export default function App() {
   const { state, loading, loadError, toast, saved } = useApp();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const hasHousehold = state !== null;
+
+  // "Open Sen on Add" (Family tab): the first time this session shows a household, go to Add if it opened on Home.
+  // takeLaunchRedirect answers true at most once per session, so later navigations never bounce.
+  const pathname = location.pathname;
+  useEffect(() => {
+    if (hasHousehold && takeLaunchRedirect(pathname)) navigate('/add', { replace: true });
+  }, [hasHousehold, pathname, navigate]);
 
   if (loading) {
     return (

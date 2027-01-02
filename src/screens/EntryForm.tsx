@@ -1,11 +1,12 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import { addDays } from '../domain/dates';
 import { draftFromEntry, draftToEntry, newDraft, walletForMode, type EntryDraft, type EntryKind } from '../domain/entryDraft';
 import { isEveryday } from '../domain/ledger';
 import { newId, openWallets, visibleCategories } from '../domain/household';
 import { availableToMove, walletBalance } from '../domain/ledger';
-import { formatINR, parsePaise, sanitizeAmountInput } from '../domain/money';
+import { formatINR, paiseToInput, parsePaise, sanitizeAmountInput } from '../domain/money';
+import { guessFromNote, quickAddSuggestions, type NoteGuess, type QuickAddSuggestion } from '../domain/quickAdd';
 import { CASH_WALLET, HOUSEHOLD_WALLET, type AppState, type PaymentMode } from '../domain/types';
 import { MAX_NOTE_LENGTH } from '../domain/validate';
 import { formMessage, useHousehold } from '../state/appContext';
@@ -82,6 +83,7 @@ export function EntryForm() {
       today={today()}
       initial={editing ? draftFromEntry(editing, state) : initialFromParams(state, today(), params)}
       editing={editing ? { id: editing.id, createdAt: editing.createdAt } : undefined}
+      fresh={!editing && !params.has('again')}
       actions={actions}
     />
   );
@@ -92,12 +94,15 @@ function EntryFormInner({
   today,
   initial,
   editing,
+  fresh,
   actions,
 }: {
   state: AppState;
   today: string;
   initial: EntryDraft;
   editing?: { id: string; createdAt: number };
+  /** A brand-new entry (not editing, not Add again): offers quick-add chips and guesses the category from the note. */
+  fresh: boolean;
   actions: ReturnType<typeof useHousehold>['actions'];
 }) {
   const navigate = useNavigate();
@@ -111,6 +116,24 @@ function EntryFormInner({
   // While a save or delete is on its way to the server.
   const [busy, setBusy] = useState(false);
   const amountRef = useRef<HTMLInputElement>(null);
+  const catsRef = useRef<HTMLDivElement>(null);
+  // Category from the note: stops once a category is picked by hand (or by a chip), and the
+  // mode is only guessed while the user hasn't changed it. `modeBase` is the mode to go back to.
+  const [catPicked, setCatPicked] = useState(!fresh);
+  const [modeTouched, setModeTouched] = useState(!fresh);
+  const [modeBase, setModeBase] = useState(initial.mode);
+  const [guess, setGuess] = useState<NoteGuess | null>(null);
+  // Bumped by a quick-add chip: focus the amount and select it, so typing replaces it.
+  const [selectAmount, setSelectAmount] = useState(0);
+  useEffect(() => {
+    if (selectAmount === 0) return;
+    amountRef.current?.focus();
+    amountRef.current?.select();
+  }, [selectAmount]);
+  const suggestions = useMemo(
+    () => (fresh ? quickAddSuggestions(state.entries, state.household, today) : []),
+    [fresh, state.entries, state.household, today],
+  );
   const h = state.household;
   const members = h.members.map((m) => [m.id, m.name] as const);
   const yesterday = addDays(today, -1);
@@ -134,9 +157,42 @@ function EntryFormInner({
   };
 
   /** Cash always comes out of Cash in hand; switching away from cash goes back to Bank & UPI. */
+  const modePatch = (mode: PaymentMode): Partial<EntryDraft> =>
+    mode === 'cash' ? { mode, from: CASH_WALLET } : { mode, from: d.from === CASH_WALLET ? HOUSEHOLD_WALLET : d.from };
   const setMode = (mode: PaymentMode) => {
-    if (mode === 'cash') set({ mode, from: CASH_WALLET });
-    else set({ mode, from: d.from === CASH_WALLET ? HOUSEHOLD_WALLET : d.from });
+    setModeTouched(true);
+    set(modePatch(mode));
+  };
+
+  /** A category picked by hand always wins and stops guessing for this entry. */
+  const pickCategory = (cat: string | null) => {
+    setCatPicked(true);
+    setGuess(null);
+    set({ cat });
+  };
+
+  /** Typing a note on a new spend guesses its category (and mode) until one is picked by hand. */
+  const setNote = (note: string) => {
+    if (!fresh || d.kind !== 'expense' || catPicked) {
+      set({ note });
+      return;
+    }
+    const g = guessFromNote(state.entries, h, note);
+    setGuess(g);
+    const patch: Partial<EntryDraft> = { note, cat: g?.cat ?? null };
+    if (!modeTouched) Object.assign(patch, modePatch(g?.mode ?? modeBase));
+    set(patch);
+  };
+
+  /** A quick-add chip fills the form (it doesn't save); the amount is selected so typing replaces it. */
+  const applySuggestion = (s: QuickAddSuggestion) => {
+    setCatPicked(true);
+    setModeTouched(true);
+    setGuess(null);
+    setChoosingFrom(false);
+    setPickingDate(false);
+    set({ cat: s.cat, mode: s.mode, from: walletForMode(s.mode), note: s.note, amount: paiseToInput(s.amount), date: today, by: state.me });
+    setSelectAmount((n) => n + 1);
   };
 
   const choosePreset = (p: Preset) => {
@@ -175,6 +231,12 @@ function EntryFormInner({
       if (another) {
         // Keep the kind, date, payer and wallets; start the next one empty.
         setD((prev) => ({ ...prev, amount: '', cat: null, note: '' }));
+        if (fresh) {
+          setCatPicked(false);
+          setModeTouched(false);
+          setModeBase(d.mode);
+          setGuess(null);
+        }
         setBusy(false);
         amountRef.current?.focus();
       } else {
@@ -200,7 +262,7 @@ function EntryFormInner({
   const addCategory = () =>
     void run(async () => {
       const catId = await actions.addCategory(newCat);
-      set({ cat: catId });
+      pickCategory(catId);
       setAddingCat(false);
       setNewCat('');
       setBusy(false);
@@ -272,6 +334,22 @@ function EntryFormInner({
 
       <Segmented label="Kind of entry" options={KIND_OPTIONS} value={d.kind} onChange={setKind} />
 
+      {d.kind === 'expense' && suggestions.length > 0 && (
+        <div className="field-row">
+          <span className="lbl" id="quick-add-label">
+            Quick add
+          </span>
+          <div className="quick" role="group" aria-labelledby="quick-add-label">
+            {suggestions.map((s) => (
+              <button type="button" key={s.key} className="chip" onClick={() => applySuggestion(s)}>
+                <span aria-hidden="true">{categoryIcon(h.categories.find((c) => c.id === s.cat)?.name ?? '')} </span>
+                {s.label} {formatINR(s.amount)} · {MODE_LABEL[s.mode]}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="field-row">
         <span className="lbl">When</span>
         <div className="chips" role="group" aria-label="When">
@@ -300,9 +378,9 @@ function EntryFormInner({
               </button>
             </div>
           )}
-          <div className="cats" role="group" aria-label="Category">
+          <div className="cats" role="group" aria-label="Category" ref={catsRef}>
             {categories.map((c) => (
-              <button type="button" key={c.id} aria-pressed={c.id === d.cat} aria-label={c.name} onClick={() => set({ cat: c.id })}>
+              <button type="button" key={c.id} aria-pressed={c.id === d.cat} aria-label={c.name} onClick={() => pickCategory(c.id)}>
                 <span className="cat-emoji" aria-hidden="true">
                   {categoryIcon(c.name)}
                 </span>
@@ -315,6 +393,25 @@ function EntryFormInner({
               + New
             </button>
           </div>
+          {guess && guess.cat === d.cat && current && (
+            <p className="hint row guessed" style={{ gap: 4 }}>
+              <span>
+                <b>{current.name}</b> · guessed from “{guess.from}” ·
+              </span>
+              <button
+                type="button"
+                className="link"
+                style={{ paddingLeft: 2 }}
+                aria-label="Change the guessed category"
+                onClick={() => {
+                  pickCategory(null);
+                  catsRef.current?.querySelector('button')?.focus();
+                }}
+              >
+                change
+              </button>
+            </p>
+          )}
           <div className="field-row inline">
             <span className="lbl">Paid with</span>
             <Segmented label="Paid with" options={MODE_OPTIONS} value={d.mode} onChange={setMode} />
@@ -424,7 +521,7 @@ function EntryFormInner({
       <input
         className="in compact"
         value={d.note}
-        onChange={(e) => set({ note: e.target.value })}
+        onChange={(e) => setNote(e.target.value)}
         placeholder={d.kind === 'contribution' ? 'Note, e.g. salary, from shop, sent from Dubai' : 'Note, e.g. sabzi, Swiggy'}
         aria-label="Note (optional)"
         maxLength={MAX_NOTE_LENGTH}

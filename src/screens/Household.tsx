@@ -7,11 +7,13 @@ import { whatsappLink } from '../domain/share';
 import { csvBlob } from '../ui/download';
 import { canShare, copyText, formatCode, memberColor } from '../ui/helpers';
 import { Segmented } from '../ui/Segmented';
+import { readOpenOnAdd, saveOpenOnAdd } from '../ui/openOnAdd';
 import { applyTextSize, readTextSize, type TextSize } from '../ui/textSize';
 
 export function Household() {
   const { state, actions, today } = useHousehold();
   const [textSize, setTextSize] = useState<TextSize>(() => readTextSize());
+  const [openOnAdd, setOpenOnAdd] = useState(() => readOpenOnAdd());
   const { household: h, entries, me } = state;
   const [copied, setCopied] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);
@@ -129,6 +131,20 @@ export function Household() {
       <section className="card">
         <h3>Text size</h3>
         <Segmented<TextSize> label="Text size" options={[['normal', 'Normal'], ['large', 'Large']]} value={textSize} onChange={setSize} />
+      </section>
+
+      <section className="card">
+        <h3>Open Sen on Add</h3>
+        <p className="muted small">When on, opening Sen on this phone goes straight to adding a spend.</p>
+        <Segmented
+          label="Open Sen on Add"
+          options={[['off', 'Off'], ['on', 'On']]}
+          value={openOnAdd ? 'on' : 'off'}
+          onChange={(v) => {
+            saveOpenOnAdd(v === 'on');
+            setOpenOnAdd(v === 'on');
+          }}
+        />
       </section>
 
       <section className="card">
